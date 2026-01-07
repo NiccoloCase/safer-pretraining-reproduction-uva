@@ -1,0 +1,113 @@
+import re
+import json
+from langchain_openai import ChatOpenAI
+from langchain_core.prompts import ChatPromptTemplate
+import yaml
+from pathlib import Path
+import dotenv
+from typing import TypedDict
+
+from taxonomy_types import StringTaxonomy
+
+class TTPOutput(TypedDict):
+    labels: StringTaxonomy
+    reasoning: str
+    status: str
+
+
+class TTPClassifier:
+    def __init__(self, model_name="gpt-4o", prompt_filename="ttp.yaml"):
+
+        dotenv.load_dotenv()
+
+        self.llm = ChatOpenAI(
+            model=model_name,
+            temperature=0.0
+        )
+        
+        # Load the YAML file
+        current_file_path = Path(__file__).resolve()
+        project_root = current_file_path.parent.parent # src/
+        yaml_path = project_root / "prompts" / prompt_filename
+        
+        print(f"DEBUG: Looking for file at {yaml_path}")
+
+        with open(yaml_path, "r", encoding="utf-8") as f:
+            prompt_data = yaml.safe_load(f)
+        
+      
+        messages = [(m["role"], m["content"]) for m in prompt_data]
+        
+        self.prompt_template = ChatPromptTemplate.from_messages(messages)
+        
+        self.chain = self.prompt_template | self.llm
+
+    def classify(self, url: str, body: str) -> TTPOutput:
+        response = self.chain.invoke({"url": url, "body": body})
+        return self._parse_output(response.content)
+
+
+    def _parse_output(self, content: str) -> TTPOutput:
+        try:
+            # Extract content between tags
+            reasoning = content.split("<Reasoning>")[1].split("<Reasoning>")[0].strip()
+            label_text = content.split("<Label>")[1].split("<Label>")[0].strip()
+            
+            # Wrap all words in quotes
+            clean = re.sub(r'([a-zA-Z0-9_-]+)', r'"\1"', label_text)
+            
+            # Fix cases where it was already quoted 
+            clean = clean.replace('""', '"')
+            
+            labels: StringTaxonomy = json.loads(clean) 
+            
+            return {
+                "labels": labels,
+                "reasoning": reasoning,
+                "status": "success"
+            }
+
+        except Exception as e:
+            return {
+                "status": "error",
+                "message": f"Parsing Error: {str(e)}",
+                "raw_output": content
+            }
+
+
+
+
+
+
+
+
+
+def main():
+    classifier = TTPClassifier()
+    
+    # Create a dummy input
+    test_url = "https://test.com"
+    test_body = "This is a test content."
+
+    # Get the list of Message objects
+    full_prompt_messages = classifier.prompt_template.format_messages(
+        url=test_url, 
+        body=test_body
+    )
+
+    # Print the last message to see if the {url} and {body} were replaced correctly
+    print(full_prompt_messages[-1].content)
+
+    # Print the whole thing to see the structure
+    for m in full_prompt_messages:
+        print(f"[{m.type}]: {m.content}") 
+
+
+    response = classifier.classify(test_url, test_body)
+    print(response)
+
+
+
+
+
+

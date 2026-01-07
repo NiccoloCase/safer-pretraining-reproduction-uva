@@ -1,0 +1,15 @@
+name: re-towards-safer-pretraining
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.11
+  - pip
+  - python-dotenv
+  - numpy
+  - pandas
+  - tqdm
+  - pip:
+      - langchain
+      - langchain-community
+      - aiohttp
