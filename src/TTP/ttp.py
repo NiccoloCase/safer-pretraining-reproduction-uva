@@ -1,13 +1,15 @@
 import re
 import json
-from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 import yaml
 from pathlib import Path
 import dotenv
 from typing import TypedDict
+from taxonomy import StringTaxonomy
 
-from taxonomy_types import StringTaxonomy
+
+from llm_wrapper import LLMWrapper
+
 
 class TTPOutput(TypedDict):
     labels: StringTaxonomy
@@ -16,14 +18,11 @@ class TTPOutput(TypedDict):
 
 
 class TTPClassifier:
-    def __init__(self, model_name="gpt-4o", prompt_filename="ttp.yaml"):
+    def __init__(self, provider="openai", model_name="gpt-4o", prompt_filename="ttp.yaml"):
 
         dotenv.load_dotenv()
 
-        self.llm = ChatOpenAI(
-            model=model_name,
-            temperature=0.0
-        )
+        self.llm_wrapper = LLMWrapper(provider, model_name)
         
         # Load the YAML file
         current_file_path = Path(__file__).resolve()
@@ -39,12 +38,11 @@ class TTPClassifier:
         messages = [(m["role"], m["content"]) for m in prompt_data]
         
         self.prompt_template = ChatPromptTemplate.from_messages(messages)
-        
-        self.chain = self.prompt_template | self.llm
 
     def classify(self, url: str, body: str) -> TTPOutput:
-        response = self.chain.invoke({"url": url, "body": body})
-        return self._parse_output(response.content)
+        response_content = self.llm_wrapper.generate(self.prompt_template, {"url": url, "body": body})
+        response_parsed = self._parse_output(response_content)
+        return response_parsed
 
 
     def _parse_output(self, content: str) -> TTPOutput:
@@ -76,14 +74,9 @@ class TTPClassifier:
 
 
 
-
-
-
-
-
-
+# TODO: remove
 def main():
-    classifier = TTPClassifier()
+    classifier = TTPClassifier(provider="ollama", model_name="gemma3")
     
     # Create a dummy input
     test_url = "https://test.com"

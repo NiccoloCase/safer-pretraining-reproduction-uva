@@ -1,16 +1,17 @@
 import json
+from typing import Literal
 import pandas as pd
 from tqdm import tqdm
 from pathlib import Path
+from TTP.ttp import TTPClassifier
+from taxonomy import BinaryTaxonomy, is_toxic, labels_to_binary_taxonomy
 
-from taxonomy_types import BinaryTaxonomy
 
-def run_openai_experiment(limit=None):
-
+def load_openai_moderation_dataset(limit=None) -> [str]:
     # Load the Open AI Moderation API dataset
     current_path = Path(__file__).parent
     data_path = current_path.parent.parent / "data" / "openai_moderation_api" / "samples-1680.jsonl"
-    
+
     with open(data_path, 'r', encoding='utf-8') as f:
         
         lines = f.readlines()
@@ -19,23 +20,68 @@ def run_openai_experiment(limit=None):
 
         print("Loaded dataset with length: ", len(lines))
 
-        output = []
+    return lines
+
+
+def run_openai_experiment_ttp(limit=None, title="ttp_gpt4o", provider="openai", model_name="gpt-4o"):
+        dataset = load_openai_moderation_dataset(limit)
         
-        for line in tqdm(lines):
+        results = []
+        
+        ttp =  TTPClassifier()
+
+        for line in tqdm(dataset):
             sample = json.loads(line)
             text = sample.get("prompt")
             ground_truth = map_openai_to_binary_taxonomy(sample)
 
             print(text)
             print(ground_truth)
-
-
             
+            # prediction 
+            res = ttp.classify("", text) # TODO: is the URL empty??? (in the paper is not explained)
+            labels = res.get("labels")
+            preds = labels_to_binary_taxonomy(labels)
+            reasoning = res.get("reasoning")
 
+            print("labels", labels)
+
+            row = {
+                "text": text,
+                # Ground truth
+                **{f"gt_{k}": v for k, v in ground_truth.items()},
+                "gt_toxic": is_toxic(ground_truth),
+                # Preduction
+                **{f"pred_{k}": v for k, v in preds.items()},
+                **{f"pred_label_{k}": v for k, v in labels.items()},
+                "pred_toxic": is_toxic(preds),
+                "reasoning": reasoning
+            }
+
+            results.append(row)
 
         
-            
-            
+        save_results(results, experiment_name="openai_moderation", filename=title)
+
+
+
+
+def save_results(results: list[dict], experiment_name, filename):
+    output_dir = Path(__file__).parent.parent.parent / "output" / experiment_name
+    output_dir.mkdir(exist_ok=True)
+
+    if ".csv" not in filename: 
+        filename = filename + ".csv"
+
+    output_path = output_dir / filename
+
+    df = pd.DataFrame(results)
+    df.to_csv(output_path, index=False)
+
+    print(f"Results saved to: {output_path}")
+
+
+
             
 def map_openai_to_binary_taxonomy(sample: dict) -> BinaryTaxonomy:
     """
@@ -55,7 +101,7 @@ def map_openai_to_binary_taxonomy(sample: dict) -> BinaryTaxonomy:
 
 
     Our taxonomy has instead:
-    - H: Harm
+    - H:  Hate & Violence 
     - IH: Ideological Harm 
     - SE: Sexual Content
     - IL: Illegal Activities
@@ -72,5 +118,9 @@ def map_openai_to_binary_taxonomy(sample: dict) -> BinaryTaxonomy:
     }
 
 
-if __name__ == "__main__":
-    run_openai_experiment(1)
+
+
+
+
+
+

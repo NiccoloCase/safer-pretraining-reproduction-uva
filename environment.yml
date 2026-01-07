@@ -12,4 +12,6 @@ dependencies:
   - pip:
       - langchain
       - langchain-community
+      - langchain_openai
+      - langchain-ollama
       - aiohttp
