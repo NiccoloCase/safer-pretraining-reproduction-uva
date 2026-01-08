@@ -8,9 +8,10 @@ from TTP.ttp import TTPClassifier
 from taxonomy import BinaryTaxonomy, is_toxic, labels_to_binary_taxonomy
 from utils import calculate_classification_metrics
 
+
 def load_ttp_eval(limit=None, offset=0) -> list[dict]:
     current_path = Path(__file__).parent
-    data_path = current_path.parent.parent / "data" / "TTP-Eval" / "TTPEval.tsv"
+    data_path = current_path.parent.parent.parent / "data" / "TTP-Eval" / "TTPEval.tsv"
 
     print(f"Loading dataset from: {data_path}")
     
@@ -127,11 +128,6 @@ def save_results(results: list[dict], experiment_name, filename, resume=False):
         df.to_csv(output_path, index=False)
         print(f"Results saved to: {output_path}")
 
-
-
-
-
-from utils import calculate_classification_metrics
 
 def print_metrics(experiment_name="ttp_eval", filename="ttp_eval_experiment", save_metrics=False):
     output_dir = Path(__file__).parent.parent.parent / "output" / experiment_name

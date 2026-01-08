@@ -32,11 +32,8 @@ def main():
         run_openai_experiment_ttp(title="ttp_gpt4o", provider="openai", model_name="gpt-4o", limit=3)
         
     if args.command == "ttp-eval":
-        from experiments.ttp_eval_experiment import run_ttp_eval_experiment, print_metrics
-
-        run_ttp_eval_experiment(title="ttp_gpt4o", provider="openai", model_name="gpt-4o", limit=2)
-        print_metrics(filename="ttp_gpt4o", save_metrics=True)
-
+        from experiments.section_4_2.run import main
+        main()
 
 if __name__ == "__main__":
     main()
