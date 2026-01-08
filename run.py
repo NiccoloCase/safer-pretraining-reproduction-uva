@@ -36,8 +36,6 @@ def main():
 
         run_ttp_eval_experiment(title="ttp_gpt4o", provider="openai", model_name="gpt-4o", limit=2)
 
-    
-
 
 if __name__ == "__main__":
     main()

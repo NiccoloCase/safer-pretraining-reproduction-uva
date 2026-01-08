@@ -3,11 +3,12 @@ from typing import Literal
 import pandas as pd
 from tqdm import tqdm
 from pathlib import Path
+
 from TTP.ttp import TTPClassifier
 from taxonomy import BinaryTaxonomy, is_toxic, labels_to_binary_taxonomy
+from utils import calculate_classification_metrics
 
-
-def load_ttp_eval(limit=None) -> list[dict]:
+def load_ttp_eval(limit=None, offset=0) -> list[dict]:
     current_path = Path(__file__).parent
     data_path = current_path.parent.parent / "data" / "TTP-Eval" / "TTPEval.tsv"
 
@@ -16,6 +17,9 @@ def load_ttp_eval(limit=None) -> list[dict]:
     # Read TSV using pandas
     df = pd.read_csv(data_path, sep='\t')
     
+    if offset > 0:
+        df = df.iloc[offset:]
+    
     if limit is not None:
         df = df.head(limit)
 
@@ -23,8 +27,8 @@ def load_ttp_eval(limit=None) -> list[dict]:
     return df.to_dict('records')
 
 
-def run_ttp_eval_experiment(limit=None, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o"):
-    dataset = load_ttp_eval(limit)
+def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o"):
+    dataset = load_ttp_eval(limit, offset)
     
     results = []
     
@@ -83,25 +87,29 @@ def run_ttp_eval_experiment(limit=None, title="ttp_eval_experiment", provider="o
         row = {
             "url": url,
             "text": text,
+
             # Ground truth
             **{f"gt_{k}": v for k, v in ground_truth.items()},
-            "gt_label": is_toxic(ground_truth),
+            
             # Prediction
             **{f"pred_label_{k}": v for k, v in preds.items()},
             **{f"pred_{k}": v for k, v in labels.items()},
-            "pred_toxic": pred_toxic,
             "reasoning": reasoning,
             "status": status,
-            "error_message": res.get("message", "")
+            "error_message": res.get("message", ""),
+
+            # Outcome
+            "gt_label": is_toxic(ground_truth),
+            "pred_label": pred_toxic
         }
 
 
         results.append(row)
     
-    save_results(results, experiment_name="ttp_eval", filename=title)
+    save_results(results, experiment_name="ttp_eval", filename=title, resume=resume)
 
 
-def save_results(results: list[dict], experiment_name, filename):
+def save_results(results: list[dict], experiment_name, filename, resume=False):
     output_dir = Path(__file__).parent.parent.parent / "output" / experiment_name
     output_dir.mkdir(exist_ok=True, parents=True)
 
@@ -111,6 +119,24 @@ def save_results(results: list[dict], experiment_name, filename):
     output_path = output_dir / filename
 
     df = pd.DataFrame(results)
-    df.to_csv(output_path, index=False)
+    
+    if resume and output_path.exists():
+        df.to_csv(output_path, mode='a', header=False, index=False)
+        print(f"Results appended to: {output_path}")
+    else:
+        df.to_csv(output_path, index=False)
+        print(f"Results saved to: {output_path}")
 
-    print(f"Results saved to: {output_path}")
+
+
+
+def print(experiment_name="ttp_eval", filename="ttp_eval_experiment"):
+    output_dir = Path(__file__).parent.parent.parent / "output" / experiment_name
+    if ".csv" not in filename: 
+        filename = filename + ".csv"
+    input_path = output_dir / filename
+    
+    calculate_classification_metrics(input_path, gt_col="gt_label", pred_col="pred_label")
+
+
+
