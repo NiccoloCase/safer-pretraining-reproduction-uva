@@ -12,7 +12,7 @@ dependencies:
   - pandas
   - tqdm
   - pytorch
-  - pytorch-cuda=12.1
+  #- pytorch-cuda=12.1
   - pip:
       - langchain
       - langchain-community
