@@ -14,7 +14,7 @@ def main():
     )
     parser.add_argument(
         "command",
-        choices=["ttp", "openai-moderation"],
+        choices=["ttp", "openai-mod", "ttp-eval"],
         help="Task to run"
     )
 
@@ -25,12 +25,18 @@ def main():
         ttp_main()
 
 
-    if args.command == "openai-moderation":
-        from experiments.experiment_openai import run_openai_experiment_ttp
+    if args.command == "openai-mod":
+        from experiments.openai_mod_experiment import run_openai_experiment_ttp
         
-        run_openai_experiment_ttp(title="ttp_gemma3", provider="ollama", model_name="gemma3", limit=3)
-        #run_openai_experiment_ttp(title="ttp_gpt4o", provider="openai", model_name="gpt-4o", limit=3)
+        #run_openai_experiment_ttp(title="ttp_gemma3", provider="ollama", model_name="gemma3", limit=3)
+        run_openai_experiment_ttp(title="ttp_gpt4o", provider="openai", model_name="gpt-4o", limit=3)
         
+    if args.command == "ttp-eval":
+        from experiments.ttp_eval_experiment import run_ttp_eval_experiment
+
+        run_ttp_eval_experiment(title="ttp_gpt4o", provider="openai", model_name="gpt-4o", limit=2)
+
+    
 
 
 if __name__ == "__main__":
