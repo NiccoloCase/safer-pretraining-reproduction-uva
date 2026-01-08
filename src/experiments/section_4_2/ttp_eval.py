@@ -7,11 +7,10 @@ from pathlib import Path
 from TTP.ttp import TTPClassifier
 from taxonomy import BinaryTaxonomy, is_toxic, labels_to_binary_taxonomy
 from utils import calculate_classification_metrics
-
+from config import OUTPUT_DIR, DATA_DIR
 
 def load_ttp_eval(limit=None, offset=0) -> list[dict]:
-    current_path = Path(__file__).parent
-    data_path = current_path.parent.parent.parent / "data" / "TTP-Eval" / "TTPEval.tsv"
+    data_path = DATA_DIR / "TTP-Eval" / "TTPEval.tsv"
 
     print(f"Loading dataset from: {data_path}")
     
@@ -111,8 +110,7 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
 
 
 def save_results(results: list[dict], experiment_name, filename, resume=False):
-    output_dir = Path(__file__).parent.parent.parent / "output" / experiment_name
-    output_dir.mkdir(exist_ok=True, parents=True)
+    output_dir = OUTPUT_DIR / experiment_name
 
     if ".csv" not in filename: 
         filename = filename + ".csv"
@@ -130,7 +128,8 @@ def save_results(results: list[dict], experiment_name, filename, resume=False):
 
 
 def print_metrics(experiment_name="ttp_eval", filename="ttp_eval_experiment", save_metrics=False):
-    output_dir = Path(__file__).parent.parent.parent / "output" / experiment_name
+    from config import OUTPUT_DIR
+    output_dir = OUTPUT_DIR / experiment_name
     if ".csv" not in filename: 
         filename = filename + ".csv"
     input_path = output_dir / filename

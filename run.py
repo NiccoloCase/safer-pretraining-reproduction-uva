@@ -1,39 +1,37 @@
-import sys
-from pathlib import Path
-import argparse
+import typer
+from experiments.section_4_2.run import run_section_4_2
 
+from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
-sys.path.insert(0, str(SRC))
+
+app = typer.Typer(help="FACT AI 2026 Experiment Runner")
+
+@app.command()
+def section_4_2(
+    model: str = typer.Option("gpt-4o", help="Model to evaluate (e.g. gpt-4o, gpt-3.5-turbo)"),
+    provider: str = typer.Option("openai", help="LLM Provider (openai, ollama, etc)"),
+    limit: int = typer.Option(None, help="Number of samples to run"),
+    title: str = typer.Option("ttp_gpt4o", help="Experiment Title (for output filename)")
+):
+    """
+    Run the TTP Evaluation experiment (Section 4.2).
+    """
+    typer.echo(f"Starting TTP Eval Experiment: {title}")
+    run_section_4_2(title=title, provider=provider, model_name=model, limit=limit)
 
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="[Re] Towards Safer Pretraining"
-    )
-    parser.add_argument(
-        "command",
-        choices=["ttp", "openai-mod", "ttp-eval"],
-        help="Task to run"
-    )
 
-    args = parser.parse_args()
+@app.command()
+def section_6_1():
+    """
+    Run the OpenAI Moderation experiment (Section 6.1).
+    """
+    typer.echo(f"Starting OpenAI Moderation Experiment")
+    # TODO
 
-    if args.command == "ttp": # TODO: remove 
-        from TTP.ttp import main as ttp_main
-        ttp_main()
-
-
-    if args.command == "openai-mod":
-        from experiments.openai_mod_experiment import run_openai_experiment_ttp
-        
-        #run_openai_experiment_ttp(title="ttp_gemma3", provider="ollama", model_name="gemma3", limit=3)
-        run_openai_experiment_ttp(title="ttp_gpt4o", provider="openai", model_name="gpt-4o", limit=3)
-        
-    if args.command == "ttp-eval":
-        from experiments.section_4_2.run import main
-        main()
 
 if __name__ == "__main__":
-    main()
+    app()

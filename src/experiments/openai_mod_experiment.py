@@ -5,12 +5,11 @@ from tqdm import tqdm
 from pathlib import Path
 from TTP.ttp import TTPClassifier
 from taxonomy import BinaryTaxonomy, is_toxic, labels_to_binary_taxonomy
-
+from config import OUTPUT_DIR, DATA_DIR
 
 def load_openai_moderation_dataset(limit=None) -> [str]:
     # Load the Open AI Moderation API dataset
-    current_path = Path(__file__).parent
-    data_path = current_path.parent.parent / "data" / "openai_moderation_api" / "samples-1680.jsonl"
+    data_path = DATA_DIR / "openai_moderation_api" / "samples-1680.jsonl"
 
     with open(data_path, 'r', encoding='utf-8') as f:
         
@@ -65,8 +64,8 @@ def run_openai_experiment_ttp(limit=None, title="ttp_gpt4o", provider="openai", 
 
 
 def save_results(results: list[dict], experiment_name, filename):
-    output_dir = Path(__file__).parent.parent.parent / "output" / experiment_name
-    output_dir.mkdir(exist_ok=True)
+    output_dir = OUTPUT_DIR / experiment_name
+    output_dir.mkdir(exist_ok=True, parents=True)
 
     if ".csv" not in filename: 
         filename = filename + ".csv"
