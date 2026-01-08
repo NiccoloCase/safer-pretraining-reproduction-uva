@@ -1,3 +1,0 @@
-"""
-HAVOC package initialization.
-"""
