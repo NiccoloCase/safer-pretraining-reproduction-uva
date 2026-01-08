@@ -5,12 +5,6 @@ from langchain_openai import ChatOpenAI
 from langchain_ollama import ChatOllama
 
 
-class LLMProtocol(Protocol):
-    """Protocol for LLMs to enforce the generate interface."""
-    def generate(self, prompt_chain: BasePromptTemplate, inputs: Dict[str, Any]) -> str:
-        ...
-
-
 class LLMWrapper:
     """Wrapper for multiple LLM providers: OpenAI and Ollama."""
 
