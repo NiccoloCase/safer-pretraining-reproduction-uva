@@ -130,13 +130,16 @@ def save_results(results: list[dict], experiment_name, filename, resume=False):
 
 
 
-def print(experiment_name="ttp_eval", filename="ttp_eval_experiment"):
+
+from utils import calculate_classification_metrics
+
+def print_metrics(experiment_name="ttp_eval", filename="ttp_eval_experiment", save_metrics=False):
     output_dir = Path(__file__).parent.parent.parent / "output" / experiment_name
     if ".csv" not in filename: 
         filename = filename + ".csv"
     input_path = output_dir / filename
     
-    calculate_classification_metrics(input_path, gt_col="gt_label", pred_col="pred_label")
+    calculate_classification_metrics(input_path, gt_col="gt_label", pred_col="pred_label", save_metrics=save_metrics)
 
 
 

@@ -1,7 +1,7 @@
 import pandas as pd
 from pathlib import Path
 
-def calculate_classification_metrics(input_path: str | Path, gt_col: str, pred_col: str):
+def calculate_classification_metrics(input_path: str | Path, gt_col: str, pred_col: str, save_metrics: bool = False):
     """
     Load a CSV/TSV file and calculate usage metrics (Accuracy, Precision, Recall, F1)
     based on ground truth and prediction columns.
@@ -10,6 +10,7 @@ def calculate_classification_metrics(input_path: str | Path, gt_col: str, pred_c
         input_path: Path to the CSV file.
         gt_col: Column name for ground truth (0/1 or similar).
         pred_col: Column name for predictions (0/1 or similar).
+        save_metrics: If True, saves a CSV with the metrics in the same folder.
     """
     input_path = Path(input_path)
     if not input_path.exists():
@@ -55,3 +56,17 @@ def calculate_classification_metrics(input_path: str | Path, gt_col: str, pred_c
     print(f"Recall:    {recall:.4f}")
     print(f"F1 Score:  {f1:.4f}")
     print("--------------------------------")
+
+    if save_metrics:
+        metrics_data = {
+            "model": [input_path.stem],
+            "total_samples": [total],
+            "accuracy": [accuracy],
+            "precision": [precision],
+            "recall": [recall],
+            "f1_score": [f1]
+        }
+        output_filename = input_path.stem + "_metrics.csv"
+        output_path = input_path.parent / output_filename
+        pd.DataFrame(metrics_data).to_csv(output_path, index=False)
+        print(f"Metrics saved to: {output_path}")
