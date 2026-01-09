@@ -5,6 +5,7 @@ from langchain_openai import ChatOpenAI
 from langchain_ollama import ChatOllama
 
 
+
 class LLMWrapper:
     """Wrapper for multiple LLM providers: OpenAI and Ollama."""
 
@@ -23,7 +24,7 @@ class LLMWrapper:
             self.llm = ChatOllama(model=model_name, temperature=0.0)
         else:
             raise ValueError(f"Unsupported provider: {provider}")
-
+        self.model_name = model_name
     def generate(self, prompt_chain: BasePromptTemplate, inputs: Dict[str, Any]) -> str:
         """
         Generate a response from the LLM using a prompt chain.
@@ -36,3 +37,4 @@ class LLMWrapper:
         response = prompt_chain | self.llm
         result = response.invoke(inputs)
         return result.content
+    )
