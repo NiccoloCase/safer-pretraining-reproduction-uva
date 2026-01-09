@@ -11,6 +11,8 @@ dependencies:
   - numpy
   - pandas
   - tqdm
+  - tqdm
+  - typer
   - pytorch
   #- pytorch-cuda=12.1
   - pip:
@@ -22,3 +24,5 @@ dependencies:
       - transformers
       - cffi
       - soundfile
+      - google-api-python-client
+      - -e .

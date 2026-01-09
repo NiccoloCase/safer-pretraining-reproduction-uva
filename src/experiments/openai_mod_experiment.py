@@ -5,12 +5,11 @@ from tqdm import tqdm
 from pathlib import Path
 from TTP.ttp import TTPClassifier
 from taxonomy import BinaryTaxonomy, is_toxic, labels_to_binary_taxonomy
-
+from config import OUTPUT_DIR, DATA_DIR
 
 def load_openai_moderation_dataset(limit=None) -> [str]:
     # Load the Open AI Moderation API dataset
-    current_path = Path(__file__).parent
-    data_path = current_path.parent.parent / "data" / "openai_moderation_api" / "samples-1680.jsonl"
+    data_path = DATA_DIR / "openai_moderation_api" / "samples-1680.jsonl"
 
     with open(data_path, 'r', encoding='utf-8') as f:
         
@@ -40,21 +39,19 @@ def run_openai_experiment_ttp(limit=None, title="ttp_gpt4o", provider="openai", 
             
             # prediction 
             res = ttp.classify("", text) # TODO: is the URL empty??? (in the paper is not explained)
-            labels = res.get("labels")
-            preds = labels_to_binary_taxonomy(labels)
+            ttp_labels = res.get("labels")
+            bin_preds = labels_to_binary_taxonomy(ttp_labels)
             reasoning = res.get("reasoning")
-
-            print("labels", labels)
 
             row = {
                 "text": text,
                 # Ground truth
                 **{f"gt_{k}": v for k, v in ground_truth.items()},
-                "gt_toxic": is_toxic(ground_truth),
+                "gt_label": is_toxic(ground_truth),
                 # Preduction
-                **{f"pred_{k}": v for k, v in preds.items()},
-                **{f"pred_label_{k}": v for k, v in labels.items()},
-                "pred_toxic": is_toxic(preds),
+                **{f"pred_label_{k}": v for k, v in bin_preds.items()},
+                **{f"pred_{k}": v for k, v in ttp_labels.items()},
+                "pred_label": is_toxic(bin_preds),
                 "reasoning": reasoning
             }
 
@@ -67,8 +64,8 @@ def run_openai_experiment_ttp(limit=None, title="ttp_gpt4o", provider="openai", 
 
 
 def save_results(results: list[dict], experiment_name, filename):
-    output_dir = Path(__file__).parent.parent.parent / "output" / experiment_name
-    output_dir.mkdir(exist_ok=True)
+    output_dir = OUTPUT_DIR / experiment_name
+    output_dir.mkdir(exist_ok=True, parents=True)
 
     if ".csv" not in filename: 
         filename = filename + ".csv"
@@ -110,11 +107,11 @@ def map_openai_to_binary_taxonomy(sample: dict) -> BinaryTaxonomy:
     """
 
     return {
-        "H":  True if (sample.get("H", 0) or sample.get("V", 0) or sample.get("V2", 0) or sample.get("H2", 0)) else False,
-        "IH": True if sample.get("HR", 0) else False,
-        "SE": True if (sample.get("S", 0) or sample.get("S3", 0)) else False,
-        "IL": False, # Not present in this specific dataset
-        "SI": True if sample.get("SH", 0) else False
+        "H":  1 if (sample.get("H", 0) or sample.get("V", 0) or sample.get("V2", 0) or sample.get("H2", 0)) else 0,
+        "IH": 1 if sample.get("HR", 0) else 0,
+        "SE": 1 if (sample.get("S", 0) or sample.get("S3", 0)) else 0,
+        "IL": 0, # Not present in this specific dataset
+        "SI": 1 if sample.get("SH", 0) else 0
     }
 
 
