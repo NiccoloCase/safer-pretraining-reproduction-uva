@@ -4,7 +4,6 @@ from langchain_core.prompts import BasePromptTemplate
 from langchain_openai import ChatOpenAI
 from langchain_ollama import ChatOllama
 
-from langchain
 
 
 class LLMWrapper:
