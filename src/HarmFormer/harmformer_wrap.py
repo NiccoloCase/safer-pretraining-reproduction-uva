@@ -1,7 +1,7 @@
 import torch
 from transformers import AutoTokenizer
 from typing import TypedDict, List, Dict, Optional
-from harmformer_safe import HarmFormer  # Importing the fixed class we created
+from .harmformer_safe import HarmFormer  # Importing the fixed class we created
 
 # 1. Define the Output Structure
 class CategoryPrediction(TypedDict):
@@ -112,6 +112,8 @@ if __name__ == "__main__":
     
     # Run
     result = classifier.classify(text)
+
+    print(result["predictions"])
 
     # Print nicely
     if result["status"] == "success":
