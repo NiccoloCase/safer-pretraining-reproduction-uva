@@ -24,4 +24,5 @@ dependencies:
       - transformers
       - cffi
       - soundfile
+      - google-api-python-client
       - -e .
