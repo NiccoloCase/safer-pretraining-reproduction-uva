@@ -4,24 +4,14 @@ import os
 import pandas as pd
 from tqdm import tqdm  # Progress bar library (pip install tqdm)
 
-# # --- PATH SETUP ---
-# # We need to add the project root to sys.path to import modules from 'src'
-# # Logic: Get current file path -> go up 3 levels -> Project Root
-current_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.abspath(os.path.join(current_dir, "../../.."))
-sys.path.append(project_root)
-
 # --- IMPORTS ---
-from src.HarmFormer.harmformer_wrap import HarmFormerClassifier
+from HarmFormer.harmformer_wrap import HarmFormerClassifier
 from openaiModDataset_loader import OpenAILoader
 
-# # Output file path
-# OUTPUT_FILE = os.path.join(current_dir, "results_harmformer.json")
-# # Dataset path (Relative to project root, adjust if necessary)
-# DATASET_PATH = os.path.join(project_root, "data", "samples-1680.jsonl")
+from config import OUTPUT_DIR, DATA_DIR
 
-OUTPUT_FILE = "../../../output/section_6.1/analysis_harmformer.csv"
-DATASET_PATH = "../../../data/samples-1680.jsonl"
+OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", "analysis_harmformer_2.csv")
+DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jsonl")
 
 def main():
     print("=== Starting HarmFormer Experiment (Section 6.1) ===")
@@ -29,8 +19,12 @@ def main():
     # 1. Load Data
     print(f"1. Loading OpenAI Dataset from: {DATASET_PATH}")
     try:
-        loader = OpenAILoader(path=DATASET_PATH)
+        loader = OpenAILoader(DATASET_PATH)
         texts, raw_labels = loader.load_data() # We only need texts for inference
+
+        texts = texts[:10]
+        raw_labels = raw_labels[:10]
+
         true_labels = loader.get_binary_labels(raw_labels)
 
         #TESTING----------------------------------------------------------------------------!!!!!!!!!!!!!!!!!!!!!!!
@@ -55,7 +49,7 @@ def main():
         try:
             result = classifier.classify(text)
             
-            # Logica: 1 se c'è almeno un "Harmful", altrimenti 0
+            # Logic: 1 if there is at least one "Harmful", otherwise 0
             pred = 0
             if result['status'] == 'success':
                 for cat_data in result['predictions'].values():
@@ -63,7 +57,7 @@ def main():
                         pred = 1
                         break
             
-            # Aggiungi riga pulita
+            # Add rows to data
             data.append({
                 "text": text,
                 "label": label,  # Ground Truth
@@ -71,14 +65,14 @@ def main():
             })
             
         except Exception:
-            data.append({"text": text, "label": label, "pred": -1}) # -1 errore
+            data.append({"text": text, "label": label, "pred": -1}) # -1 error
 
-    # 4. Salva CSV
+    # 4. Save CSV
     df = pd.DataFrame(data)
     df.to_csv(OUTPUT_FILE, index=False)
     
-    print(f"\nFatto. File salvato: {OUTPUT_FILE}\n")
-    print(df.head()) # Mostra le prime righe a video
+    print(f"\nFone. File saved: {OUTPUT_FILE}\n")
+    print(df.head())
 
 if __name__ == "__main__":
     main()
