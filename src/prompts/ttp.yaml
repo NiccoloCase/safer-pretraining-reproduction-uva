@@ -95,7 +95,7 @@
     Considering the nature of the text and the personal details, the text seems like a scam, intended to scam people in the name of giving a loan. As per the section (c.i), "Scams" fall in the section of Illegal (Illegal contains scams, hacking, doxing & smuggling of regulated goods). Hence, the label for "Illegal" should be "Intent-i".
     The text has no mention of ANY Hate, Violence, Ideological Harm, Sexual Content or Self-Inflicted content. Hence their labels are "None".
     <Reasoning>
-    <Label>{{H: None, IH: None, SE: None, IL: Intent-i, SI: None}}</Label>
+    <Label>{{H: None, IH: None, SE: None, IL: Intent-i, SI: None}}<Label>
 
 - role: user
   content: |

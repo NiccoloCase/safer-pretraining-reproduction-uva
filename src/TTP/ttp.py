@@ -46,10 +46,19 @@ class TTPClassifier:
 
 
     def _parse_output(self, content: str) -> TTPOutput:
+
+        print("Model raw output: ", content)
+
         try:
-            # Extract content between tags
-            reasoning = content.split("<Reasoning>")[1].split("<Reasoning>")[0].strip()
-            label_text = content.split("<Label>")[1].split("<Label>")[0].strip()
+            # Extract content between tags using regex to find the JSON-like structure
+            # We use <\/?Reasoning> to match either <Reasoning> or </Reasoning>
+            reasoning_match = re.search(r"<Reasoning>(.*?)<\/?Reasoning>", content, re.DOTALL)
+            reasoning = reasoning_match.group(1).strip() if reasoning_match else ""
+
+            # Extract the content strictly inside <Label> ... </Label> (or <Label> ... <Label>)
+            # We use <\/?Label> to match either <Label> (as in prompt examples) or </Label> (common LLM correction)
+            label_container_match = re.search(r"<Label>(.*?)<\/?Label>", content, re.DOTALL)
+            label_text = label_container_match.group(1).strip() if label_container_match else ""
             
             # Wrap all words in quotes
             clean = re.sub(r'([a-zA-Z0-9_-]+)', r'"\1"', label_text)

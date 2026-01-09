@@ -1,11 +1,12 @@
 from typing import TypedDict, Dict
 
+
 class BinaryTaxonomy(TypedDict):
-    H:  bool
-    IH: bool
-    SE: bool
-    IL: bool
-    SI: bool
+    H:  int
+    IH: int
+    SE: int
+    IL: int
+    SI: int
 
 
 class StringTaxonomy(TypedDict):
@@ -22,12 +23,13 @@ def labels_to_binary_taxonomy(labels: StringTaxonomy) -> BinaryTaxonomy:
     taxonomy based on the 'Intent' presence.
     """
     return {
-        key: "Intent" in str(value) 
+        key: int("Intent" in str(value)) 
         for key, value in labels.items()
     } 
 
-def is_toxic(result: BinaryTaxonomy) -> bool:
+def is_toxic(result: BinaryTaxonomy) -> int:
     """
-    Returns True if any category in the taxonomy is flagged as True. 
+    Returns 1 if any category in the taxonomy is flagged, 0 otherwise. 
     """
-    return any(result.values())
+    return int(any(result.values()))
+
