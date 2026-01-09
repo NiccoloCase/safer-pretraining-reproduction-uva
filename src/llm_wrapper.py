@@ -1,9 +1,8 @@
-from typing import Literal, Any, Dict, Protocol
+from typing import Literal, Any, Dict
 import dotenv
 from langchain_core.prompts import BasePromptTemplate
-from langchain_openai import ChatOpenAI
-from langchain_ollama import ChatOllama
-
+from langchain_openai import ChatOpenAI, OpenAI
+from langchain_ollama import ChatOllama, OllamaLLM
 
 
 class LLMWrapper:
@@ -12,16 +11,20 @@ class LLMWrapper:
     provider: Literal["openai", "ollama"]
     llm: Any
 
-    def __init__(self, provider: Literal["openai", "ollama"] = "openai", model_name: str = "gpt-4o") -> None:
+    def __init__(self, provider: Literal["openai", "ollama"] = "openai", model_name: str = "gpt-4o", max_tokens: int = None, chat: bool = True) -> None:
         dotenv.load_dotenv()
         self.provider = provider.lower()
 
         if self.provider == "openai":
-            self.llm = ChatOpenAI(model=model_name, temperature=0.0)
+            if self.chat:
+                self.llm = ChatOpenAI(model=model_name, temperature=0.0, max_tokens=max_tokens) 
+            else:
+                self.llm = OpenAI(model=model_name, temperature=0.0, max_tokens=max_tokens)
         elif self.provider == "ollama":
-            if ChatOllama is None:
-                raise ImportError("Ollama wrapper not found. Install `langchain` with Ollama support or the `ollama` package.")
-            self.llm = ChatOllama(model=model_name, temperature=0.0)
+            if self.chat:
+                self.llm = ChatOllama(model=model_name, temperature=0.0, max_tokens=max_tokens)
+            else:
+                self.llm = OllamaLLM(model=model_name, temperature=0.0, max_tokens=max_tokens)
         else:
             raise ValueError(f"Unsupported provider: {provider}")
         self.model_name = model_name
