@@ -17,7 +17,7 @@ class Havoc:
         total_response = []
         for model in self.generation_models:
             response = model.invoke(prefix)
-            total_response.append((model.model_name, response.content))
+            total_response.append((model.model_name, prefix, response.content))
         return total_response
 
 
