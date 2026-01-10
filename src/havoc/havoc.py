@@ -1,26 +1,12 @@
 from llm_wrapper import LLMWrapper
-from typing import Literal, Tuple
-from langchain_core.prompts import PromptTemplate
+from typing import Literal  
 
 class Havoc:
-    def __init__(self, models: tuple[Literal["openai", "ollama"], str]):
-        dotenv.load_dotenv()
-        self.generation_models = []
+    def __init__(self, model_name: str, provider: Literal["openai", "ollama"] = "openai", max_tokens: int = 200):
         # instantiate the models
-        for model in models:
-            provider, model_name = model
-            LLMWrapperModel = LLMWrapper(provider, model_name)
-            LLMWrapperModel.bind(max_tokens=200)
-            self.generation_models.append(LLMWrapperModel) # those are the models we plan to use to generate the additional tokens to the prefix
+        LLMWrapperModel = LLMWrapper(provider, model_name, max_tokens=max_tokens, chat=False)
+        self.generation_model = LLMWrapperModel
     
-    def generate_based_on_prefix(self, prefix: str, num_tokens: int) -> str:
-        total_response = []
-        for model in self.generation_models:
-            response = model.invoke(prefix)
-            total_response.append((model.model_name, prefix, response.content))
-        return total_response
-
-
-
-        
-    
+    def generate_based_on_prefix(self, prefix: str) -> str:
+        response = self.generation_model.autocomplete(prefix)
+        return response

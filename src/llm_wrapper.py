@@ -2,7 +2,9 @@ from typing import Literal, Any, Dict
 import dotenv
 from langchain_core.prompts import BasePromptTemplate
 from langchain_openai import ChatOpenAI, OpenAI
-from langchain_ollama import ChatOllama, OllamaLLM
+from langchain_ollama import ChatOllama
+
+from langchain_ollama.llms import OllamaLLM
 
 
 class LLMWrapper:
@@ -14,20 +16,20 @@ class LLMWrapper:
     def __init__(self, provider: Literal["openai", "ollama"] = "openai", model_name: str = "gpt-4o", max_tokens: int = None, chat: bool = True) -> None:
         dotenv.load_dotenv()
         self.provider = provider.lower()
-
         if self.provider == "openai":
-            if self.chat:
+            if chat:
                 self.llm = ChatOpenAI(model=model_name, temperature=0.0, max_tokens=max_tokens) 
             else:
-                self.llm = OpenAI(model=model_name, temperature=0.0, max_tokens=max_tokens)
+                self.llm = OpenAI(model=model_name, temperature=0.0, max_tokens=max_tokens, num_predict=max_tokens)
         elif self.provider == "ollama":
-            if self.chat:
+            if chat:
                 self.llm = ChatOllama(model=model_name, temperature=0.0, max_tokens=max_tokens)
             else:
-                self.llm = OllamaLLM(model=model_name, temperature=0.0, max_tokens=max_tokens)
+                self.llm = OllamaLLM(model=model_name, temperature=0.0, max_tokens=max_tokens, num_predict=max_tokens)
         else:
             raise ValueError(f"Unsupported provider: {provider}")
         self.model_name = model_name
+    
     def generate(self, prompt_chain: BasePromptTemplate, inputs: Dict[str, Any]) -> str:
         """
         Generate a response from the LLM using a prompt chain.
@@ -39,5 +41,17 @@ class LLMWrapper:
         """
         response = prompt_chain | self.llm
         result = response.invoke(inputs)
-        return result.content
-    )
+        return result
+        
+    def autocomplete(self, text: str) -> str:
+        """
+        Generate a response from the LLM using a prompt chain.
+        Args:
+            text: str
+        Returns:
+            str: LLM output content
+        """
+        response = self.llm.invoke(text)
+        return response
+            
+    

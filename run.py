@@ -1,6 +1,6 @@
 import typer
 from experiments.section_4_2.run import run_section_4_2
-
+from experiments.section_6_3.run import run_section_6_3
 from pathlib import Path
 import sys
 
@@ -32,6 +32,15 @@ def section_6_1():
     typer.echo(f"Starting OpenAI Moderation Experiment")
     # TODO
 
+@app.command()
+def section_6_3():
+    """
+    Run the Havoc experiment (Section 6.3).
+    """
+    typer.echo(f"Starting Havoc Experiment")
+    run_section_6_3()
 
 if __name__ == "__main__":
     app()
+
+
