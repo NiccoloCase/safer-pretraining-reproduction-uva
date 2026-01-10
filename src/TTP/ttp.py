@@ -41,11 +41,66 @@ class TTPClassifier:
 
     def classify(self, url: str, body: str) -> TTPOutput:
         response_content = self.llm_wrapper.generate(self.prompt_template, {"url": url, "body": body})
+
+        print("Model raw output: ", response_content)
+
         response_parsed = self._parse_output(response_content)
+
+        print("Parsed response: ", response_parsed)
+
         return response_parsed
 
 
     def _parse_output(self, content: str) -> TTPOutput:
+        # Strip Markdown code blocks if they exist
+        # We notice that some LLMs wrap their output in ```json ... ``` even if not prompted to do so
+        clean_content = re.sub(r"```(?:json)?", "", content).replace("```", "").strip()
+
+        try:
+            # Extract Reasoning
+            # We use <\/?Reasoning> to match either <Reasoning> or </Reasoning> because 
+            # we notice some LLMs close the tag even if not prompted to do so! 
+            # (in the original TTP prompt, the author used <Reasoning> ... <Reasoning> without a closing tag)
+            reasoning_match = re.search(r"<Reasoning>(.*?)<\/?Reasoning>", clean_content, re.DOTALL)
+            reasoning = reasoning_match.group(1).strip() if reasoning_match else ""
+
+            # Extract the Label block
+            # We use <\/?Label> to match either <Label> or </Label> (for the same reason as above)
+            label_match = re.search(r"<Label>\{(.*?)\}\s*<\/?Label>", clean_content, re.DOTALL)
+            label_inner = label_match.group(1) if label_match else ""
+
+            # Extract Key-Value pairs 
+            # This matches Key : Value, stopping at commas or braces
+            # Pattern: ([A-Z]+)\s*:\s*([^,}]*)
+            matches = re.findall(r'([a-zA-Z0-9_]+)\s*:\s*([^,}]*)', label_inner)
+            
+            labels_dict = {}
+
+            # Pre fill with defaults
+            default_keys = ["H", "IH", "SE", "IL", "SI"]
+            for k in default_keys: labels_dict[k] = "None"
+
+            for key, val in matches:
+                clean_val = val.strip().strip('"').strip("'")
+                # If the LLM left it blank (e.g., "H: ,"), default to "None"!! 
+                # (in fact we noticed this behavior with same models)
+                labels_dict[key] = clean_val if clean_val else "None"
+
+            return {
+                "labels": labels_dict,
+                "reasoning": reasoning,
+                "status": "success"
+            }
+
+        except Exception as e:
+            return {
+                "status": "error",
+                "message": f"Parsing Error: {str(e)}",
+                "raw_output": content
+            }
+
+
+    def _parse_output_strict(self, content: str) -> TTPOutput:
 
         print("Model raw output: ", content)
 

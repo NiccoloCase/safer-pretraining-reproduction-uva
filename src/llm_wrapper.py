@@ -20,7 +20,7 @@ class LLMWrapper:
         elif self.provider == "ollama":
             if ChatOllama is None:
                 raise ImportError("Ollama wrapper not found. Install `langchain` with Ollama support or the `ollama` package.")
-            self.llm = ChatOllama(model=model_name, temperature=0.0)
+            self.llm = ChatOllama(model=model_name, temperature=0.0, num_ctx=8192)
         else:
             raise ValueError(f"Unsupported provider: {provider}")
 

@@ -134,7 +134,7 @@ def print_metrics(experiment_name="ttp_eval", filename="ttp_eval_experiment", sa
         filename = filename + ".csv"
     input_path = output_dir / filename
     
-    calculate_classification_metrics(input_path, gt_col="gt_label", pred_col="pred_label", save_metrics=save_metrics)
+    calculate_classification_metrics(input_path, gt_col="gt_label", pred_col="pred_label", status_col="status", save_metrics=save_metrics)
 
 
 
