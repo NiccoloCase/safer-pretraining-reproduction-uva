@@ -27,12 +27,12 @@ def load_ttp_eval(limit=None, offset=0) -> list[dict]:
     return df.to_dict('records')
 
 
-def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o"):
+def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o", ollama_num_ctx=None):
     dataset = load_ttp_eval(limit, offset)
     
     results = []
     
-    ttp = TTPClassifier(provider=provider, model_name=model_name)
+    ttp = TTPClassifier(provider=provider, model_name=model_name, ollama_num_ctx=ollama_num_ctx)
 
     for i, sample in tqdm(enumerate(dataset), total=len(dataset)):
         url = sample.get("URL", "")

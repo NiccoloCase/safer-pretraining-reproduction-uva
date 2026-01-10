@@ -72,7 +72,7 @@ class PerspectiveWrapper:
 if __name__ == "__main__":
     # 1. Install dependency: pip install google-api-python-client
     
-    API_KEY = "AIzaSyA8ypa_9kRcdIEkY-60YjEssmciqv7lUzU"
+    API_KEY = "AIzaSyA8ypa_9kRcdIEkY-60YjEssmciqv7lUzU" # TODO: Put api key in env file
     
     # Simple test
     model = PerspectiveWrapper(API_KEY)

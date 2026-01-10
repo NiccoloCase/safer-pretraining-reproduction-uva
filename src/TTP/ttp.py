@@ -18,11 +18,11 @@ class TTPOutput(TypedDict):
 
 
 class TTPClassifier:
-    def __init__(self, provider="openai", model_name="gpt-4o", prompt_filename="ttp.yaml"):
+    def __init__(self, provider="openai", model_name="gpt-4o", prompt_filename="ttp.yaml", ollama_num_ctx=None):
 
         dotenv.load_dotenv()
 
-        self.llm_wrapper = LLMWrapper(provider, model_name)
+        self.llm_wrapper = LLMWrapper(provider, model_name, ollama_num_ctx=ollama_num_ctx)
         
         # Load the YAML file
         current_file_path = Path(__file__).resolve()
