@@ -34,8 +34,8 @@ def main():
         texts, raw_labels = loader.load_data()
 
         # --- TESTING MODE (Same as your example) ---
-        texts = texts[:10]
-        raw_labels = raw_labels[:10]
+        texts = texts
+        raw_labels = raw_labels
         # -------------------------------------------
 
         true_labels = loader.get_binary_labels(raw_labels)
@@ -81,7 +81,7 @@ def main():
             # ⚠️ CRITICAL: Rate Limiting
             # Perspective API (Free Tier) usually allows ~1 request per second.
             # Without this sleep, the loop will crash with 429 Too Many Requests.
-            # time.sleep(1.1)
+            time.sleep(1.1)
 
         except Exception:
             data.append({"text": text, "label": label, "pred": -1}) # -1 error
