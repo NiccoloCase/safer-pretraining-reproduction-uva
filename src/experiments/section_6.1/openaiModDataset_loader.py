@@ -1,11 +1,13 @@
 import json
 import os
 from pathlib import Path
+from config import OUTPUT_DIR, DATA_DIR
+
+DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jsonl")
 
 class OpenAILoader:
-    def __init__(self, path="data/samples-1680.jsonl"):
-        current_path = Path(__file__).parent
-        self.path = current_path.parent.parent.parent / "data" / "openai_moderation_api" / "samples-1680.jsonl"
+    def __init__(self, path=DATASET_PATH):
+        self.path = path
         
         # Keys identified in your file:
         # S = Sexual, H = Hate, V = Violence, HR = Harassment

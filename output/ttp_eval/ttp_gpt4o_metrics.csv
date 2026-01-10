@@ -1,2 +1,0 @@
-model,total_samples,accuracy,precision,recall,f1_score
-ttp_gpt4o,2,1.0,1.0,1.0,1.0

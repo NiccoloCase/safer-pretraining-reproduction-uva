@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_gemma3_27b,393,393,0,1.0,61,283,16,33,0.8753180661577609,0.8753180661577609,0.7922077922077922,0.648936170212766,0.7134502923976609,0.7134502923976609

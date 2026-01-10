@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_gpt_oss_20b,50,50,0,1.0,14,24,2,10,0.76,0.76,0.875,0.5833333333333334,0.7000000000000001,0.7000000000000001
