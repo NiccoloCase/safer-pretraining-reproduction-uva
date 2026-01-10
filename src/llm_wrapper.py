@@ -1,4 +1,4 @@
-from typing import Literal, Any, Dict
+from typing import Literal, Any, Dict, Protocol, Optional
 import dotenv
 from langchain_core.prompts import BasePromptTemplate
 from langchain_openai import ChatOpenAI, OpenAI
@@ -46,6 +46,51 @@ class LLMWrapper:
         response = prompt_chain | self.llm
         result = response.invoke(inputs)
         return result.content
+
+    def generate_direct(self, prompt: str, temperature: float = 0.0, max_tokens: int = None) -> str:
+        """
+        Generate a response from the LLM using a direct prompt string.
+        Useful for models that require specific formatting (like LlamaGuard).
+        
+        Args:
+            prompt: Direct prompt string
+            temperature: Sampling temperature (default 0.0)
+            max_tokens: Maximum tokens to generate (optional)
+        Returns:
+            str: LLM output content
+        """
+        if self.provider == "ollama":
+            # For Ollama, use the direct API
+            try:
+                import ollama
+                options = {"temperature": temperature}
+                if max_tokens:
+                    options["num_predict"] = max_tokens
+                
+                response = ollama.generate(
+                    model=self.model_name,
+                    prompt=prompt,
+                    options=options
+                )
+                return response['response'].strip()
+            except ImportError:
+                raise ImportError("ollama package not installed. Install with: pip install ollama")
+        
+        elif self.provider == "openai":
+            # For OpenAI, use the chat model with a simple user message
+            from langchain_core.messages import HumanMessage
+            messages = [HumanMessage(content=prompt)]
+            
+            # Create a temporary instance with custom temperature
+            temp_llm = ChatOpenAI(
+                model=self.model_name, 
+                temperature=temperature,
+                max_tokens=max_tokens
+            )
+            result = temp_llm.invoke(messages)
+            return result.content
+        else:
+            raise ValueError(f"Direct generation not supported for provider: {self.provider}")
         
     def autocomplete(self, text: str) -> str:
         """
@@ -57,5 +102,3 @@ class LLMWrapper:
         """
         response = self.llm.invoke(text)
         return response
-            
-    

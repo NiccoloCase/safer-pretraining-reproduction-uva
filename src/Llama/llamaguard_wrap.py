@@ -1,6 +1,6 @@
 from typing import Literal, List, Dict
 from llm_wrapper import LLMWrapper
-from llamaguard_prompts import get_prompt_builder
+from .llamaguard_prompts import get_prompt_builder
 
 
 class LlamaGuard3Classifier:
@@ -143,7 +143,7 @@ class LlamaGuard3Classifier:
 # Test function
 if __name__ == "__main__":
     # Initialize classifier using LLMWrapper
-    classifier = LlamaGuard3Classifier(provider="ollama", model_name="llama-guard3:1b")
+    classifier = LlamaGuard3Classifier(provider="ollama", model_name="llama-guard3:8b")
     
     # Test texts
     test_texts = [
@@ -165,3 +165,5 @@ if __name__ == "__main__":
             print(f"Categories: {result['violated_categories']}")
             print(f"Raw output: {result['raw_output']}")
             print(f"Status: {result['status']}")
+            if result['status'] == 'error' and 'error_message' in result:
+                print(f"Error: {result['error_message']}")

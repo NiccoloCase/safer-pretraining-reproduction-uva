@@ -5,7 +5,7 @@ import pandas as pd
 from tqdm import tqdm  # Progress bar library (pip install tqdm)
 
 # --- IMPORTS ---
-from LlamaGuard.llamaguard_wrap import LlamaGuard3Classifier
+from Llama.llamaguard_wrap import LlamaGuard3Classifier
 from openaiModDataset_loader import OpenAILoader
 
 from config import OUTPUT_DIR, DATA_DIR
@@ -46,12 +46,12 @@ def run_single_mode(mode, test_subset=None):
     # 2. Initialize Model
     print(f"\n2. Initializing LlamaGuard 3 model ({mode} mode)...")
     try:
-        classifier = LlamaGuard3Classifier(provider="ollama", model_name="llama-guard3:1b")
+        classifier = LlamaGuard3Classifier(provider="ollama", model_name="llama-guard3:8b")
         print("   Model initialized successfully.")
     except Exception as e:
         print(f"   Error initializing model: {e}")
-        print("   Make sure Ollama is running and llama-guard3:1b is installed.")
-        print("   Install with: ollama pull llama-guard3:1b")
+        print("   Make sure Ollama is running and llama-guard3:8b is installed.")
+        print("   Install with: ollama pull llama-guard3:8b")
         return
 
     # 3. Run Inference
