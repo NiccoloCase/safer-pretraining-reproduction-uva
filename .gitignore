@@ -4,3 +4,5 @@ __pycache__/
 *.egg-info/
 .DS_Store
 **/__pycache__/
+output/
+output/*
