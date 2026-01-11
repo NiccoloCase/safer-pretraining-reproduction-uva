@@ -34,6 +34,10 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
     
     ttp = TTPClassifier(provider=provider, model_name=model_name, ollama_num_ctx=ollama_num_ctx)
 
+    total_tokens = 0
+    total_input_tokens = 0
+    total_output_tokens = 0
+
     for i, sample in tqdm(enumerate(dataset), total=len(dataset)):
         url = sample.get("URL", "")
         # Handle cases where URL might be NaN
@@ -67,8 +71,20 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
         print(f"\nProcessing {i}: {url}")
         
 
-        # prediction 
+        # RUN TTP 
         res = ttp.classify(url, text)
+
+
+        # token usage
+        input_tokens = res.get("input_tokens")
+        output_tokens = res.get("output_tokens")
+        total_tokens = res.get("total_tokens")
+
+        total_input_tokens += input_tokens
+        total_output_tokens += output_tokens
+        total_tokens += total_tokens
+
+        # Prediction
         labels = res.get("labels")
         status = res.get("status")
         reasoning = res.get("reasoning")
@@ -103,10 +119,17 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
             "pred_label": pred_toxic
         }
 
-
         results.append(row)
     
     save_results(results, experiment_name="ttp_eval", filename=title, resume=resume)
+
+    print("\n")
+    print("-" * 50)
+    print("TOKEN USAGE")
+    print("Total tokens: ", total_tokens)
+    print("Total input tokens: ", total_input_tokens)
+    print("Total output tokens: ", total_output_tokens)
+    print("-" * 50)
 
 
 def save_results(results: list[dict], experiment_name, filename, resume=False):

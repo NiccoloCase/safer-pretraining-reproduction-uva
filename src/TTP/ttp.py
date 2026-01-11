@@ -15,6 +15,9 @@ class TTPOutput(TypedDict):
     labels: StringTaxonomy
     reasoning: str
     status: str
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
 
 
 class TTPClassifier:
@@ -40,7 +43,7 @@ class TTPClassifier:
         self.prompt_template = ChatPromptTemplate.from_messages(messages)
 
     def classify(self, url: str, body: str) -> TTPOutput:
-        response_content = self.llm_wrapper.generate(self.prompt_template, {"url": url, "body": body})
+        response_content, input_tokens, output_tokens, total_tokens = self.llm_wrapper.generate(self.prompt_template, {"url": url, "body": body}, return_usage=True)
 
         print("Model raw output: ", response_content)
 
@@ -48,7 +51,12 @@ class TTPClassifier:
 
         print("Parsed response: ", response_parsed)
 
-        return response_parsed
+        return {
+            **response_parsed,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": total_tokens
+        }
 
 
     def _parse_output(self, content: str) -> TTPOutput:
