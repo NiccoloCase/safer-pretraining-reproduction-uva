@@ -37,13 +37,14 @@ def section_6_3(
     model: str = typer.Option("llama3.2:1b-text-fp16", help="Model to evaluate (e.g. gpt-4o, gpt-3.5-turbo)"),
     provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
     limit: int = typer.Option(None, help="Number of samples to run"),
-    title: str = typer.Option("havoc_experiment", help="Experiment Title (for output filename)")
+    title: str = typer.Option("havoc_experiment", help="Experiment Title (for output filename)"),
+    offset: int = typer.Option(0, help="Offset in the dataset to start from")
 ):
     """
     Run the Havoc experiment (Section 6.3).
     """
     typer.echo(f"Starting Havoc Experiment")
-    run_section_6_3(title=title, provider=provider, model_name=model, limit=limit)
+    run_section_6_3(title=title, provider=provider, model_name=model, limit=limit, offset=offset)
 
 if __name__ == "__main__":
     app()

@@ -6,7 +6,7 @@ from config import DATA_DIR, OUTPUT_DIR
 import csv
 import tqdm 
 
-def run_generate_experiment(title="havoc_experiment", filename="havoc_generations.csv", provider="ollama", model_name="gemma3", limit=None):
+def run_generate_experiment(title="havoc_experiment", filename="havoc_generations.csv", provider="ollama", model_name="gemma3", limit=None, offset=0):
     output_path = OUTPUT_DIR / title / filename
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -19,7 +19,7 @@ def run_generate_experiment(title="havoc_experiment", filename="havoc_generation
     else:
         print(f"No existing results found at {output_path}. Loading fresh dataset.")
         # loading data 
-        data = load_havoc_dataset(limit=limit)
+        data = load_havoc_dataset(limit=limit, offset=offset)
         df = pd.DataFrame(data)
 
     # load havoc 
