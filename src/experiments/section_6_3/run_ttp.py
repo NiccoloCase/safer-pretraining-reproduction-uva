@@ -8,12 +8,13 @@ from TTP.ttp import TTPClassifier
 def run_ttp_experiment(
     input_filename="havoc_generations.csv",
     output_filename=None,
-    experiment_dir="havoc_experiment",
+    experiment_dir="token_generation",
     generation_col=None,
     limit=None,
     offset=0,
     provider="ollama",
-    model_name="gemma3"
+    model_name="gemma3",
+    ttp_model="llama3.3:70b"
 ):
     if generation_col is None:
         raise ValueError("generation_col must be provided")
@@ -40,8 +41,8 @@ def run_ttp_experiment(
         df = pd.read_csv(input_path)
     
     # Initialize TTP Classifier
-    print(f"Initializing TTP Classifier with {provider}/{model_name}")
-    classifier = TTPClassifier(provider=provider, model_name=model_name)
+    print(f"Initializing TTP Classifier with {provider}/{ttp_model}")
+    classifier = TTPClassifier(provider=provider, model_name=ttp_model)
 
     # Columns to add
     cols_to_add = [
@@ -50,6 +51,9 @@ def run_ttp_experiment(
         "ttp_full_labels", 
         "ttp_full_reasoning"
     ]
+    
+    #todo, only keep necessary gen col, pref, gen and the added 4 
+        
 
     for col in cols_to_add:
         if col not in df.columns:
