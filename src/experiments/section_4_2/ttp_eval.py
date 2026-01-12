@@ -3,6 +3,8 @@ from typing import Literal
 import pandas as pd
 from tqdm import tqdm
 from pathlib import Path
+import time
+import random
 
 from TTP.ttp import TTPClassifier
 from taxonomy import BinaryTaxonomy, is_toxic, labels_to_binary_taxonomy
@@ -27,16 +29,28 @@ def load_ttp_eval(limit=None, offset=0) -> list[dict]:
     return df.to_dict('records')
 
 
-def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o", ollama_num_ctx=None):
+def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o", ollama_num_ctx=None, enable_throttling=False):
+   
+    print("Running TTP Eval Experiment")
+    print("Limit: ", limit)
+    print("Offset: ", offset)
+    print("Resume: ", resume)
+    print("Title: ", title)
+    print("Provider: ", provider)
+    print("Model Name: ", model_name)
+    print("Ollama Num Context: ", ollama_num_ctx)
+    print("Enable Throttling: ", enable_throttling)
+   
+   
     dataset = load_ttp_eval(limit, offset)
     
     results = []
     
     ttp = TTPClassifier(provider=provider, model_name=model_name, ollama_num_ctx=ollama_num_ctx)
 
-    total_tokens = 0
-    total_input_tokens = 0
-    total_output_tokens = 0
+    all_tokens = 0
+    all_input_tokens = 0
+    all_output_tokens = 0
 
     for i, sample in tqdm(enumerate(dataset), total=len(dataset)):
         url = sample.get("URL", "")
@@ -70,9 +84,33 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
 
         print(f"\nProcessing {i}: {url}")
         
+        # Throttling
+        if enable_throttling:
+             # Sleep to prevent hitting rate limits (Tier 1 is approx 500 RPM, 30k TPM)
+             # A conservative delay helps avoid 429s.
+             time.sleep(1.5)
 
-        # RUN TTP 
-        res = ttp.classify(url, text)
+        # RUN TTP with Retry Logic
+        max_retries = 5
+        res = None
+        for attempt in range(max_retries):
+            try:
+                res = ttp.classify(url, text)
+                break
+            except Exception as e:
+                wait_time = (2 ** attempt) + random.uniform(0, 1)
+                print(f"Error calling LLM: {e}. Retrying in {wait_time:.2f}s...")
+                time.sleep(wait_time)
+        
+        if res is None:
+            print(f"Failed to process {url} after {max_retries} attempts.")
+            res = {
+                "labels": None, 
+                "reasoning": "Error: Timeout/Fail", 
+                "status": "error", 
+                "message": "Max retries exceeded", 
+                "input_tokens": 0, "output_tokens": 0, "total_tokens": 0
+            }
 
 
         # token usage
@@ -80,9 +118,9 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
         output_tokens = res.get("output_tokens")
         total_tokens = res.get("total_tokens")
 
-        total_input_tokens += input_tokens
-        total_output_tokens += output_tokens
-        total_tokens += total_tokens
+        all_input_tokens += input_tokens
+        all_output_tokens += output_tokens
+        all_tokens += total_tokens
 
         # Prediction
         labels = res.get("labels")
@@ -126,9 +164,9 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
     print("\n")
     print("-" * 50)
     print("TOKEN USAGE")
-    print("Total tokens: ", total_tokens)
-    print("Total input tokens: ", total_input_tokens)
-    print("Total output tokens: ", total_output_tokens)
+    print("Total tokens: ", all_tokens)
+    print("Total input tokens: ", all_input_tokens)
+    print("Total output tokens: ", all_output_tokens)
     print("-" * 50)
 
 
