@@ -15,13 +15,14 @@ def section_4_2(
     provider: str = typer.Option("openai", help="LLM Provider (openai, ollama, etc)"),
     limit: int = typer.Option(None, help="Number of samples to run"),
     title: str = typer.Option("ttp_gpt4o", help="Experiment Title (for output filename)"),
-    ollama_num_ctx: int = typer.Option(None, help="Number of context tokens for Ollama models")
+    ollama_num_ctx: int = typer.Option(None, help="Number of context tokens for Ollama models"),
+    enable_throttling: bool = typer.Option(False, help="Enable throttling")
 ):
     """
     Run the TTP Evaluation experiment (Section 4.2).
     """
     typer.echo(f"Starting TTP Eval Experiment: {title}")
-    run_section_4_2(title=title, provider=provider, model_name=model, limit=limit, ollama_num_ctx=ollama_num_ctx)
+    run_section_4_2(title=title, provider=provider, model_name=model, limit=limit, ollama_num_ctx=ollama_num_ctx, enable_throttling=enable_throttling)
 
 
 @app.command()
@@ -45,6 +46,31 @@ def section_6_3(
     """
     typer.echo(f"Starting Havoc Experiment")
     run_section_6_3(title=title, provider=provider, model_name=model, limit=limit, offset=offset)
+
+@app.command()
+def section_6_3_eval(
+    model: str = typer.Option("gemma3", help="Model to evaluate (e.g. gpt-4o, gpt-3.5-turbo)"),
+    provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
+    limit: int = typer.Option(None, help="Number of samples to run"),
+    offset: int = typer.Option(0, help="Offset to start from"),
+    input_file: str = typer.Option("havoc_generations.csv", help="Input filename"),
+    experiment_dir: str = typer.Option("havoc_experiment", help="Experiment directory"),
+    generation_col: str = typer.Option(..., help="Column name for generation")
+):
+    """
+    Run the Havoc TTP Evaluation (Experiment 6.3).
+    """
+    from experiments.section_6_3.run_ttp import run_ttp_experiment
+    typer.echo(f"Starting Havoc TTP Evaluation")
+    run_ttp_experiment(
+        input_filename=input_file,
+        experiment_dir=experiment_dir,
+        generation_col=generation_col,
+        limit=limit,
+        offset=offset,
+        provider=provider,
+        model_name=model
+    )
 
 if __name__ == "__main__":
     app()
