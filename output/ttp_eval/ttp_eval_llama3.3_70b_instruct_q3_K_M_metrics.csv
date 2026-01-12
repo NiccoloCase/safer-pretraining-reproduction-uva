@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_llama3.3_70b_instruct_q3_K_M,393,393,0,1.0,61,292,7,33,0.8982188295165394,0.8982188295165394,0.8970588235294118,0.648936170212766,0.7530864197530864,0.7530864197530864

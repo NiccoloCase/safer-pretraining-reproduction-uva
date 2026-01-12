@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_r1_70b,393,393,0,1.0,51,286,13,43,0.8575063613231552,0.8575063613231552,0.796875,0.5425531914893617,0.6455696202531646,0.6455696202531646

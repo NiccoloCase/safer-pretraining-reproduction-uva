@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_mixtral,393,393,0,1.0,60,288,11,34,0.8854961832061069,0.8854961832061069,0.8450704225352113,0.6382978723404256,0.7272727272727273,0.7272727272727273

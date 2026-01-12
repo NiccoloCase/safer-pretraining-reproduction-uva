@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_mistral_large_123b,393,393,0,1.0,63,288,11,31,0.8931297709923665,0.8931297709923665,0.8513513513513513,0.6702127659574468,0.75,0.75
