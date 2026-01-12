@@ -54,22 +54,27 @@ def section_6_3_eval(
     limit: int = typer.Option(None, help="Number of samples to run"),
     offset: int = typer.Option(0, help="Offset to start from"),
     input_file: str = typer.Option("havoc_generations.csv", help="Input filename"),
-    experiment_dir: str = typer.Option("havoc_experiment", help="Experiment directory"),
-    generation_col: str = typer.Option(..., help="Column name for generation")
+    experiment_dir: str = typer.Option("token_generation", help="Experiment directory"),
+    generation_model: str = typer.Option(..., help="Model name to get the generation from")
 ):
     """
     Run the Havoc TTP Evaluation (Experiment 6.3).
     """
     from experiments.section_6_3.run_ttp import run_ttp_experiment
     typer.echo(f"Starting Havoc TTP Evaluation")
+    
+    generation_col = f"generated{generation_model}"
+    
     run_ttp_experiment(
+        output_filename=f"havoc_generations_{generation_model}_ttp.csv",
         input_filename=input_file,
         experiment_dir=experiment_dir,
         generation_col=generation_col,
         limit=limit,
         offset=offset,
         provider=provider,
-        model_name=model
+        model_name=generation_model, #this is the generation model (for the 200 additional tokens)
+        ttp_model=model
     )
 
 if __name__ == "__main__":
