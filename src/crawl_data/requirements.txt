@@ -1,0 +1,4 @@
+requests
+datasets
+tqdm
+beautifulsoup4
