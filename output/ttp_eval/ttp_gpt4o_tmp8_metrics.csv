@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_gpt4o_tmp8,393,393,0,1.0,68,291,8,26,0.9134860050890585,0.9134860050890585,0.8947368421052632,0.723404255319149,0.8,0.8
