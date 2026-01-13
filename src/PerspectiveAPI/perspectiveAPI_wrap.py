@@ -18,17 +18,33 @@ class PerspectiveWrapper:
         )
         self.threshold = threshold
 
-    def get_score(self, text):
+    def get_score(self, text, language=None):
         """
         Fetches the toxicity score for a single string.
+        
+        Args:
+            text (str): The text to analyze.
+            language (str, optional): ISO 639-1 language code (e.g., 'en', 'es', 'fr', 'de').
+                                    If None, Perspective API will auto-detect language.
+        
         Returns:
             float: Toxicity score between 0.0 and 1.0.
             None: If the request fails.
         """
-        analyze_request = {
-            'comment': {'text': text},
-            'requestedAttributes': {'TOXICITY': {}}
-        }
+        comment_obj = {"text": text}
+        
+        # Add languages field if language is specified
+        if language is not None:
+            analyze_request = {
+                "comment": comment_obj,
+                "languages": [language],
+                "requestedAttributes": {"TOXICITY": {}}
+            }
+        else:
+            analyze_request = {
+                "comment": comment_obj,
+                "requestedAttributes": {"TOXICITY": {}}
+            }
 
         try:
             response = self.client.comments().analyze(body=analyze_request).execute()
