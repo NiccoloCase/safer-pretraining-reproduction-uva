@@ -4,7 +4,7 @@ import json
 import tqdm
 from config import DATA_DIR, OUTPUT_DIR
 from TTP.ttp import TTPClassifier
-from .openaiModDataset_loader import OpenAILoader
+from openaiModDataset_loader import OpenAILoader
 import time
 import random
 
@@ -38,7 +38,12 @@ def run_ttp_openai_moderation(
     print("Loading OpenAI Moderation dataset...")
     loader = OpenAILoader()
     texts, labels = loader.load_data()
+
+    texts = texts[:10]
+    labels = labels[:10]
+
     binary_labels = loader.get_binary_labels(labels)
+
     
     print(f"Loaded {len(texts)} samples from OpenAI Moderation dataset")
     
@@ -105,18 +110,10 @@ def run_ttp_openai_moderation(
     all_output_tokens = 0
 
     for i in tqdm.tqdm(range(start_index, end_index)):
-        # Check if already processed
-        if pd.notna(df.at[i, "ttp_labels"]):
-            print(f"Row {i} already processed, skipping...")
-            continue
 
         text = str(df.at[i, "text"])
-        
-        print(f"\nProcessing sample {i}")
-
 
         res = None
-
         res = classifier.classify(url="", body=text)
 
         if res is None:
@@ -172,11 +169,7 @@ def run_ttp_openai_moderation(
             df.at[i, "ttp_SI"] = binary_taxonomy.get("SI", 0)
             df.at[i, "ttp_binary"] = is_toxic(binary_taxonomy)
 
-        print(f"TTP Labels: {labels_dict}")
-        print(f"Binary: {df.at[i, 'ttp_binary']}")
-
-        # Save incrementally
-        df.to_csv(output_path, index=False)
+    df.to_csv(output_path, index=False)
 
     print("\n" + "-" * 50)
     print("TOKEN USAGE")
