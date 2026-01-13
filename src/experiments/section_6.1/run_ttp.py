@@ -241,12 +241,11 @@ def print_openai_moderation_metrics(
 if __name__ == "__main__":
     # Run TTP on OpenAI Moderation dataset
     output_path = run_ttp_openai_moderation(
-        output_filename="openai_moderation_ttp_gpt4o.csv",
+        output_filename="openai_moderation_ttp_llama3.3_70b.csv",
         limit=None,  # Process all samples
         offset=0,
         provider="ollama",
         ttp_model="llama3.3:70b",
-        enable_throttling=True
     )
     
     # Print metrics
