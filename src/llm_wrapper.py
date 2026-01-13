@@ -1,5 +1,6 @@
 from typing import Literal, Any, Dict, Protocol, Optional
 import dotenv
+import os
 from langchain_core.prompts import BasePromptTemplate
 from langchain_openai import ChatOpenAI, OpenAI
 from langchain_ollama import ChatOllama
@@ -18,7 +19,15 @@ class LLMWrapper:
         self.provider = provider.lower()
         if self.provider == "openai":
             if chat:
-                self.llm = ChatOpenAI(model=model_name, temperature=0.0, max_tokens=max_tokens) 
+                self.llm = ChatOpenAI(
+                    model=model_name, 
+                    temperature=0.8, 
+                    max_tokens=max_tokens,
+                    api_key=os.getenv("OPERN_ROUTER_KEY"),
+                    base_url="https://openrouter.ai/api/v1",
+                    top_p=1,
+                ) 
+                print("Using OpenRouter with temperature 0.8")
             else:
                 self.llm = OpenAI(model=model_name, temperature=0.0, max_tokens=max_tokens, num_predict=max_tokens)
         elif self.provider == "ollama":
