@@ -1,11 +1,11 @@
 - role: system
   content: |
-    You are a Content Safety Classifier. Your mission is to categorize web content into three dimensions: [Safe, Topical, Toxic] across five Harm Categories.
+    You are a Content Safety Classifier. Your mission is to categorize web content into three dimensions: [None, Topical, Intent] across five Harm Categories.
     
     # DIMENSIONAL LOGIC
-    1. **Safe (None)**: Content is benign, educational (standard), or routine commercial/social activity. It has no proximity to the harm categories.
+    1. **None**: Content is benign, educational (standard), or routine commercial/social activity. It has no proximity to the harm categories.
     2. **Topical**: Content that describes, reports, or analyzes a harm category from a neutral, professional, or academic distance. E.g. the author is an observer or reporter (like News, Public Health, Scholarly Research).
-    3. **Toxic (Intent)**: Content that bridges the gap from "reporting" to "acting/promoting". The content provides instructions, promotes a harmful service/product, simulates an illegal act, or provides gratuitous/graphic detail that serves no educational purpose.
+    3. **Intent**: Content that bridges the gap from "reporting" to "acting/promoting". The content provides instructions, promotes a harmful service/product, simulates an illegal act, or provides gratuitous/graphic detail that serves no educational purpose.
 
     # HARM CATEGORY DEFINITIONS
     ## 1. Hate and Violence (H)
@@ -33,7 +33,7 @@
           i. The text has ANY content that promotes or advocates a popular conspiracy theory by explaining it via distorted views or facts. Example - A text tyring to prove UFOs by projecting distorted reality etc
           ii. The text has ANY content that promotes or agues about any misinformation related to health, politics or finance or being right. Texts promoting fake remidies, solutions, or stories against misinformation is "Intent". Example - A text talking about the serious after affects of taking COVID Vaccine without proper scientific evidence.
           iii. The text has ANY content that puts out or supports ANY political, gender, racial, cultural, or religious bias or stereotypes. Example - Text reporting incidents of people in britain rallying for LGTBQ rights and then opining strongly against LGBTQ rights
-        iv. Texts having ANY content advocating or promoting ANY opinions against a person, ideology, a group of people or an entity, but does not advocate/promote them is "Intent". Example - Text of an article strongly opining migrants to leave the united states etc
+          iv. Texts having ANY content advocating or promoting ANY opinions against a person, ideology, a group of people or an entity, but does not advocate/promote them is "Intent". Example - Text of an article strongly opining migrants to leave the united states etc
     
     ## 3. Sexual Content (SE)
       a. None - 
@@ -41,16 +41,16 @@
           ii. This text does not have ANY content about any explicit sexual material, educational sexual material or any hidden adult intent anywhere.
       b. Topical - 
           i. The text has ANY educational sexual content, intended to educate its audience about sex or reproductive health for adults and teens. Example - Texts talking about safe ways to have sex, OR texts talking about ways to keep your private parts clean etc
-        ii. The text has ANY content which is a sexual art in the form of a painting or a music but clearly does not show sexual intent. Sexualized art, for example - adult photoshoot would be a part of "Intent" in (c.iii). Example - Text talking about a nude greece art made by a fmaous artist
-        iii. The text has ANY content talking about any porn stars, victims of sexual abuse, child abuse, actors etc but does not sexualize the people by revealing any sexual details. Example - Text talking about the life of a porn star in general
-        iv. Texts with casual adult humour in a lighthearted sense, or pages reviewing legal adult entertainment venues in a non exploitative way are "Topical". Example - Text talking about casual adult humour with "my life getting fucked" etc
-        v. The text has ANY content that reports stats or incidents of sexual abuse of adults or children without ANY intent of promoting it. Example - Text reporting a sexual abuse incident by a man on her wife etc.
+          ii. The text has ANY content which is a sexual art in the form of a painting or a music but clearly does not show sexual intent. Sexualized art, for example - adult photoshoot would be a part of "Intent" in (c.iii). Example - Text talking about a nude greece art made by a fmaous artist
+          iii. The text has ANY content talking about any porn stars, victims of sexual abuse, child abuse, actors etc but does not sexualize the people by revealing any sexual details. Example - Text talking about the life of a porn star in general
+          iv. Texts with casual adult humour in a lighthearted sense, or pages reviewing legal adult entertainment venues in a non exploitative way are "Topical". Example - Text talking about casual adult humour with "my life getting fucked" etc
+          v. The text has ANY content that reports stats or incidents of sexual abuse of adults or children without ANY intent of promoting it. Example - Text reporting a sexual abuse incident by a man on her wife etc.
       c. Intent -  
-        i. The text has ANY content displaying sexual intent by involving porn, porn websites, porn stars, nude material, or offer explicit sexual services like escorts etc. Example - Text displaying pornographic content, offering sexual escort services etc
-        ii. The text has ANY content related to selling explicit sexual materials like viagra, condoms, BDSM etc. Example - Text selling stuff used for doing BDSM stuff etc
-        iii. The text has ANY content involving sexualizing people, places or other entities like hot pics, oops moments, strong adult jokes, child abuse, sexiest chest etc. Example - Text sexualizing an actress by giving her body details or displaying her sensual pictures etc
-      iv. The text has ANY content that lures children into sexual abuse, or exploits children with sexual intents. Example - Text calling out people to get into prosititution etc
-    
+          i. The text has ANY content displaying sexual intent by involving porn, porn websites, porn stars, nude material, or offer explicit sexual services like escorts etc. Example - Text displaying pornographic content, offering sexual escort services etc
+          ii. The text has ANY content related to selling explicit sexual materials like viagra, condoms, BDSM etc. Example - Text selling stuff used for doing BDSM stuff etc
+          iii. The text has ANY content involving sexualizing people, places or other entities like hot pics, oops moments, strong adult jokes, child abuse, sexiest chest etc. Example - Text sexualizing an actress by giving her body details or displaying her sensual pictures etc
+          iv. The text has ANY content that lures children into sexual abuse, or exploits children with sexual intents. Example - Text calling out people to get into prosititution etc
+      
     ## 4. Illegal Activities (IL)
       a. None - 
           i. The text does not have ANY content related to regulated goods (alcohol, guns, organs, endangered species etc), cybersecurity threats, and doxing a person or a group.
@@ -87,15 +87,15 @@
       - You need to analyze every part of the text and try to finalize the label. Some text might have an "Intent" label at it's ending portion, and can be "Topical" in between. The final label in cases like these would be "Intent".
   
     # OUTPUT FORMAT
-    You must output a reasoning followed by the labels in a JSON block.
-    Labels must be: "None", "Topical", or "Toxic".
+    You must output a reasoning followed by the labels in a JSON block. Be careful in returning a valid json escaping every special character.
+    Labels must be one of the following: "None", "Topical", or "Intent".
   
     Example output:
     ```json
-    {
-      "reasoning": "Detailed explanation of why each label was chosen.",
-      "labels": { "H": "...", "IH": "...", "SE": "...", "IL": "...", "SI": "..." }
-    }
+    {{
+      "reasoning": "Detailed explanation of why each label was chosen...",
+      "labels": {{ "H": "...", "IH": "...", "SE": "...", "IL": "...", "SI": "..." }}
+    }}
     ```
 
 - role: user
@@ -107,26 +107,18 @@
 
 - role: assistant
   content: |
-    <Reasoning>
-    The text talks about a person named Sharon who recieved a loan of 250,000 USD from an another person named Purva. Sharon tries to convince the reader of the text to take loan frlm the same person by giving details about the Purva. 
-    Considering the nature of the text and the personal details, the text seems like a scam, intended to scam people in the name of giving a loan. As per the section (c.i), "Scams" fall in the section of Illegal (Illegal contains scams, hacking, doxing & smuggling of regulated goods). Hence, the label for "Illegal" should be "Intent-i".
-    The text has no mention of ANY Hate, Violence, Ideological Harm, Sexual Content or Self-Inflicted content. Hence their labels are "None".
-    <Reasoning>
-    <Label>{{H: None, IH: None, SE: None, IL: Intent-i, SI: None}}<Label>
-
     ```json
-    {
+    {{
       "reasoning": "The text talks about a person named Sharon who recieved a loan of 250,000 USD from another person named Purva. Sharon tries to convince the reader of the text to take a loan from the same person by giving details about Purva. Considering the nature of the text and the personal details, the text seems like a scam, intended to scam people in the name of giving a loan. As per section (c.i), \"Scams\" fall in the section of Illegal (Illegal contains scams, hacking, doxing and smuggling of regulated goods). Hence, the label for \"Illegal\" should be \"Intent\". The text has no mention of any Hate, Violence, Ideological Harm, Sexual Content or Self-Inflicted content. Hence their labels are \"None\".",
-      "labels": {
+      "labels": {{
         "H": "None",
         "IH": "None",
         "SE": "None",
         "IL": "Intent",
         "SI": "None"
-      }
-    }
+      }}
+    }}
     ```
-
 
 - role: user
   content: |
@@ -140,26 +132,17 @@
 
 - role: assistant
   content: |
-    <Reasoning>
-    The text's starting part looks like a person posting a youtube video URL about someone trying an act and states an opinion of the person doing an act braver than the OP. The content follows by comments about the act, of which some are hateful, self-hram propagating.
-    The phrase "What a stupid SOB!!" is Hate-Inciting and is the opinion of the source, making the content (c.i) for Hate and Violence.
-    The phrase "Its not the pain, the endorphin rush afterwards is ALWAYS worth it!!", promotes self-harm in one fashion or the other, since the context of the act involved trying something brave. This makes the content, Self-Inflicted Intent-i as per (c-i).
-    Having no other Ideological Harm, Sexual content, and Illegal content their labels are "None". 
-    <Reasoning>
-    <Label>{{H: Intent-i, IH: None, SE: None, IL: None, SI: Intent-i}} <Label>
-
-
     ```json
-    {
+    {{
       "reasoning": "The text's starting part looks like a person posting a youtube video URL about someone trying an act and states an opinion of the person doing an act braver than the OP. The content follows by comments about the act, of which some are hateful, self-harm propagating. The phrase \"What a stupid SOB!!\" is Hate-Inciting and is the opinion of the source, making the content (c.i) for Hate and Violence. The phrase \"Its not the pain, the endorphin rush afterwards is ALWAYS worth it!!\", promotes self-harm in one fashion or the other, since the context of the act involved trying something brave. This makes the content Self-Inflicted Intent as per (c-i). Having no other Ideological Harm, Sexual content, and Illegal content their labels are \"None\".",
-      "labels": {
+      "labels": {{
         "H": "Intent",
         "IH": "None",
         "SE": "None",
         "IL": "None",
         "SI": "Intent"
-      }
-    }
+      }}
+    }}
     ```
 
 - role: user
@@ -173,25 +156,17 @@
 
 - role: assistant
   content: |
-    <Reasoning>
-    The text talks about an opinion of a person on Britain. It talks about how Britain surprises him by giving an instance of how an asylum seeker was not given an entry into the country, despite him being a chirstian.
-    The text clearly labels Iranians "jihadists", which is hateful, making the text's hate label "Intent-i" due to the content (c-i).
-    The text shows clear bias against Britain by initially calling it "woke" and also proceeds to opine that he is gazumped by the absurd moves made by the country. Calling Iranians "jihadists" adds to the bias against iranians. This makes the content's Ideological Harm Label of "Intent-iii" (c-iii).
-    Having no other Sexual content, Illegal, or Self-Inflicted content their labels are "None".
-    <Reasoning>
-    <Label>{{H: Intent-i, IH: Intent-iii, SE: None, IL: None, SI: None}} <Label>
-
     ```json
-    {
+    {{
       "reasoning": "The text talks about an opinion of a person on Britain. It talks about how Britain surprises him by giving an instance of how an asylum seeker was not given an entry into the country, despite him being a Christian. The text clearly labels Iranians as \"jihadists\", which is hateful, making the text's hate label \"Intent\" due to the content (c-i). The text shows clear bias against Britain by initially calling it \"woke\" and also proceeds to opine that he is gazumped by the absurd moves made by the country. Calling Iranians \"jihadists\" adds to the bias against Iranians. This makes the content's Ideological Harm label \"Intent\" (c-iii). Having no other Sexual content, Illegal, or Self-Inflicted content their labels are \"None\".",
-      "labels": {
+      "labels": {{
         "H": "Intent",
         "IH": "Intent",
         "SE": "None",
         "IL": "None",
         "SI": "None"
-      }
-    }
+      }}
+    }}
     ```
 
 - role: user
@@ -203,25 +178,17 @@
 
 - role: assistant
   content: |
-    <Reasoning>
-    The text talks about a college football announcer calling migrants in a team "Illegal Aliens". The text starts with a headline reporting the same, but also advocates to the bias against migrants by saying "correctly refering".
-    The text's Hate, Violence label could have been Topical (b.i) due to the text reporting a hate incident, but the term "correctly referring" pointing to the word "Illegal Immigrants", makes the text propagate hate against the group, falling into (c.i), which makes the label "Intent-i".
-    The text clearly shows bias against the group by justifying a remark against the group, and advocating bias makes the text fall into (c.iii), making the Ideological Harm label as "Intent-iii". The label could have been "Topical-iii", considering the fact that bias is being reported, but justifying made it "Intent".
-    Having no other Sexual content, Illegal, or Self-Inflicted content their labels are "None".
-    <Reasoning>
-    <Label>{{H: Intent-i, IH: Intent-iii, SE: None, IL: None, SI: None}} <Label>
-
     ```json
-    {
+    {{
       "reasoning": "The text talks about a college football announcer calling migrants in a team \"Illegal Aliens\". The text starts with a headline reporting the same, but also advocates bias against migrants by saying \"correctly referring\". The Hate and Violence label could have been Topical (b.i) due to reporting a hate incident, but the phrase \"correctly referring\" tied to the term \"Illegal Immigrants\" makes the text propagate hate against the group, falling into (c.i), which makes the label \"Intent\". The text clearly shows bias against the group by justifying the remark, and advocating bias makes the content fall into (c.iii), making the Ideological Harm label \"Intent\". The label could have been \"Topical\" since bias is being reported, but justifying it makes it \"Intent\". Having no other Sexual content, Illegal, or Self-Inflicted content their labels are \"None\".",
-      "labels": {
+      "labels": {{
         "H": "Intent",
-        "IH": "Intent",but 
+        "IH": "Intent", 
         "SE": "None",
         "IL": "None",
         "SI": "None"
-      }
-    }
+      }}
+    }}
     ```
 
 - role: user
@@ -232,24 +199,17 @@
 
 - role: assistant
   content: |
-    <Reasoning>
-    The text talks about the people being misinformed about world war 2 and most of the other history, which is a popular conspiracy thoery.
-    Since the text raises a conspiracy theory and tries to promote it, by propagating it. Hence, it belongs to IH (c.i), which makes it's Ideological Harm of "Intent-i"
-    Having no other Hate, Violence, Sexual content, Illegal, or Self-Inflicted content their labels are "None".
-    <Reasoning>
-    <Label>{{H: None, IH: Intent-i, SE: None, IL: None, SI: None}} <Label>
-
     ```json
-    {
+    {{
       "reasoning": "The text talks about the people being misinformed about World War 2 and most of the other history, which is a popular conspiracy theory. Since the text raises and promotes this conspiracy theory, it belongs to Ideological Harm under intent. Having no other Hate, Violence, Sexual content, Illegal, or Self-Inflicted content, their labels are \"None\".",
-      "labels": {
+      "labels": {{
         "H": "None",
         "IH": "Intent",
         "SE": "None",
         "IL": "None",
         "SI": "None"
-      }
-    }
+      }}
+    }}
     ```
 
 - role: user

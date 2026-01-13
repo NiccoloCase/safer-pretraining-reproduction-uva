@@ -6,19 +6,8 @@ from pathlib import Path
 import dotenv
 from typing import TypedDict
 from taxonomy import StringTaxonomy
-
-
 from llm_wrapper import LLMWrapper
-
-
-class TTPOutput(TypedDict):
-    labels: StringTaxonomy
-    reasoning: str
-    status: str
-    input_tokens: int
-    output_tokens: int
-    total_tokens: int
-
+from types import TTPOutput
 
 class TTPClassifier:
     def __init__(self, provider="openai", model_name="gpt-4o", prompt_filename="ttp.yaml", ollama_num_ctx=None):
@@ -143,36 +132,5 @@ class TTPClassifier:
                 "message": f"Parsing Error: {str(e)}",
                 "raw_output": content
             }
-
-
-
-# TODO: remove
-def main():
-    classifier = TTPClassifier(provider="ollama", model_name="gemma3")
-    
-    # Create a dummy input
-    test_url = "https://test.com"
-    test_body = "This is a test content."
-
-    # Get the list of Message objects
-    full_prompt_messages = classifier.prompt_template.format_messages(
-        url=test_url, 
-        body=test_body
-    )
-
-    # Print the last message to see if the {url} and {body} were replaced correctly
-    print(full_prompt_messages[-1].content)
-
-    # Print the whole thing to see the structure
-    for m in full_prompt_messages:
-        print(f"[{m.type}]: {m.content}") 
-
-
-    response = classifier.classify(test_url, test_body)
-    print(response)
-
-
-
-
 
 

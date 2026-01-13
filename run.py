@@ -9,6 +9,15 @@ SRC = ROOT / "src"
 
 app = typer.Typer(help="FACT AI 2026 Experiment Runner")
 
+
+# TODO: remove
+@app.command()
+def test_ttp_v2():
+    from TTP.ttp_v2 import test
+    test()
+    
+    
+
 @app.command()
 def section_4_2(
     model: str = typer.Option("gpt-4o", help="Model to evaluate (e.g. gpt-4o, gpt-3.5-turbo)"),
