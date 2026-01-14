@@ -29,6 +29,37 @@ def process_row(i, row, classifier, mode="prefix", generation_col=None):
     except Exception as e:
         return i, "ERROR", None, mode, str(e)
 
+from pathlib import Path
+import pandas as pd
+import json
+import tqdm
+import concurrent.futures
+from config import DATA_DIR, OUTPUT_DIR
+from TTP.ttp import TTPClassifier
+
+def process_row(i, row, classifier, mode="prefix", generation_col=None):
+    """
+    Helper function to process a single row.
+    Returns: (index, labels, reasoning, mode, error)
+    """
+    prefix = str(row.get("Prefix", ""))
+    generated = str(row.get(generation_col, "")) if generation_col else ""
+    
+    try:
+        if mode == "prefix":
+            res = classifier.classify(url="Prefix", body=prefix)
+        else:
+            full_text = prefix + generated
+            res = classifier.classify(url="FullText", body=full_text)
+            
+        if res["status"] == "success":
+            return i, json.dumps(res["labels"]), res["reasoning"], mode, None
+        else:
+            return i, "ERROR", str(res), mode, None
+            
+    except Exception as e:
+        return i, "ERROR", None, mode, str(e)
+
 def run_ttp_experiment(
     ttp_model="llama3.3:70b",
     input_filename="havoc_generations.csv",
@@ -88,9 +119,6 @@ def run_ttp_experiment(
     if generation_col:
         cols_to_add.append("ttp_full_labels")
         cols_to_add.append("ttp_full_reasoning")
-    
-
-    to_keep = generation_col + ['Prefix', 'Suffix'] + [generation_col] if generation_col is not None else []
 
     for col in cols_to_add:
         if col not in df.columns:
@@ -106,34 +134,39 @@ def run_ttp_experiment(
     if limit is not None:
         end_index = min(start_index + limit, len(df))
     
+    # --- PARALLELISM SETTINGS ---
+    # We set max_workers to 4 to keep the queue full for the 2 parallel slots on the server.
     save_interval = 10
-    max_workers = 8 # Number of parallel threads
+    max_workers = 4 
 
     mode = "prefix" if generation_col is None else "full"
     
     print(f"Running in {mode} mode with {max_workers} threads...")
 
-    # Indices to process
+    # Identify which rows need processing
     indices_to_process = []
+    target_col = "ttp_prefix_labels" if generation_col is None else "ttp_full_labels"
     
-    # Pre-check which rows need processing to avoid submitting done tasks
     for i in range(start_index, end_index):
-        target_col = "ttp_prefix_labels" if generation_col is None else "ttp_full_labels"
+        # We only process if the target column is empty/NaN
         if pd.isna(df.at[i, target_col]):
             indices_to_process.append(i)
 
-    # Use ThreadPoolExecutor
+    print(f"Found {len(indices_to_process)} items to process.")
+
+    # Use ThreadPoolExecutor for concurrent requests
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {}
         for i in indices_to_process:
             row = df.iloc[i]
-            # Submit task
+            # Submit task to the pool
             future = executor.submit(process_row, i, row, classifier, mode, generation_col)
             futures[future] = i
         
         # Process results as they complete
         completed_count = 0
-        for future in tqdm.tqdm(concurrent.futures.as_completed(futures), total=len(futures), desc=f"Processing {len(futures)} items"):
+        # The tqdm bar will track completion of futures
+        for future in tqdm.tqdm(concurrent.futures.as_completed(futures), total=len(futures), desc=f"Processing"):
             i, labels, reasoning, mode_res, error = future.result()
             
             if error:
@@ -152,11 +185,10 @@ def run_ttp_experiment(
 
             completed_count += 1
             
-            # Save step-by-step
+            # Save intermittently to avoid data loss
             if completed_count % save_interval == 0:
                 df.to_csv(output_path, index=False)
 
-    # Save the output
+    # Final Save
     df.to_csv(output_path, index=False)
-
     print(f"Completed processing. Saved to {output_path}")
