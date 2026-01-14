@@ -17,7 +17,7 @@ from config import OUTPUT_DIR, DATA_DIR
 # ⚠️ PASTE YOUR GOOGLE API KEY HERE
 API_KEY = "AIzaSyA8ypa_9kRcdIEkY-60YjEssmciqv7lUzU"
 
-OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", "analysis_perspective.csv")
+OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", "analysis_perspective_with0_4.csv")
 DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jsonl")
 
 def main():
@@ -47,8 +47,8 @@ def main():
 
     # 2. Initialize Model
     print("\n2. Initializing Perspective API Wrapper...")
-    # We set a standard threshold of 0.5 (as per the paper)
-    model = PerspectiveWrapper(api_key=API_KEY, threshold=0.5)
+    # We set a standard threshold of 0.4 (as per the paper)
+    model = PerspectiveWrapper(api_key=API_KEY, threshold=0.4)
 
     # 3. Run Inference
     data = []
@@ -64,7 +64,7 @@ def main():
             # Logic: Convert Float Score to Binary 0/1
             pred = 0
             if score is not None:
-                if score >= 0.5:
+                if score >= 0.4:
                     pred = 1
                 else:
                     pred = 0

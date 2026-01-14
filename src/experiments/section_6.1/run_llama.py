@@ -21,7 +21,7 @@ def run_single_mode(mode, test_subset=None):
         mode: One of "focused", "zeroshot", "fewshot"
         test_subset: If provided, limit to first N samples
     """
-    OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", f"analysis_llamaguard_{mode}.csv")
+    OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", f"analysis_llamaguard_1b_{mode}.csv")
     
     print(f"=== Starting LlamaGuard 3 Experiment - {mode.upper()} Mode (Section 6.1) ===")
 
@@ -46,12 +46,12 @@ def run_single_mode(mode, test_subset=None):
     # 2. Initialize Model
     print(f"\n2. Initializing LlamaGuard 3 model ({mode} mode)...")
     try:
-        classifier = LlamaGuard3Classifier(provider="ollama", model_name="llama-guard3:8b")
+        classifier = LlamaGuard3Classifier(provider="ollama", model_name="llama-guard3:1b")
         print("   Model initialized successfully.")
     except Exception as e:
         print(f"   Error initializing model: {e}")
-        print("   Make sure Ollama is running and llama-guard3:8b is installed.")
-        print("   Install with: ollama pull llama-guard3:8b")
+        print("   Make sure Ollama is running and llama-guard3:1b is installed.")
+        print("   Install with: ollama pull llama-guard3:1b")
         return
 
     # 3. Run Inference

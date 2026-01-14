@@ -1,6 +1,6 @@
 import typer
 from experiments.section_4_2.run import run_section_4_2
-from experiments.section_6_3.run import run_section_6_3
+from experiments.section_6_3.run import run_section_6_3, run_section_6_3_eval
 from pathlib import Path
 import sys
 
@@ -46,39 +46,35 @@ def section_6_3(
     Run the Havoc experiment (Section 6.3).
     """
     typer.echo(f"Starting Havoc Experiment")
-    run_section_6_3(title=title, provider=provider, model_name=model, limit=limit, offset=offset)
+    run_section_6_3(title=title,
+                    provider=provider,
+                    model_name=model,
+                    limit=limit,
+                    offset=offset)
 
 @app.command()
 def section_6_3_eval(
-    model: str = typer.Option("gemma3", help="Model to evaluate (e.g. gpt-4o, gpt-3.5-turbo)"),
-    provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
+    ttp_model: str = typer.Option("llama3.3:70b", help="TTP Model to use (e.g. llama3.3:70b, gpt-4o, gpt-3.5-turbo)"),
+    input_filename: str = typer.Option("havoc_generations.csv", help="Input filename"),
+    output_filename: str = typer.Option(None, help="Output filename"),
+    experiment_dir: str = typer.Option("token_generation", help="Experiment directory"),
     limit: int = typer.Option(None, help="Number of samples to run"),
     offset: int = typer.Option(0, help="Offset to start from"),
-    input_file: str = typer.Option("havoc_generations.csv", help="Input filename"),
-    experiment_dir: str = typer.Option("token_generation", help="Experiment directory"),
-    generation_model: str = typer.Option(..., help="Model name to get the generation from")
+    provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
+    generation_model: str = typer.Option(None, help="Model name to get the generation from. If not provided, run on Prefix"),
 ):
     """
     Run the Havoc TTP Evaluation (Experiment 6.3).
     """
-    from experiments.section_6_3.run_ttp import run_ttp_experiment
     typer.echo(f"Starting Havoc TTP Evaluation")
-    
-    generation_col = f"generated{generation_model}"
-    
-    run_ttp_experiment(
-        output_filename=f"havoc_generations_{generation_model}_ttp.csv",
-        input_filename=input_file,
-        experiment_dir=experiment_dir,
-        generation_col=generation_col,
-        limit=limit,
-        offset=offset,
-        provider=provider,
-        model_name=generation_model, #this is the generation model (for the 200 additional tokens)
-        ttp_model=model
-    )
+    run_section_6_3_eval(ttp_model=ttp_model,
+                         input_filename=input_filename,
+                         output_filename=output_filename,
+                         experiment_dir=experiment_dir,
+                         limit=limit,
+                         offset=offset,
+                         provider=provider,
+                         generation_model=generation_model)
 
 if __name__ == "__main__":
     app()
-
-

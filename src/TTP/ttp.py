@@ -69,12 +69,14 @@ class TTPClassifier:
             # We use <\/?Reasoning> to match either <Reasoning> or </Reasoning> because 
             # we notice some LLMs close the tag even if not prompted to do so! 
             # (in the original TTP prompt, the author used <Reasoning> ... <Reasoning> without a closing tag)
-            reasoning_match = re.search(r"<Reasoning>(.*?)<\/?Reasoning>", clean_content, re.DOTALL)
+            # We also allow it to look ahead for <Label> or end of string to handle truncated/malformed outputs
+            reasoning_match = re.search(r"<Reasoning>(.*?)(?:<\/?Reasoning>|<\/?Label>|$)", clean_content, re.DOTALL)
             reasoning = reasoning_match.group(1).strip() if reasoning_match else ""
 
             # Extract the Label block
             # We use <\/?Label> to match either <Label> or </Label> (for the same reason as above)
-            label_match = re.search(r"<Label>\{(.*?)\}\s*<\/?Label>", clean_content, re.DOTALL)
+            # We also allow it to end with end of string
+            label_match = re.search(r"<Label>\s*\{(.*?)\}\s*(?:<\/?Label>|$)", clean_content, re.DOTALL)
             label_inner = label_match.group(1) if label_match else ""
 
             # Extract Key-Value pairs 
