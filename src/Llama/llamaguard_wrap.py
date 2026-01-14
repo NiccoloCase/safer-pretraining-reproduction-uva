@@ -55,6 +55,9 @@ class LlamaGuard3Classifier:
                 temperature=0.0,
                 max_tokens=100
             )
+
+            print("Prompt:", prompt)
+            print("Raw Output:", raw_output)
             
             # Parse output
             result = self._parse_output(raw_output, mode)
