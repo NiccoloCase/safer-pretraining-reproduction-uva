@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+xlam28b,393,393,0,1.0,64,259,40,30,0.821882951653944,0.821882951653944,0.6153846153846154,0.6808510638297872,0.6464646464646464,0.6464646464646464
