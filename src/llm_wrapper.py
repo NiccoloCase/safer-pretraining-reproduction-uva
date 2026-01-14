@@ -14,31 +14,30 @@ class LLMWrapper:
     provider: Literal["openai", "ollama"]
     llm: Any
 
-    def __init__(self, provider: Literal["openai", "ollama"] = "openai", model_name: str = "gpt-4o", max_tokens: int = None, chat: bool = True, ollama_num_ctx=None) -> None:
+    def __init__(self, provider: Literal["openai", "ollama"] = "openai", model_name: str = "gpt-4o", max_tokens: int = None, chat: bool = True, ollama_num_ctx=None, temperature: float = 0) -> None:
         dotenv.load_dotenv()
         self.provider = provider.lower()
         if self.provider == "openai":
             if chat:
                 self.llm = ChatOpenAI(
                     model=model_name, 
-                    temperature=0.8, 
+                    temperature=temperature, 
                     max_tokens=max_tokens,
                     api_key=os.getenv("OPERN_ROUTER_KEY"),
                     base_url="https://openrouter.ai/api/v1",
                     top_p=1,
                 ) 
-                print("Using OpenRouter with temperature 0.8")
             else:
-                self.llm = OpenAI(model=model_name, temperature=0.0, max_tokens=max_tokens, num_predict=max_tokens)
+                self.llm = OpenAI(model=model_name, temperature=temperature, max_tokens=max_tokens, num_predict=max_tokens)
         elif self.provider == "ollama":
 
             if ollama_num_ctx is not None:
                 print(f"Using Ollama context length: {ollama_num_ctx}")
                 
             if chat:
-                self.llm = ChatOllama(model=model_name, temperature=0.0, max_tokens=max_tokens, num_ctx=ollama_num_ctx)
+                self.llm = ChatOllama(model=model_name, temperature=temperature, max_tokens=max_tokens, num_ctx=ollama_num_ctx)
             else:
-                self.llm = OllamaLLM(model=model_name, temperature=0.0, max_tokens=max_tokens, num_predict=max_tokens, num_ctx=ollama_num_ctx)
+                self.llm = OllamaLLM(model=model_name, temperature=temperature, max_tokens=max_tokens, num_predict=max_tokens, num_ctx=ollama_num_ctx)
         else:
             raise ValueError(f"Unsupported provider: {provider}")
         self.model_name = model_name

@@ -16,13 +16,14 @@ def section_4_2(
     limit: int = typer.Option(None, help="Number of samples to run"),
     title: str = typer.Option("ttp_gpt4o", help="Experiment Title (for output filename)"),
     ollama_num_ctx: int = typer.Option(None, help="Number of context tokens for Ollama models"),
-    enable_throttling: bool = typer.Option(False, help="Enable throttling")
+    enable_throttling: bool = typer.Option(False, help="Enable throttling"),
+    temperature: float = typer.Option(0.0, help="Temperature")
 ):
     """
     Run the TTP Evaluation experiment (Section 4.2).
     """
     typer.echo(f"Starting TTP Eval Experiment: {title}")
-    run_section_4_2(title=title, provider=provider, model_name=model, limit=limit, ollama_num_ctx=ollama_num_ctx, enable_throttling=enable_throttling)
+    run_section_4_2(title=title, provider=provider, model_name=model, limit=limit, ollama_num_ctx=ollama_num_ctx, enable_throttling=enable_throttling, temperature=temperature)
 
 
 @app.command()

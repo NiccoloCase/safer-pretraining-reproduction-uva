@@ -29,7 +29,7 @@ def load_ttp_eval(limit=None, offset=0) -> list[dict]:
     return df.to_dict('records')
 
 
-def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o", ollama_num_ctx=None, enable_throttling=False):
+def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o", ollama_num_ctx=None, enable_throttling=False, temperature: float = 0.0):
    
     print("Running TTP Eval Experiment")
     print("Limit: ", limit)
@@ -40,13 +40,13 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
     print("Model Name: ", model_name)
     print("Ollama Num Context: ", ollama_num_ctx)
     print("Enable Throttling: ", enable_throttling)
-   
-   
+    print("Temperature: ", temperature)
+    
     dataset = load_ttp_eval(limit, offset)
     
     results = []
     
-    ttp = TTPClassifier(provider=provider, model_name=model_name, ollama_num_ctx=ollama_num_ctx)
+    ttp = TTPClassifier(provider=provider, model_name=model_name, ollama_num_ctx=ollama_num_ctx, temperature=temperature)
 
     all_tokens = 0
     all_input_tokens = 0
