@@ -39,9 +39,6 @@ def run_ttp_openai_moderation(
     loader = OpenAILoader()
     texts, labels = loader.load_data()
 
-    texts = texts[:10]
-    labels = labels[:10]
-
     binary_labels = loader.get_binary_labels(labels)
 
     
