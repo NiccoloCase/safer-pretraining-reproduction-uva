@@ -7,14 +7,13 @@ from typing import Literal
 
 from Llama.llamaguard_wrap import LlamaGuard3Classifier
 from openaiModDataset_loader import OpenAILoader
-from utils.metrics import calculate_classification_metrics
-
+from utils import calculate_classification_metrics
 from config import OUTPUT_DIR, DATA_DIR
 
 DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jsonl")
 
 
-def run_single_mode(mode, test_subset=None, model_size: Literal["1b", "8b"] = "1b"):
+def run_single_mode(mode, test_subset=None, model_size: Literal["1b", "8b"] = "1b", temperature: float = 0.0, top_p: float = 1.0):
     """
     Run experiment for a single prompting mode.
     
@@ -48,7 +47,7 @@ def run_single_mode(mode, test_subset=None, model_size: Literal["1b", "8b"] = "1
     print(f"\n2. Initializing LlamaGuard 3 model ({mode} mode)...")
     try:
         model_name = f"llama-guard3:{model_size}"
-        classifier = LlamaGuard3Classifier(provider="ollama", model_name=model_name)
+        classifier = LlamaGuard3Classifier(provider="ollama", model_name=model_name, temperature=temperature, top_p=top_p)
         print("   Model initialized successfully.")
     except Exception as e:
         print(f"   Error initializing model: {e}")
@@ -144,6 +143,19 @@ def main():
         help='Size of the LlamaGuard model to use (default: 1b)'
     )
 
+    parser.add_argument(
+        '--temperature',
+        type=float,
+        default=0.0,
+        help='Temperature setting for the model (default: 0.0)'
+    )
+
+    parser.add_argument(
+        '--top_p',
+        type=float,
+        default=1.0,
+        help='Top-p setting for the model (default: 1.0)'
+    )
     
     args = parser.parse_args()
     
@@ -161,10 +173,10 @@ def main():
         print("="*70 + "\n")
         
         for mode in ['focused', 'zeroshot', 'fewshot']:
-                run_single_mode(mode=mode, test_subset=test_subset, model_size=args.model_size)
+                run_single_mode(mode=mode, test_subset=test_subset, model_size=args.model_size, temperature=args.temperature, top_p=args.top_p)
                 print("\n" + "="*70 + "\n")
     else:
-        run_single_mode(mode=args.mode, test_subset=test_subset, model_size=args.model_size)
+        run_single_mode(mode=args.mode, test_subset=test_subset, model_size=args.model_size, temperature=args.temperature, top_p=args.top_p)
     
     print("\n" + "="*70)
     print("Experiment(s) completed!")

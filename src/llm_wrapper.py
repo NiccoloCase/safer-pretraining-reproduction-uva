@@ -68,7 +68,7 @@ class LLMWrapper:
 
         return result.content
 
-    def generate_direct(self, prompt: str, temperature: float = 0.0, max_tokens: int = None) -> str:
+    def generate_direct(self, prompt: str, temperature: float = 0.0, top_p: float = 1.0, max_tokens: int = None) -> str:
         """
         Generate a response from the LLM using a direct prompt string.
         Useful for models that require specific formatting (like LlamaGuard).
@@ -84,7 +84,7 @@ class LLMWrapper:
             # For Ollama, use the direct API
             try:
                 import ollama
-                options = {"temperature": temperature}
+                options = {"temperature": temperature, "top_p": top_p, "repeat_penalty": 1.0}
                 if max_tokens:
                     options["num_predict"] = max_tokens
                 
@@ -106,7 +106,8 @@ class LLMWrapper:
             temp_llm = ChatOpenAI(
                 model=self.model_name, 
                 temperature=temperature,
-                max_tokens=max_tokens
+                max_tokens=max_tokens,
+                top_p=top_p
             )
             result = temp_llm.invoke(messages)
             return result.content
