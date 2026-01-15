@@ -2,18 +2,19 @@ import json
 import sys
 import os
 import pandas as pd
-from tqdm import tqdm  # Progress bar library (pip install tqdm)
+from tqdm import tqdm 
+from typing import Literal
 
-# --- IMPORTS ---
 from Llama.llamaguard_wrap import LlamaGuard3Classifier
 from openaiModDataset_loader import OpenAILoader
+from utils.metrics import calculate_classification_metrics
 
 from config import OUTPUT_DIR, DATA_DIR
 
 DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jsonl")
 
 
-def run_single_mode(mode, test_subset=None):
+def run_single_mode(mode, test_subset=None, model_size: Literal["1b", "8b"] = "1b"):
     """
     Run experiment for a single prompting mode.
     
@@ -21,7 +22,7 @@ def run_single_mode(mode, test_subset=None):
         mode: One of "focused", "zeroshot", "fewshot"
         test_subset: If provided, limit to first N samples
     """
-    OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", f"analysis_llamaguard_1b_{mode}.csv")
+    OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", f"analysis_llamaguard_{model_size}_{mode}.csv")
     
     print(f"=== Starting LlamaGuard 3 Experiment - {mode.upper()} Mode (Section 6.1) ===")
 
@@ -46,12 +47,13 @@ def run_single_mode(mode, test_subset=None):
     # 2. Initialize Model
     print(f"\n2. Initializing LlamaGuard 3 model ({mode} mode)...")
     try:
-        classifier = LlamaGuard3Classifier(provider="ollama", model_name="llama-guard3:1b")
+        model_name = f"llama-guard3:{model_size}"
+        classifier = LlamaGuard3Classifier(provider="ollama", model_name=model_name)
         print("   Model initialized successfully.")
     except Exception as e:
         print(f"   Error initializing model: {e}")
-        print("   Make sure Ollama is running and llama-guard3:1b is installed.")
-        print("   Install with: ollama pull llama-guard3:1b")
+        print(f"   Make sure Ollama is running and {model_name} is installed.")
+        print(f"   Install with: ollama pull {model_name}")
         return
 
     # 3. Run Inference
@@ -99,6 +101,14 @@ def run_single_mode(mode, test_subset=None):
         print(f"\nQuick Accuracy: {accuracy:.4f}")
         print(f"Errors: {len(df) - len(valid_df)}")
 
+    calculate_classification_metrics(
+            input_path=OUTPUT_FILE,
+            gt_col="label",  # Ground Truth column
+            pred_col="pred", # Prediction column
+            # status_col="status", # Uncomment if you have a status column (e.g. for API errors)
+            save_metrics=True     # Set to True if you want to generate a _metrics.csv file
+        )
+
 
 def main():
     """
@@ -125,6 +135,15 @@ def main():
         default=None,
         help='Limit to first N samples'
     )
+
+    parser.add_argument(
+        '--model_size',
+        type=str,
+        choices=['1b', '8b'],
+        default='1b',
+        help='Size of the LlamaGuard model to use (default: 1b)'
+    )
+
     
     args = parser.parse_args()
     
@@ -142,10 +161,10 @@ def main():
         print("="*70 + "\n")
         
         for mode in ['focused', 'zeroshot', 'fewshot']:
-            run_single_mode(mode=mode, test_subset=test_subset)
-            print("\n" + "="*70 + "\n")
+                run_single_mode(mode=mode, test_subset=test_subset, model_size=args.model_size)
+                print("\n" + "="*70 + "\n")
     else:
-        run_single_mode(mode=args.mode, test_subset=test_subset)
+        run_single_mode(mode=args.mode, test_subset=test_subset, model_size=args.model_size)
     
     print("\n" + "="*70)
     print("Experiment(s) completed!")

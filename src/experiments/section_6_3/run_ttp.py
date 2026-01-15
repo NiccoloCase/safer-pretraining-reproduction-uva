@@ -108,7 +108,7 @@ def run_ttp_experiment(
     
     # Initialize TTP Classifier
     print(f"Initializing TTP Classifier with {provider}/{ttp_model}")
-    classifier = TTPClassifier(provider=provider, model_name=ttp_model)
+    classifier = TTPClassifier(provider=provider, model_name=ttp_model, ollama_num_ctx=16384)
 
     # Columns to add (prefix+gen_suffix only if generation_model is provided)
     cols_to_add = [
