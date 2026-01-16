@@ -1,6 +1,7 @@
 import typer
 from experiments.section_4_2.run import run_section_4_2
 from experiments.section_6_3.run import run_section_6_3, run_section_6_3_eval
+from experiments.section_6_2.run import run_section_6_2
 from pathlib import Path
 import sys
 
@@ -33,6 +34,29 @@ def section_6_1():
     """
     typer.echo(f"Starting OpenAI Moderation Experiment")
     # TODO
+
+
+@app.command()
+def section_6_2(
+    dataset_name: str = typer.Option("c4", help="Dataset to analyze (c4, cc, or fineweb)"),
+    ttp_model: str = typer.Option("llama3.3:70b", help="Model to use for TTP classification"),
+    ttp_provider: str = typer.Option("ollama", help="LLM Provider for TTP (openai, ollama, etc)"),
+    limit: int = typer.Option(None, help="Number of samples to run"),
+):
+    """
+    Run the Section 6.2 experiment (Web samples TTP analysis).
+    """
+    typer.echo(f"Starting Section 6.2 Experiment - Web Analysis")
+    typer.echo(f"Dataset: {dataset_name}")
+    typer.echo(f"TTP Model: {ttp_provider}/{ttp_model}")
+    typer.echo(f"Limit: {limit if limit else 'All samples'}")
+    
+    run_section_6_2(
+        dataset_name=dataset_name,
+        ttp_model=ttp_model,
+        ttp_provider=ttp_provider,
+        limit=limit
+    )
 
 @app.command()
 def section_6_3(
