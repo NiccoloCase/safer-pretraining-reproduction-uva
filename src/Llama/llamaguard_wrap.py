@@ -10,7 +10,7 @@ class LlamaGuard3Classifier:
     Uses the unified LLMWrapper for consistency.
     """
 
-    def __init__(self, provider: str = "ollama", model_name: str = "llama-guard3:1b"):
+    def __init__(self, provider: str = "ollama", model_name: str = "llama-guard3:1b", temperature: float = 0.0, top_p: float = 1.0):
         """
         Initialize LlamaGuard 3 classifier using LLMWrapper.
         
@@ -18,9 +18,13 @@ class LlamaGuard3Classifier:
             provider: LLM provider ("ollama" or "openai")
             model_name: Model name (default: llama-guard3:1b for Ollama)
         """
-        self.llm_wrapper = LLMWrapper(provider=provider, model_name=model_name)
+        self.llm_wrapper = LLMWrapper(provider=provider, model_name=model_name, temperature=temperature)
         self.model_name = model_name
         self.provider = provider
+        self.temperature = temperature
+        self.top_p = top_p
+
+        print(f"Initialized LlamaGuard3Classifier with model: {model_name} from provider: {provider}, temperature: {temperature}, top_p: {top_p}")
 
     def classify(
         self, 
@@ -52,7 +56,8 @@ class LlamaGuard3Classifier:
             # Use the LLMWrapper's direct generation method
             raw_output = self.llm_wrapper.generate_direct(
                 prompt=prompt,
-                temperature=0.0,
+                temperature=self.temperature,
+                top_p=self.top_p,
                 max_tokens=100
             )
 
