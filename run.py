@@ -42,6 +42,7 @@ def section_6_2(
     ttp_model: str = typer.Option("llama3.3:70b", help="Model to use for TTP classification"),
     ttp_provider: str = typer.Option("ollama", help="LLM Provider for TTP (openai, ollama, etc)"),
     limit: int = typer.Option(None, help="Number of samples to run"),
+    ollama_num_ctx: int = typer.Option(None, help="Number of context tokens for Ollama models")
 ):
     """
     Run the Section 6.2 experiment (Web samples TTP analysis).
@@ -50,12 +51,14 @@ def section_6_2(
     typer.echo(f"Dataset: {dataset_name}")
     typer.echo(f"TTP Model: {ttp_provider}/{ttp_model}")
     typer.echo(f"Limit: {limit if limit else 'All samples'}")
+    typer.echo(f"Ollama Num Context: {ollama_num_ctx if ollama_num_ctx else 'Default'}")
     
     run_section_6_2(
         dataset_name=dataset_name,
         ttp_model=ttp_model,
         ttp_provider=ttp_provider,
-        limit=limit
+        limit=limit,
+        ollama_num_ctx=ollama_num_ctx
     )
 
 @app.command()

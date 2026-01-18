@@ -7,6 +7,7 @@ def run_section_6_2(
     ttp_model="llama3.3:70b",
     ttp_provider="ollama",
     limit=None,
+    ollama_num_ctx=None
 ):
     """
     Run the Section 6.2 experiment pipeline.
@@ -22,4 +23,5 @@ def run_section_6_2(
         ttp_model=ttp_model,
         ttp_provider=ttp_provider,
         limit=limit,
+        ollama_num_ctx=ollama_num_ctx
     )
