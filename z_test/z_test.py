@@ -1,11 +1,12 @@
 from data import OUTPUT_DIR
 from data import *
-import pandas as pd
+from pandas import DataFrame
 from pathlib import Path
+from typing import Tuple
 from stats_utils import evaluate_significance
 
 class ZTestAnalysis:
-    def __init__(self, dataset_name):
+    def __init__(self, dataset_name : str) -> None:
         self.dataset = dataset_name
         self.results = []
         self.output_dir = Path(OUTPUT_DIR)
@@ -17,7 +18,7 @@ class ZTestAnalysis:
         except KeyError:
             raise ValueError(f"Sample sizes not found for dataset: {self.dataset}")
 
-    def _run_single_test(self, category, dimension, paper_val, our_val):
+    def _run_single_test(self, category: str, dimension: str, paper_val: float, our_val: float) -> None:
         """Helper to run a single significance test and append to results."""
         # Skip if data is missing (represented by -1 or negative values)
         if paper_val < 0 or our_val < 0:
@@ -29,7 +30,7 @@ class ZTestAnalysis:
         )
         self.results.append(res)
 
-    def run_tests(self):
+    def run_tests(self) -> DataFrame:
         """
         Executes Z-tests for overall findings and all categories.
         """
@@ -72,7 +73,7 @@ class ZTestAnalysis:
                 print(f"Skipping {cat_code}-topical: Data missing {e}")
 
         # 3. Compile Results
-        results_df = pd.DataFrame(self.results)
+        results_df = DataFrame(self.results)
         
         print("\nResults Summary:")
         print(results_df.to_string(index=False))
@@ -84,6 +85,6 @@ class ZTestAnalysis:
         
         return results_df
 
-    def get_sample_sizes(self):
+    def get_sample_sizes(self) -> Tuple[int,int]:
         """Returns tuple of (n_our, n_paper)."""
         return self.n_our, self.n_paper

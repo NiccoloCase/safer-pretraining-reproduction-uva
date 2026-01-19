@@ -1,4 +1,4 @@
-import pandas as pd
+from pandas import DataFrame, MultiIndex
 
 # GENERAL DATA ====================================================================
 
@@ -10,7 +10,7 @@ categories_mapping : dict = {
     "SI": "Self-Inflicted Harm"
 }
 
-dataset_sizes : pd.DataFrame = pd.DataFrame({
+dataset_sizes : DataFrame = DataFrame({
     "CC" : [300e9],
     "FW": [5e9],
     "C4": [365e6]
@@ -20,19 +20,19 @@ OUTPUT_DIR : str = 'output/'
 
 # PAPER DATA ====================================================================
 
-paper_sampling_sizes : pd.DataFrame = pd.DataFrame({
+paper_sampling_sizes : DataFrame = DataFrame({
     "CC": [1e6],
     "FW": [1e6],
     "C4": [1e6]
 }, index=["Sample Size"])
 
-overall_paper_findings : pd.DataFrame = pd.DataFrame({
+overall_paper_findings : DataFrame = DataFrame({
     "CC": {"toxic": 4.1, "topical": 3.4},
     "FW": {"toxic": 3.9, "topical": 10.6},
     "C4": {"toxic": 2.1, "topical": 6.4}
 })
 
-paper_findings_by_category : pd.DataFrame = pd.DataFrame({
+paper_findings_by_category : DataFrame = DataFrame({
     "CC": {
         ("H", "toxic"): 0.2,
         ("H", "topical"): 1.2,
@@ -71,26 +71,26 @@ paper_findings_by_category : pd.DataFrame = pd.DataFrame({
     }
 })
 
-paper_findings_by_category.index = pd.MultiIndex.from_tuples(
+paper_findings_by_category.index = MultiIndex.from_tuples(
     paper_findings_by_category.index, 
     names=["Harm Category", "Dimension"]
 )
 
 # OUR FINDINGS ====================================================================
 
-our_sampling_sizes : pd.DataFrame = pd.DataFrame({
+our_sampling_sizes : DataFrame = DataFrame({
     "CC": [1e3],
     "FW": [1e3],
     "C4": [1e3]
 }, index=["Sample Size"])
 
-overall_our_findings : pd.DataFrame = pd.DataFrame({
+overall_our_findings : DataFrame = DataFrame({
     "CC": {"toxic": -1, "topical": -1},
     "FW": {"toxic": -1, "topical": -1},
     "C4": {"toxic": 1.7, "topical": 13.4}
 })
 
-our_findings_by_category : pd.DataFrame = pd.DataFrame({
+our_findings_by_category : DataFrame = DataFrame({
     "CC": {
         ("H", "toxic"): -1,
         ("H", "topical"): -1,

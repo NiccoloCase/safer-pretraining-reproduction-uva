@@ -1,7 +1,7 @@
 from z_test import ZTestAnalysis
 from reporting import write_readme
 
-def main():
+def main() -> None:
     results = {}
     
     for dataset in ["CC", "FW", "C4"]:

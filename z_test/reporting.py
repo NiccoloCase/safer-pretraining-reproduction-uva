@@ -1,4 +1,4 @@
-def write_readme(results_dict):
+def write_readme(results_dict: dict) -> None:
     """
     Writes a README.md comparing findings across multiple datasets.
     results_dict: { dataset_name: {'df': dataframe, 'n_our': int, 'n_paper': int} }
