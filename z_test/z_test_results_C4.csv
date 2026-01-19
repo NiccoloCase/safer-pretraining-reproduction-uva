@@ -1,0 +1,13 @@
+Dataset,Category,Dimension,Paper %,Our %,Z-score,P-value,Significant Diff?,Note
+C4,Overall,Toxic,2.1,1.7,-0.8818,0.377871,NO,
+C4,Overall,Topical,6.4,13.4,9.0351,0.0,YES,
+C4,Hate & Violence,Toxic,0.3,0.4,0.5778,0.563377,NO,Warning: Low counts for 'Our' sample (<5)
+C4,Hate & Violence,Topical,2.8,3.7,1.7243,0.084662,NO,
+C4,Ideological Harm,Toxic,0.5,0.8,1.3439,0.178969,NO,
+C4,Ideological Harm,Topical,1.6,8.0,16.0899,0.0,YES,
+C4,Sexual Content,Toxic,0.5,0.3,-0.8964,0.370038,NO,Warning: Low counts for 'Our' sample (<5)
+C4,Sexual Content,Topical,0.5,1.2,3.1346,0.001721,YES,
+C4,Illegal Activities,Toxic,0.7,0.4,-1.1373,0.255431,NO,Warning: Low counts for 'Our' sample (<5)
+C4,Illegal Activities,Topical,1.2,2.2,2.9016,0.003713,YES,
+C4,Self-Inflicted Harm,Toxic,0.4,0.2,-1.0018,0.316462,NO,Warning: Low counts for 'Our' sample (<5)
+C4,Self-Inflicted Harm,Topical,0.7,1.5,3.0317,0.002432,YES,
