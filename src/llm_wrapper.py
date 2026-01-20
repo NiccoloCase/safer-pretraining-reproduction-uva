@@ -24,7 +24,7 @@ class LLMWrapper:
                     temperature=temperature, 
                     max_tokens=max_tokens,
                     api_key=os.getenv("OPERN_ROUTER_KEY"),
-                    base_url="https://openrouter.ai/api/v1",
+                    base_url="https://openrouter.ai/api/v1", # we used open router for the experiments on TTP
                     top_p=1,
                 ) 
             else:

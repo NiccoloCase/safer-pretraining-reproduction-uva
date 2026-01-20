@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+gemini-2-flash,393,391,2,0.9949109414758269,61,290,9,31,0.8976982097186701,0.8931297709923665,0.8714285714285714,0.6630434782608695,0.7530864197530863,0.7492539188892029
