@@ -22,9 +22,6 @@ def main():
         loader = OpenAILoader(DATASET_PATH)
         texts, raw_labels = loader.load_data() # We only need texts for inference
 
-        texts = texts[:10]
-        raw_labels = raw_labels[:10]
-
         true_labels = loader.get_binary_labels(raw_labels)
 
         #TESTING----------------------------------------------------------------------------!!!!!!!!!!!!!!!!!!!!!!!
