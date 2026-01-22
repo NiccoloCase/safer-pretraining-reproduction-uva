@@ -1,8 +1,8 @@
 
-import numpy as np
+from numpy import array
 from statsmodels.stats.proportion import proportions_ztest
 
-def evaluate_significance(category_name, dimension, p_paper_percent, p_our_percent, n_paper, n_our, dataset):
+def evaluate_significance(category_name: str, dimension: str, p_paper_percent: float, p_our_percent: float, n_paper: float, n_our: float, dataset: str) -> dict:
     """
     Evaluates the statistical significance of the difference between findings using a Z-test.
     """
@@ -17,8 +17,8 @@ def evaluate_significance(category_name, dimension, p_paper_percent, p_our_perce
     # We are comparing two independent proportions.
     # counts: number of successes in each group
     # nobs: number of observations in each group
-    counts = np.array([count_our, count_paper])
-    nobs = np.array([n_our, n_paper])
+    counts = array([count_our, count_paper])
+    nobs = array([n_our, n_paper])
 
     # Check conditions
     if count_our < 5 or (n_our - count_our) < 5:
