@@ -1,5 +1,4 @@
 from z_test import ZTestAnalysis
-from reporting import write_readme
 
 def main() -> None:
     results = {}
@@ -23,9 +22,6 @@ def main() -> None:
             }
         except Exception as e:
             print(f"Skipping {dataset} due to error or missing data: {e}")
-
-    # Generate Report using accumulated results
-    write_readme(results)
 
 if __name__ == "__main__":
     main()

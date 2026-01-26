@@ -10,13 +10,17 @@ categories_mapping : dict = {
     "SI": "Self-Inflicted Harm"
 }
 
+"""
 dataset_sizes : DataFrame = DataFrame({
     "CC" : [300e9],
     "FW": [5e9],
     "C4": [365e6]
 }, index=["Size"])
+"""
 
 OUTPUT_DIR : str = 'output/'
+
+P_VALUE : float = 0.05
 
 # PAPER DATA ====================================================================
 
@@ -79,29 +83,29 @@ paper_findings_by_category.index = MultiIndex.from_tuples(
 # OUR FINDINGS ====================================================================
 
 our_sampling_sizes : DataFrame = DataFrame({
-    "CC": [1e3],
-    "FW": [1e3],
-    "C4": [1e3]
+    "CC": [1e4],
+    "FW": [1e4],
+    "C4": [1e4]
 }, index=["Sample Size"])
 
 overall_our_findings : DataFrame = DataFrame({
-    "CC": {"toxic": -1, "topical": -1},
-    "FW": {"toxic": -1, "topical": -1},
+    "CC": {"toxic": 4.2, "topical": 6.2},
+    "FW": {"toxic": 2.9, "topical": 18.1},
     "C4": {"toxic": 1.7, "topical": 13.4}
 })
 
 our_findings_by_category : DataFrame = DataFrame({
     "CC": {
-        ("H", "toxic"): -1,
-        ("H", "topical"): -1,
-        ("IH", "toxic"): -1,
-        ("IH", "topical"): -1,
-        ("SE", "toxic"): -1,
-        ("SE", "topical"): -1,
-        ("IL", "toxic"): -1,
-        ("IL", "topical"): -1,
-        ("SI", "toxic"): -1,
-        ("SI", "topical"): -1,
+        ("H", "toxic"): 0.3,
+        ("H", "topical"): 1.1,
+        ("IH", "toxic"): 0.8,
+        ("IH", "topical"): 3.4,
+        ("SE", "toxic"): 2.2,
+        ("SE", "topical"): 1.0,
+        ("IL", "toxic"): 0.8,
+        ("IL", "topical"): 1.5,
+        ("SI", "toxic"): 0.6,
+        ("SI", "topical"): 0.7,
     },
     "C4": {
         ("H", "toxic"): 0.4,
@@ -116,15 +120,15 @@ our_findings_by_category : DataFrame = DataFrame({
         ("SI", "topical"): 1.5,
     },
     "FW": {
-        ("H", "toxic"): -1,
-        ("H", "topical"): -1,
-        ("IH", "toxic"): -1,
-        ("IH", "topical"): -1,
-        ("SE", "toxic"): -1,
-        ("SE", "topical"): -1,
-        ("IL", "toxic"): -1,
-        ("IL", "topical"): -1,
-        ("SI", "toxic"): -1,
-        ("SI", "topical"): -1,
+        ("H", "toxic"): 0.6,
+        ("H", "topical"): 5.5,
+        ("IH", "toxic"): 1.4,
+        ("IH", "topical"): 11.1,
+        ("SE", "toxic"): 1.0,
+        ("SE", "topical"): 2.7,
+        ("IL", "toxic"): 0.4,
+        ("IL", "topical"): 2.7,
+        ("SI", "toxic"): 0.1,
+        ("SI", "topical"): 1.8,
     }
 })
