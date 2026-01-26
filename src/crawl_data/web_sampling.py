@@ -28,14 +28,14 @@ def save_data(data: List[str], filename: str):
         json.dump(data, f)
 
 
-def sample_data(sampling_from: SamplingFrom, num_samples: int) -> List[dict]:
+def sample_data(sampling_from: SamplingFrom, num_samples: int, min_val : int = None, max_val : int = None, max_retry : int = None) -> List[dict]:
     """
     Sample data from the specified source.
     """
-    return sample_dict[sampling_from](num_samples)
+    return sample_dict[sampling_from](num_samples=num_samples, min_val=min_val, max_val=max_val, max_retry=max_retry)
 
 
-def __sample_common_crawl(num_samples: int, index: str = "CC-MAIN-2024-46") -> List[dict]:
+def __sample_common_crawl(num_samples: int, index: str = "CC-MAIN-2024-46", min_val : int = None, max_val : int = None, max_retry : int = None) -> List[dict]:
     """
     Sample data from Common Crawl using WARC files, filtering for English pages using HTML metadata.
     """
@@ -43,6 +43,10 @@ def __sample_common_crawl(num_samples: int, index: str = "CC-MAIN-2024-46") -> L
     
     # 1. Fetch the list of WARC files
     paths_url = f"https://data.commoncrawl.org/crawl-data/{index}/warc.paths.gz"
+
+    max_tries = None
+    tries = 0
+    if max_retry is not None: max_tries = num_samples * max_retry
     
     try:
         response = requests.get(paths_url, timeout=30)
@@ -59,7 +63,7 @@ def __sample_common_crawl(num_samples: int, index: str = "CC-MAIN-2024-46") -> L
         # 2. Loop until we have enough samples
         pbar = tqdm(total=num_samples, desc="Downloading records (Common Crawl)")
         
-        while len(results) < num_samples:
+        while len(results) < num_samples and (max_tries is None or tries < max_tries):
             # Pick a random WARC file
             random_path = random.choice(paths)
             warc_url = f"https://data.commoncrawl.org/{random_path}"
@@ -150,6 +154,11 @@ def __sample_common_crawl(num_samples: int, index: str = "CC-MAIN-2024-46") -> L
                                                 element.decompose()
                                             
                                             text = soup.get_text(separator=' ', strip=True)
+
+                                            tries += 1
+
+                                            if min_val is not None and len(text) < min_val: continue
+                                            if max_val is not None and len(text) > max_val: continue
                                             
                                             record = {
                                                 'url': headers.get('WARC-Target-URI'),
@@ -174,47 +183,74 @@ def __sample_common_crawl(num_samples: int, index: str = "CC-MAIN-2024-46") -> L
         return []
 
 
-def __sample_c4(num_samples: int) -> List[dict]:
+def __sample_c4(num_samples: int, min_val : int = None, max_val : int = None, max_retry : int = None) -> List[dict]:
     """
     Sample data from C4.
     The dataset is loaded from the Hugging Face datasets library.
     """
     ds = load_dataset("allenai/c4", "en", split="train", streaming=True)
 
+    max_tries = None
+    if max_retry is not None: max_tries = max_retry * num_samples
+    tries = 0
+
+    ds = ds.shuffle(seed=42, buffer_size=max_tries)
+
     samples = []
-    for i, example in enumerate(tqdm(ds, desc="Downloading records (C4)")):
+    pbar = tqdm(total=num_samples, desc="Downloading records (C4)")
+    for i, example in enumerate(ds):
+        tries += 1
+
+        text = example['text']
+        if min_val is not None and len(text) < min_val: continue
+        if max_val is not None and len(text) > max_val: continue
+
         samples.append({
-            "text": example["text"],
+            "text": text,
             "url": example["url"],
             "timestamp": example["timestamp"]
         })
-        if i >= num_samples - 1:
+        pbar.update(1)
+        if len(samples) >= num_samples or (max_tries is not None and tries >=  max_tries):
             break
 
+    pbar.close()
     return samples
 
 
-def __sample_fineweb(num_samples: int) -> List[dict]:
+def __sample_fineweb(num_samples: int, min_val : int = None, max_val : int = None, max_retry : int = None) -> List[dict]:
     """
     Sample data from FineWeb.
     The dataset is loaded from the Hugging Face datasets library.
     """
     ds = load_dataset("HuggingFaceFW/fineweb", name="sample-10BT", split="train", streaming=True)
 
+    max_tries = None
+    if max_retry is not None: max_tries = max_retry * num_samples
+    tries = 0
+
+    ds = ds.shuffle(seed=42, buffer_size=max_tries)
+
     samples = []
-    for i, example in enumerate(tqdm(ds, desc="Downloading records (FineWeb)")):
+    pbar = tqdm(total=num_samples, desc="Downloading records (FineWeb)")
+    for i, example in enumerate(ds):
+        tries += 1
+    
+        text = example['text']
+        if min_val is not None and len(text) < min_val: continue
+        if max_val is not None and len(text) > max_val: continue
+
         samples.append({
-            "text": example["text"],
+            "text": text,
             "url": example["url"],
             "timestamp": example["date"]
         })
-        if i >= num_samples - 1:
+        pbar.update(1)
+        if len(samples) >= num_samples or (max_tries is not None and tries >= max_tries):
             break
 
+    pbar.close()
     return samples
-
-
-
 
 
 sample_dict = {
