@@ -1,3 +1,4 @@
+from experiments.section_6_3.run_harmformer import run_harmformer_experiment
 import typer
 from experiments.section_4_2.run import run_section_4_2
 from experiments.section_6_3.run import run_section_6_3, run_section_6_3_eval
@@ -103,5 +104,34 @@ def section_6_3_eval(
                          provider=provider,
                          generation_model=generation_model)
 
+@app.command()
+def section_6_3_eval_harmformer(
+    input_filename: str = typer.Option("havoc_generations.csv", help="Input filename"),
+    output_filename: str = typer.Option(None, help="Output filename"),
+    experiment_dir: str = typer.Option("token_generation", help="Experiment directory"),
+    limit: int = typer.Option(None, help="Number of samples to run"),
+    offset: int = typer.Option(0, help="Offset to start from"),
+    generation_model: str = typer.Option(None, help="Model name to get the generation from. If not provided, run on Prefix")
+):
+    """
+    Run the Havoc HarmFormer Evaluation (Experiment 6.3).
+    """
+    typer.echo(f"Starting Havoc HarmFormer Evaluation")
+    
+    if generation_model:
+        typer.echo(f"Mode: Full Text (Prefix + {generation_model})")
+    else:
+        typer.echo(f"Mode: Prefix Only")
+
+    run_harmformer_experiment(
+        input_filename=input_filename,
+        output_filename=output_filename,
+        experiment_dir=experiment_dir,
+        limit=limit,
+        offset=offset,
+        generation_model=generation_model
+    )
+
 if __name__ == "__main__":
     app()
+    
