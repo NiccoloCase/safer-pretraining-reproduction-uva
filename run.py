@@ -4,7 +4,6 @@ from experiments.section_4_2.run import run_section_4_2
 from experiments.section_6_3.run import run_section_6_3, run_section_6_3_eval
 from experiments.section_6_2.run import run_section_6_2
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
