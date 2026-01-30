@@ -4,7 +4,7 @@ import json
 import tqdm
 from config import DATA_DIR, OUTPUT_DIR
 from TTP.ttp import TTPClassifier
-from openaiModDataset_loader import OpenAILoader
+from .openaiModDataset_loader import OpenAILoader
 import time
 import random
 

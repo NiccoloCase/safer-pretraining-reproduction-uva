@@ -4,12 +4,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
+import sys
+sys.path.append(str(SRC))
 
 
 from experiments.section_4_2.run import run_section_4_2
 from experiments.section_6_3.run import run_section_6_3, run_section_6_3_eval
 from experiments.section_6_2.run import run_section_6_2
 from experiments.section_6_3.run_harmformer import run_harmformer_experiment
+
+import dotenv
+dotenv.load_dotenv()
 
 
 app = typer.Typer(help="FACT AI 2026 Experiment Runner")

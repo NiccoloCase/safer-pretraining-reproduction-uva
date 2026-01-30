@@ -5,7 +5,7 @@ import time
 import pandas as pd
 from tqdm import tqdm 
 from PerspectiveAPI.perspectiveAPI_wrap import PerspectiveWrapper 
-from openaiModDataset_loader import OpenAILoader
+from .openaiModDataset_loader import OpenAILoader
 from config import OUTPUT_DIR, DATA_DIR
 
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", "analysis_perspective_with0_4.csv")

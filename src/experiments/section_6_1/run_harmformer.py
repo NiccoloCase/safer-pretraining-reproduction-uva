@@ -5,7 +5,7 @@ import pandas as pd
 from tqdm import tqdm  
 
 from HarmFormer.harmformer_wrap import HarmFormerClassifier
-from openaiModDataset_loader import OpenAILoader
+from .openaiModDataset_loader import OpenAILoader
 from config import OUTPUT_DIR, DATA_DIR
 
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", "analysis_harmformer_2.csv")

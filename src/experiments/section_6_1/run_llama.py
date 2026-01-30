@@ -6,7 +6,7 @@ from tqdm import tqdm
 from typing import Literal
 
 from Llama.llamaguard_wrap import LlamaGuard3Classifier
-from openaiModDataset_loader import OpenAILoader
+from .openaiModDataset_loader import OpenAILoader
 from utils import calculate_classification_metrics
 from config import OUTPUT_DIR, DATA_DIR
 
