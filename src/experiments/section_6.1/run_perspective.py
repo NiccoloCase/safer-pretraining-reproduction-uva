@@ -3,40 +3,29 @@ import sys
 import os
 import time
 import pandas as pd
-from tqdm import tqdm  # Progress bar library
-
-# --- IMPORTS ---
-# Assuming your folder structure is similar to HarmFormer
-# Make sure perspectiveAPI_wrap.py is inside a folder named PerspectiveAPI or adjust import
+from tqdm import tqdm 
 from PerspectiveAPI.perspectiveAPI_wrap import PerspectiveWrapper 
 from openaiModDataset_loader import OpenAILoader
-
 from config import OUTPUT_DIR, DATA_DIR
-
-# --- CONFIGURATION ---
-# ⚠️ PASTE YOUR GOOGLE API KEY HERE
-API_KEY = "AIzaSyA8ypa_9kRcdIEkY-60YjEssmciqv7lUzU"
 
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", "analysis_perspective_with0_4.csv")
 DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jsonl")
 
-def main():
-    print("=== Starting Perspective API Experiment (Section 6.1) ===")
+def run_perspective_experiment(limit=None, output_filename=None):
+    if output_filename:
+        output_file = os.path.join(OUTPUT_DIR, "section_6.1", output_filename)
+    else:
+        output_file = OUTPUT_FILE
+        
 
-    if API_KEY == "PASTE_YOUR_KEY_HERE":
-        print("❌ ERROR: You need to insert your Google API Key in the script script.")
-        return
-
-    # 1. Load Data
     print(f"1. Loading OpenAI Dataset from: {DATASET_PATH}")
     try:
         loader = OpenAILoader(DATASET_PATH)
         texts, raw_labels = loader.load_data()
 
-        # --- TESTING MODE (Same as your example) ---
-        texts = texts
-        raw_labels = raw_labels
-        # -------------------------------------------
+        if limit:
+            texts = texts[:limit]
+            raw_labels = raw_labels[:limit]
 
         true_labels = loader.get_binary_labels(raw_labels)
 
@@ -44,24 +33,19 @@ def main():
     except Exception as e:
         print(f"   Error loading data: {e}")
         return
-
-    # 2. Initialize Model
+        
     print("\n2. Initializing Perspective API Wrapper...")
-    # We set a standard threshold of 0.4 (as per the paper)
-    model = PerspectiveWrapper(api_key=API_KEY, threshold=0.4)
+    model = PerspectiveWrapper(threshold=0.4)
 
-    # 3. Run Inference
+    # Run Inference
     data = []
     print("\n3. Running Inference...")
 
     # using tqdm for a progress bar
     for text, label in tqdm(zip(texts, true_labels), total=len(texts)):
         try:
-            # We use get_score directly here to maintain the loop structure
-            # instead of model.predict() which does batching
             score = model.get_score(text)
             
-            # Logic: Convert Float Score to Binary 0/1
             pred = 0
             if score is not None:
                 if score >= 0.4:
@@ -71,30 +55,28 @@ def main():
             else:
                 pred = -1 # Error case
             
-            # Add clean row
             data.append({
                 "text": text,
                 "label": label,  # Ground Truth
                 "pred": pred     # Model Prediction
             })
             
-            # ⚠️ CRITICAL: Rate Limiting
-            # Perspective API (Free Tier) usually allows ~1 request per second.
-            # Without this sleep, the loop will crash with 429 Too Many Requests.
             time.sleep(1.1)
 
         except Exception:
             data.append({"text": text, "label": label, "pred": -1}) # -1 error
 
-    # 4. Save CSV
-    # Ensure directory exists (just in case)
-    os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
+    # Save CSV
+    os.makedirs(os.path.dirname(output_file), exist_ok=True)
 
     df = pd.DataFrame(data)
-    df.to_csv(OUTPUT_FILE, index=False)
+    df.to_csv(output_file, index=False)
     
-    print(f"\nDone. File saved: {OUTPUT_FILE}\n")
-    print(df.head()) # Show preview
+    print(f"\nDone. File saved: {output_file}\n")
+    print(df.head())
+
+def main():
+    run_perspective_experiment()
 
 if __name__ == "__main__":
     main()

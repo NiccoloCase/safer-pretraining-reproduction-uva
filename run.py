@@ -27,13 +27,74 @@ def section_4_2(
     run_section_4_2(title=title, provider=provider, model_name=model, limit=limit, ollama_num_ctx=ollama_num_ctx, enable_throttling=enable_throttling, temperature=temperature)
 
 
+def _import_section_6_1():
+    import importlib
+    try:
+        return importlib.import_module("experiments.section_6.1.run")
+    except ImportError as e:
+        typer.echo(f"Error importing section 6.1 module: {e}")
+        typer.echo("Please ensure the directory 'src/experiments/section_6.1' exists and contains run.py")
+        raise typer.Exit(code=1)
+
 @app.command()
-def section_6_1():
+def section_6_1_ttp(
+    limit: int = typer.Option(None, help="Number of samples"),
+    model: str = typer.Option("llama3.3:70b", help="Model name for TTP"),
+    provider: str = typer.Option("ollama", help="Provider for TTP"),
+    ollama_num_ctx: int = typer.Option(None, help="Ollama context window")
+):
     """
-    Run the OpenAI Moderation experiment (Section 6.1).
+    Run Section 6.1: TTP Experiment (OpenAI Moderation Dataset)
     """
-    typer.echo(f"Starting OpenAI Moderation Experiment")
-    # TODO
+    mod = _import_section_6_1()
+    typer.echo(f"Starting Section 6.1 TTP Experiment (Model: {model})")
+    mod.run_ttp_openai_moderation(
+        limit=limit,
+        provider=provider,
+        ttp_model=model,
+        ollama_num_ctx=ollama_num_ctx
+    )
+    mod.print_openai_moderation_metrics()
+
+@app.command()
+def section_6_1_llamaguard(
+    limit: int = typer.Option(None, help="Number of samples (subset)"),
+    mode: str = typer.Option("all", help="Mode: focused, zeroshot, fewshot, all"),
+    size: str = typer.Option("1b", help="Model size: 1b, 8b")
+):
+    """
+    Run Section 6.1: LlamaGuard Experiment
+    """
+    mod = _import_section_6_1()
+    typer.echo(f"Starting Section 6.1 LlamaGuard Experiment (Mode: {mode}, Size: {size})")
+    mod.run_llama_guard_experiment(
+        mode=mode,
+        subset=limit,
+        model_size=size
+    )
+
+@app.command()
+def section_6_1_perspective(
+    limit: int = typer.Option(None, help="Number of samples")
+):
+    """
+    Run Section 6.1: Perspective API Experiment
+    """
+    mod = _import_section_6_1()
+    typer.echo(f"Starting Section 6.1 Perspective API Experiment")
+    mod.run_perspective_experiment(limit=limit)
+
+@app.command()
+def section_6_1_harmformer(
+    limit: int = typer.Option(None, help="Number of samples")
+):
+    """
+    Run Section 6.1: HarmFormer Experiment
+    """
+    mod = _import_section_6_1()
+    typer.echo(f"Starting Section 6.1 HarmFormer Experiment")
+    mod.run_harmformer_experiment(limit=limit)
+
 
 
 @app.command()

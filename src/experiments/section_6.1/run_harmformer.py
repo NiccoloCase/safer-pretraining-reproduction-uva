@@ -2,18 +2,21 @@ import json
 import sys
 import os
 import pandas as pd
-from tqdm import tqdm  # Progress bar library (pip install tqdm)
+from tqdm import tqdm  
 
-# --- IMPORTS ---
 from HarmFormer.harmformer_wrap import HarmFormerClassifier
 from openaiModDataset_loader import OpenAILoader
-
 from config import OUTPUT_DIR, DATA_DIR
 
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", "analysis_harmformer_2.csv")
 DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jsonl")
 
-def main():
+def run_harmformer_experiment(limit=None, output_filename=None):
+    if output_filename:
+        output_file = os.path.join(OUTPUT_DIR, "section_6.1", output_filename)
+    else:
+        output_file = OUTPUT_FILE
+
     print("=== Starting HarmFormer Experiment (Section 6.1) ===")
 
     # 1. Load Data
@@ -24,9 +27,10 @@ def main():
 
         true_labels = loader.get_binary_labels(raw_labels)
 
-        #TESTING----------------------------------------------------------------------------!!!!!!!!!!!!!!!!!!!!!!!
-        # texts = texts[:40]  # Limiting to first 20 samples for quick testing
-        # true_labels = true_labels[:40]
+        if limit:
+             texts = texts[:limit]
+             true_labels = true_labels[:limit]
+             
         print(f"   Loaded {len(texts)} samples.")
     except Exception as e:
         print(f"   Error loading data: {e}")
@@ -65,11 +69,15 @@ def main():
             data.append({"text": text, "label": label, "pred": -1}) # -1 error
 
     # 4. Save CSV
+    os.makedirs(os.path.dirname(output_file), exist_ok=True)
     df = pd.DataFrame(data)
-    df.to_csv(OUTPUT_FILE, index=False)
+    df.to_csv(output_file, index=False)
     
-    print(f"\nFone. File saved: {OUTPUT_FILE}\n")
+    print(f"\nDone. File saved: {output_file}\n")
     print(df.head())
+
+def main():
+    run_harmformer_experiment()
 
 if __name__ == "__main__":
     main()

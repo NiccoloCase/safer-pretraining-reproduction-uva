@@ -1,6 +1,6 @@
-from googleapiclient import discovery
 import time
 import sys
+import os
 
 class PerspectiveWrapper:
     def __init__(self, threshold=0.5):
