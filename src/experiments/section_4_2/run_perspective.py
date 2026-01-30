@@ -2,11 +2,13 @@ import pandas as pd
 from tqdm import tqdm
 from pathlib import Path
 import time
+import os 
 
 from PerspectiveAPI.perspectiveAPI_wrap import PerspectiveWrapper
 from taxonomy import is_toxic
 from utils import calculate_classification_metrics
 from config import OUTPUT_DIR, DATA_DIR
+
 
 LANGUAGE_CODES = {
     # --- Fully Supported by Perspective API ---
@@ -246,17 +248,14 @@ def run_perspective_eval(
 
 
 if __name__ == "__main__":
-    # Example usage
-    API_KEY = "AIzaSyA8ypa_9kRcdIEkY-60YjEssmciqv7lUzU"  # Replace with your actual API key
-    
-    # Run evaluation with chunking (500 chars per chunk, 0.4 threshold)
+
     run_perspective_eval(
         # limit=10,
         offset=0,
         title="perspective_ttp_eval_chunked_2",
-        api_key=API_KEY,
         threshold=0.4,
         chunk_size=500
+        
     )
     
     # Print metrics

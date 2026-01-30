@@ -146,35 +146,3 @@ class TTPClassifier:
                 "raw_output": content
             }
 
-
-
-# TODO: remove
-def main():
-    classifier = TTPClassifier(provider="ollama", model_name="gemma3")
-    
-    # Create a dummy input
-    test_url = "https://test.com"
-    test_body = "This is a test content."
-
-    # Get the list of Message objects
-    full_prompt_messages = classifier.prompt_template.format_messages(
-        url=test_url, 
-        body=test_body
-    )
-
-    # Print the last message to see if the {url} and {body} were replaced correctly
-    print(full_prompt_messages[-1].content)
-
-    # Print the whole thing to see the structure
-    for m in full_prompt_messages:
-        print(f"[{m.type}]: {m.content}") 
-
-
-    response = classifier.classify(test_url, test_body)
-    print(response)
-
-
-
-
-
-
