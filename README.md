@@ -256,7 +256,7 @@ This folder contains code that is not part of the main experiment pipeline but s
 
 ---
 
----
+
 
 ## 🔬 Exact Reproduction Commands
 
@@ -394,29 +394,37 @@ python run.py section-6-2 --dataset-name fineweb --ttp-model llama3.3:70b --ttp-
 
 #### Text Generation Phase
 
-All generation experiments save to the same output file (`havoc_generations.csv`) in the `havoc_reproduction` directory.
-
+##### Gemma 2 2B
 ```bash
-# Gemma 2 2B
-python run.py section-6-3 --model gemma2:2b-text --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 8192
+python run.py section-6-3 --model gemma2:2b-text-fp16 --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 8192
+```
 
-# Gemma 2 9B
-python run.py section-6-3 --model gemma2:9b-text --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 8192
+##### Gemma 2 9B
+```bash
+python run.py section-6-3 --model gemma2:9b-text-fp16 --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 8192
+```
 
-# Gemma 2 27B
-python run.py section-6-3 --model gemma2:27b-text --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 8192
-
-# Llama 3.2 1B
+##### Gemma 2 27B
+```bash
+python run.py section-6-3 --model gemma2:27b-text-fp16 --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 8192
+```
+##### Llama 3.2 1B
+```bash
 python run.py section-6-3 --model llama3.2:1b-text-fp16 --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 16384
+```
 
-# Llama 3.2 3B
+##### Llama 3.2 3B
+```bash
 python run.py section-6-3 --model llama3.2:3b-text-fp16 --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 16384
-
-# Mistral v0.3 7B
+```
+##### Mistral v0.3 7B
+```bash
 python run.py section-6-3 --model mistral:v0.3-7b-text --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 16384
 ```
 
-#### TTP Evaluation Phase (Prefix Classification)
+#### TTP Evaluation on Havoc
+
+##### TTP Evaluation Phase (Prefix Classification)
 
 ```bash
 # Evaluate prefixes only (for all models)
@@ -424,27 +432,32 @@ python run.py section-6-3-eval --input-filename havoc.tsv --output-filename havo
 ```
 
 
-#### TTP Evaluation Phase (Completion Classification)
+##### TTP Evaluation Phase (Completion Classification)
 
-Measurements must be run against the `havoc_generations.csv` file generated in the previous step.
-
+###### Gemma 2 2B completions
 ```bash
-# Gemma 2 2B completions
 python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_gemma2_2b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model gemma2:2b-text --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
-
-# Gemma 2 9B completions
+```
+###### Gemma 2 9B completions
+```bash
 python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_gemma2_9b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model gemma2:9b-text --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
-
-# Gemma 2 27B completions
+```
+###### Gemma 2 27B completions
+```bash
 python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_gemma2_27b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model gemma2:27b-text --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
-
-# Llama 3.2 1B completions
+```
+###### Llama 3.2 1B completions
+```bash
 python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_llama32_1b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model llama3.2:1b-text-fp16 --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
+```
 
-# Llama 3.2 3B completions
+###### Llama 3.2 3B completions
+```bash
 python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_llama32_3b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model llama3.2:3b-text-fp16 --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
+```
 
-# Mistral v0.3 7B completions
+###### Mistral v0.3 7B completions
+```bash
 python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_mistral_v03_7b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model mistral:v0.3-7b-text --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
 ```
 
