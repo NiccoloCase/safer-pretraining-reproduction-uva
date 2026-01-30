@@ -34,10 +34,10 @@ def section_4_2(
 def _import_section_6_1():
     import importlib
     try:
-        return importlib.import_module("experiments.section_6.1.run")
+        return importlib.import_module("experiments.section_6_1.run")
     except ImportError as e:
         typer.echo(f"Error importing section 6.1 module: {e}")
-        typer.echo("Please ensure the directory 'src/experiments/section_6.1' exists and contains run.py")
+        typer.echo("Please ensure the directory 'src/experiments/section_6_1' exists and contains run.py")
         raise typer.Exit(code=1)
 
 @app.command()
