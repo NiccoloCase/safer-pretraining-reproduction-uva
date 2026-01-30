@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+openai_moderation_ttp_gpt4o,1680,1680,0,1.0,480,998,160,42,0.8797619047619047,0.8797619047619047,0.75,0.9195402298850575,0.8261617900172118,0.8261617900172118
