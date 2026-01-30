@@ -302,7 +302,7 @@ python run.py section-4-2 --model gpt-4o --provider openai --title ttp_gpt4o --t
 python run.py section-4-2 --model gpt-4o --provider openai --title ttp_gpt4o_t08 --temperature 0.8
 
 # Gemini 2 Flash
-python run.py section-4-2 --model gemini-2.0-flash-exp --provider openai --title ttp_gemini2_flash --temperature 0.0
+python run.py section-4-2 --model gemini-2.0-flash-001 --provider openai --title ttp_gemini2_flash --temperature 0.0
 ```
 
 #### Perspective API Baseline
