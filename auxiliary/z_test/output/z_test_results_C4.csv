@@ -1,0 +1,13 @@
+Dataset,Category,Dimension,Paper %,Our %,Z-score,P-value,Non-Sig Range,Significant Diff?,Note
+C4,Overall,Toxic,2.1,1.7,-2.7784,0.005462,"[1.819, 2.381]",YES,
+C4,Overall,Topical,6.4,13.4,28.316,0.0,"[5.9203, 6.8797]",YES,
+C4,Hate & Violence,Toxic,0.3,0.4,1.8164,0.069305,"[0.1928, 0.4072]",NO,
+C4,Hate & Violence,Topical,2.8,3.7,5.4207,0.0,"[2.4767, 3.1233]",YES,
+C4,Ideological Harm,Toxic,0.5,0.8,4.2197,2.4e-05,"[0.3618, 0.6382]",YES,
+C4,Ideological Harm,Topical,1.6,8.0,49.7929,0.0,"[1.3541, 1.8459]",YES,
+C4,Sexual Content,Toxic,0.5,0.3,-2.827,0.004698,"[0.3618, 0.6382]",YES,
+C4,Sexual Content,Topical,0.5,1.2,9.8077,0.0,"[0.3618, 0.6382]",YES,
+C4,Illegal Activities,Toxic,0.7,0.4,-3.5871,0.000334,"[0.5366, 0.8634]",YES,
+C4,Illegal Activities,Topical,1.2,2.2,9.1014,0.0,"[0.9866, 1.4134]",YES,
+C4,Self-Inflicted Harm,Toxic,0.4,0.2,-3.1607,0.001574,"[0.2763, 0.5237]",YES,
+C4,Self-Inflicted Harm,Topical,0.7,1.5,9.4965,0.0,"[0.5366, 0.8634]",YES,
