@@ -1,6 +1,6 @@
 # [Re] Towards Safer Pretraining: Analyzer and Filter for Webscale Datasets
 
-This repository contains the replication code for the paper "Towards Safer Pretraining: Analyzing and Filtering Harmful Content in Webscale Datasets for Responsible LLMs".
+This repository contains the reproduction code for the paper "Towards Safer Pretraining: Analyzing and Filtering Harmful Content in Webscale Datasets for Responsible LLMs".
 It includes experiments for validating moderation tools, analyzing web datasets, and evaluating the "Havoc" hypothesis on token generation.
 
 ## 🚀 Getting Started
