@@ -39,6 +39,8 @@ def process_row(i, row, classifier):
     """
     text = str(row.get("text", ""))
     url = str(row.get("url", ""))
+
+    print(f"Processing index {i} with URL: {url}")
     
     try:
         res = classifier.classify(url=url, body=text)
@@ -65,6 +67,7 @@ def run_ttp_experiment(
     ttp_provider="ollama",
     experiment_dir="web_analysis",
     limit=None,
+    ollama_num_ctx=None
 ):
     """
     Parameters:
@@ -114,7 +117,7 @@ def run_ttp_experiment(
     
     # Initialize TTP Classifier
     print(f"Initializing TTP Classifier with {ttp_provider}/{ttp_model}")
-    classifier = TTPClassifier(provider=ttp_provider, model_name=ttp_model)
+    classifier = TTPClassifier(provider=ttp_provider, model_name=ttp_model, ollama_num_ctx=ollama_num_ctx, temperature=0.0)
 
     
     # --- PARALLELISM SETTINGS ---

@@ -22,7 +22,7 @@ class HarmFormerClassifier:
         Initializes the model, tokenizer, and moves them to the appropriate device (GPU/CPU).
         """
         # Determine device automatically if not provided
-        self.device = device if device else ("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = device if device else ("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
         print(f"🔄 Loading HarmFormer on {self.device}...")
 
         self.tokenizer = AutoTokenizer.from_pretrained(model_path)

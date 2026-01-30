@@ -6,3 +6,6 @@ __pycache__/
 **/__pycache__/
 output/
 output/*
+outputs/
+outputs.zip
+test_ttp.sh
