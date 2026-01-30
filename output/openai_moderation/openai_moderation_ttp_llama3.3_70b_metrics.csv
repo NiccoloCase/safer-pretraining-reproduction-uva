@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+openai_moderation_ttp_llama3.3_70b,1680,1680,0,1.0,471,994,164,51,0.8720238095238095,0.8720238095238095,0.7417322834645669,0.9022988505747126,0.8141745894554883,0.8141745894554883

@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+analysis_llamaguard_8b_fewshot,1680,1680,0,1.0,381,1098,60,141,0.8803571428571428,0.8803571428571428,0.8639455782312925,0.7298850574712644,0.7912772585669782,0.7912772585669782

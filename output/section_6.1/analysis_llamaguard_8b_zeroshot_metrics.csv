@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+analysis_llamaguard_8b_zeroshot,1680,1680,0,1.0,390,1092,66,132,0.8821428571428571,0.8821428571428571,0.8552631578947368,0.7471264367816092,0.7975460122699386,0.7975460122699386

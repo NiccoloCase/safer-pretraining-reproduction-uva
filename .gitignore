@@ -4,8 +4,5 @@ __pycache__/
 *.egg-info/
 .DS_Store
 **/__pycache__/
-output/
-output/*
-outputs/
-outputs.zip
 test_ttp.sh
+output_old/
