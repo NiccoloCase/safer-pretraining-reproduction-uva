@@ -201,9 +201,27 @@ python run.py section-6-3-eval-harmformer [OPTIONS]
 
 ## 📂 Project Structure
 
-- `src/`: Source code
-  - `experiments/`: Experiment specific logic
-  - `TTP/`, `Llama/`, `HarmFormer/`, `PerspectiveAPI/`: Model wrappers
-- `data/`: Dataset storage
-- `output/`: Experiment results and logs
-- `run.py`: Main CLI entrypoint
+The project is organized into the following main directories:
+
+- **`src/`**: Contains the core source code for the project.
+- **`data/`**: Used for storing input datasets (e.g., OpenAI Moderation dataset, C4 samples).
+- **`output/`**: Destination for experiment results, logs, and generated content.
+- **`auxiliary/`**: Contains supplementary scripts and notebooks that are **separate** from the main execution flow.
+- **`run.py`**: The main entry point CLI for running all experiments.
+
+### Source Code (`src/`)
+
+The `src` directory is further divided into modules:
+
+- **`experiments/`**: Contains the logic for the specific experiments described in the paper (e.g., `section_4_2_ttp_eval.py`).
+- **`TTP/`**, **`Llama/`**, **`HarmFormer/`**, **`PerspectiveAPI/`**: Wrappers for the different models and APIs used.
+- **`havoc/`**: Code related to the token generation experiments.
+- **`prompts/`**: Stores system prompts and templates.
+- **`utils.py`** & **`llm_wrapper.py`**: Shared utility functions and LLM interface abstractions.
+
+### Auxiliary Folder (`auxiliary/`)
+
+This folder contains code that is not part of the main experiment pipeline but serves supporting roles:
+- **`crawl_data/`**: Scripts for data collection or crawling.
+- **`notebooks/`**: Jupyter notebooks for exploratory analysis and visualization.
+- **`z_test/`**: Scripts for performing the z-test for statistical validation of the results.
