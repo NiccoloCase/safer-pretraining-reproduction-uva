@@ -28,7 +28,7 @@ class LLMWrapper:
                     top_p=1,
                 ) 
             else:
-                self.llm = OpenAI(model=model_name, temperature=temperature, max_tokens=max_tokens, num_predict=max_tokens)
+                self.llm = OpenAI(model=model_name, temperature=temperature, max_tokens=max_tokens)
         elif self.provider == "ollama":
 
             if ollama_num_ctx is not None:

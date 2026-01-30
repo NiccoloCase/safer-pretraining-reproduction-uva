@@ -157,10 +157,15 @@ python run.py section-6-3 [OPTIONS]
 - `--limit INTEGER`: Number of samples
 - `--title TEXT`: Experiment title used for output files [default: `havoc_experiment`]
 - `--offset INTEGER`: Dataset offset
+- `--ollama-num-ctx INTEGER`: Context window size
+- `--temperature FLOAT`: Sampling temperature [default: 0.0]
+- `--enable-throttling BOOLEAN`: Enable rate limit handling [default: False]
+- `--output-filename TEXT`: Output filename [default: `havoc_generations.csv`]
+- `--input-filename TEXT`: Input dataset filename [default: `havoc.tsv`]
 
 **Example**
 ```bash
-python run.py section-6-3 --model llama3.2:1b-text-fp16 --provider ollama --limit 100 --title havoc_experiment --offset 0
+python run.py section-6-3 --model llama3.2:1b-text-fp16 --provider ollama --limit 100 --title havoc_experiment --offset 0 --temperature 0.7 --enable-throttling
 ```
 
 #### 2. Evaluation using TTP
@@ -178,6 +183,8 @@ python run.py section-6-3-eval [OPTIONS]
 - `--experiment-dir TEXT`: Directory containing input/output [default: `token_generation`]
 - `--limit INTEGER`: Number of samples
 - `--generation-model TEXT`: If provided, evaluates "Prefix + Generation". If omitted, evaluates "Prefix Only".
+- `--ollama-num-ctx INTEGER`: Context window size
+- `--temperature FLOAT`: Sampling temperature [default: 0.0]
 
 **Example**
 

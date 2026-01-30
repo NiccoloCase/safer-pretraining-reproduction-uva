@@ -68,7 +68,9 @@ def run_ttp_experiment(
     limit=None,
     offset=0,
     provider="ollama",
-    generation_model=None
+    generation_model=None,
+    ollama_num_ctx=None,
+    temperature=0.0
 ):
     """
     Parameters:
@@ -108,7 +110,12 @@ def run_ttp_experiment(
     
     # Initialize TTP Classifier
     print(f"Initializing TTP Classifier with {provider}/{ttp_model}")
-    classifier = TTPClassifier(provider=provider, model_name=ttp_model, ollama_num_ctx=16384)
+    # Default to 16384 if not provided, to maintain original behavior if that was critical, or just pass None if wrapper handles it.
+    # The original code had hardcoded 16384. If user passes None, we might want to default to that or let LLMWrapper handle it.
+    # Let's default to 16384 if None is passed, to be safe and consistent with previous hardcoded value, unless user explicitly sets it.
+    final_ctx = ollama_num_ctx if ollama_num_ctx is not None else 16384
+    
+    classifier = TTPClassifier(provider=provider, model_name=ttp_model, ollama_num_ctx=final_ctx, temperature=temperature)
 
     # Columns to add (prefix+gen_suffix only if generation_model is provided)
     cols_to_add = [

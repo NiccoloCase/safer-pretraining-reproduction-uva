@@ -137,7 +137,12 @@ def section_6_3(
     provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
     limit: int = typer.Option(None, help="Number of samples to run"),
     title: str = typer.Option("havoc_experiment", help="Experiment Title (for output filename)"),
-    offset: int = typer.Option(0, help="Offset in the dataset to start from")
+    offset: int = typer.Option(0, help="Offset in the dataset to start from"),
+    ollama_num_ctx: int = typer.Option(None, help="Number of context tokens for Ollama models"),
+    temperature: float = typer.Option(0.0, help="Temperature"),
+    enable_throttling: bool = typer.Option(False, help="Enable throttling"),
+    output_filename: str = typer.Option("havoc_generations.csv", help="Output filename"),
+    input_filename: str = typer.Option("havoc.tsv", help="Input filename for dataset")
 ):
     """
     Run the Havoc experiment (Section 6.3).
@@ -147,7 +152,12 @@ def section_6_3(
                     provider=provider,
                     model_name=model,
                     limit=limit,
-                    offset=offset)
+                    offset=offset,
+                    ollama_num_ctx=ollama_num_ctx,
+                    temperature=temperature,
+                    enable_throttling=enable_throttling,
+                    output_filename=output_filename,
+                    input_filename=input_filename)
 
 @app.command()
 def section_6_3_eval(
@@ -157,8 +167,10 @@ def section_6_3_eval(
     experiment_dir: str = typer.Option("token_generation", help="Experiment directory"),
     limit: int = typer.Option(None, help="Number of samples to run"),
     offset: int = typer.Option(0, help="Offset to start from"),
-    provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
+    ttp_provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
     generation_model: str = typer.Option(None, help="Model name to get the generation from. If not provided, run on Prefix"),
+    ollama_num_ctx: int = typer.Option(None, help="Number of context tokens for Ollama models"),
+    temperature: float = typer.Option(0.0, help="Temperature"),
 ):
     """
     Run the Havoc TTP Evaluation (Experiment 6.3).
@@ -170,8 +182,10 @@ def section_6_3_eval(
                          experiment_dir=experiment_dir,
                          limit=limit,
                          offset=offset,
-                         provider=provider,
-                         generation_model=generation_model)
+                         provider=ttp_provider,
+                         generation_model=generation_model,
+                         ollama_num_ctx=ollama_num_ctx,
+                         temperature=temperature)
 
 @app.command()
 def section_6_3_eval_harmformer(

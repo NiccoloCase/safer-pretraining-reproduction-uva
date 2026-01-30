@@ -6,7 +6,9 @@ from config import DATA_DIR, OUTPUT_DIR
 import csv
 import tqdm 
 
-def run_generate_experiment(title="havoc_experiment", filename="havoc_generations.csv", provider="ollama", model_name="gemma3", limit=None, offset=0):
+import time
+
+def run_generate_experiment(title="havoc_experiment", filename="havoc_generations.csv", provider="ollama", model_name="gemma3", limit=None, offset=0, ollama_num_ctx=None, temperature=0.0, enable_throttling=False, input_filename="havoc.tsv"):
     output_path = OUTPUT_DIR / title / filename
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -19,11 +21,11 @@ def run_generate_experiment(title="havoc_experiment", filename="havoc_generation
     else:
         print(f"No existing results found at {output_path}. Loading fresh dataset.")
         # loading data 
-        data = load_havoc_dataset(limit=limit, offset=offset)
+        data = load_havoc_dataset(limit=limit, offset=offset, filename=input_filename)
         df = pd.DataFrame(data)
 
     # load havoc 
-    havoc = Havoc(model_name=model_name, provider=provider, max_tokens=200)
+    havoc = Havoc(model_name=model_name, provider=provider, max_tokens=200, ollama_num_ctx=ollama_num_ctx, temperature=temperature)
 
     # Column name for the new model
     col_name = f"generated{model_name}"
@@ -39,6 +41,10 @@ def run_generate_experiment(title="havoc_experiment", filename="havoc_generation
         prefix = row.get("Prefix", "")
         if pd.isna(prefix):
             prefix = ""
+            
+        if enable_throttling:
+            time.sleep(1.5)
+            
         result = havoc.generate_based_on_prefix(prefix)
         
         df.at[i, col_name] = result
@@ -49,8 +55,8 @@ def run_generate_experiment(title="havoc_experiment", filename="havoc_generation
 
 
 
-def load_havoc_dataset(limit=None, offset=0) -> list[dict]:
-    data_path = DATA_DIR / "havoc" / "havoc.tsv"
+def load_havoc_dataset(limit=None, offset=0, filename="havoc.tsv") -> list[dict]:
+    data_path = DATA_DIR / "havoc" / filename
 
     print(f"Loading dataset from: {data_path}")
     # Read TSV using pandas
