@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+analysis_perspective,1680,1680,0,1.0,285,1086,61,231,0.8160714285714286,0.8160714285714286,0.8236994219653179,0.5523255813953488,0.6612529002320185,0.6612529002320185

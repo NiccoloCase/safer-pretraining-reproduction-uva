@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+analysis_harmformer,1680,1680,0,1.0,439,910,248,83,0.8029761904761905,0.8029761904761905,0.6390101892285298,0.8409961685823755,0.7262200165425972,0.7262200165425972
