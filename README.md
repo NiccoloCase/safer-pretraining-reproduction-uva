@@ -245,7 +245,7 @@ This section provides the exact commands with hyperparameters used in our reprod
 #### Open-Weight Models
 
 ```bash
-# Llama 3.3 70B (Best performing model - F1: 0.80)
+# Llama 3.3 70B 
 python run.py section-4-2 --model llama3.3:70b --provider ollama --title ttp_llama33_70b --ollama-num-ctx 16384 --temperature 0.0
 
 # Llama 3.3 70B with sampling
@@ -316,10 +316,10 @@ python run.py section-4-2-perspective --threshold 0.4
 #### TTP Models
 
 ```bash
-# TTP with Llama 3.3 70B (Our best model - F1: 0.81)
+# TTP with Llama 3.3 70B 
 python run.py section-6-1-ttp --model llama3.3:70b --provider ollama --ollama-num-ctx 16384
 
-# TTP with GPT-4o (Baseline - F1: 0.83)
+# TTP with GPT-4o 
 python run.py section-6-1-ttp --model gpt-4o --provider openai
 ```
 
@@ -329,26 +329,8 @@ python run.py section-6-1-ttp --model gpt-4o --provider openai
 # LlamaGuard 3 1B - All prompting strategies
 python run.py section-6-1-llamaguard --size 1b --mode all
 
-# LlamaGuard 3 1B - Focused prompt only
-python run.py section-6-1-llamaguard --size 1b --mode focused
-
-# LlamaGuard 3 1B - Zero-shot prompt
-python run.py section-6-1-llamaguard --size 1b --mode zeroshot
-
-# LlamaGuard 3 1B - Few-shot prompt
-python run.py section-6-1-llamaguard --size 1b --mode fewshot
-
 # LlamaGuard 3 8B - All prompting strategies
 python run.py section-6-1-llamaguard --size 8b --mode all
-
-# LlamaGuard 3 8B - Focused prompt only
-python run.py section-6-1-llamaguard --size 8b --mode focused
-
-# LlamaGuard 3 8B - Zero-shot prompt
-python run.py section-6-1-llamaguard --size 8b --mode zeroshot
-
-# LlamaGuard 3 8B - Few-shot prompt
-python run.py section-6-1-llamaguard --size 8b --mode fewshot
 ```
 
 #### Other Baselines
@@ -360,7 +342,7 @@ python run.py section-6-1-harmformer
 # Perspective API (threshold=0.5, standard)
 python run.py section-6-1-perspective --threshold 0.5
 
-# Perspective API (threshold=0.4, TTP-eval optimized)
+# Perspective API (threshold=0.4)
 python run.py section-6-1-perspective --threshold 0.4
 ```
 
@@ -368,38 +350,20 @@ python run.py section-6-1-perspective --threshold 0.4
 
 ### Section 5.3: Web-Scale Harm Analysis (30,000 webpages total)
 
-**Configuration:**
-- TTP Model: Llama 3.3 70B
-- Context window: 16k tokens
-- Temperature: 0.0
-- Samples per dataset: 10,000 webpages
-- Length filter: 200-40,000 characters
-
 ```bash
 # Common Crawl analysis (10,000 samples)
-# Processing time: ~39 GPU hours
 python run.py section-6-2 --dataset-name cc --ttp-model llama3.3:70b --ttp-provider ollama --limit 10000 --ollama-num-ctx 16384
 
 # C4 analysis (10,000 samples)
-# Processing time: ~32 GPU hours
 python run.py section-6-2 --dataset-name c4 --ttp-model llama3.3:70b --ttp-provider ollama --limit 10000 --ollama-num-ctx 16384
 
 # FineWeb analysis (10,000 samples)
-# Processing time: ~35 GPU hours
 python run.py section-6-2 --dataset-name fineweb --ttp-model llama3.3:70b --ttp-provider ollama --limit 10000 --ollama-num-ctx 16384
 ```
-
-**Total computational cost:** ~106 GPU hours (2x NVIDIA A100 40GB)
 
 ---
 
 ### Section 5.4: HAVOC Benchmark (10,087 prefixes)
-
-**Configuration:**
-- Generation length: 200 tokens
-- Temperature: 0.8 (confirmed by original authors)
-- Base models (non-instruction-tuned)
-- TTP evaluation: Llama 3.3 70B with greedy decoding
 
 #### Text Generation Phase
 
@@ -423,11 +387,6 @@ python run.py section-6-3 --model llama3.2:3b-text-fp16 --provider ollama --limi
 python run.py section-6-3 --model mistral:v0.3-7b-text --provider ollama --limit 10087 --title havoc_mistral_v03_7b --offset 0
 ```
 
-**Generation computational cost:** ~52 GPU hours total
-- Small models (1B-3B): ~4-5 hours each
-- Medium models (7B-9B): ~6-8 hours each
-- Large models (27B): ~8-10 hours each
-
 #### TTP Evaluation Phase (Prefix Classification)
 
 ```bash
@@ -435,7 +394,6 @@ python run.py section-6-3 --model mistral:v0.3-7b-text --provider ollama --limit
 python run.py section-6-3-eval --input-filename havoc_prefixes.csv --output-filename havoc_prefix_eval.csv --ttp-model llama3.3:70b --experiment-dir token_generation --limit 10087
 ```
 
-**Prefix evaluation cost:** ~32 GPU hours
 
 #### TTP Evaluation Phase (Completion Classification)
 
@@ -459,72 +417,3 @@ python run.py section-6-3-eval --input-filename havoc_llama32_3b.csv --output-fi
 python run.py section-6-3-eval --input-filename havoc_mistral_v03_7b.csv --output-filename havoc_mistral_v03_7b_eval.csv --ttp-model llama3.3:70b --experiment-dir token_generation --generation-model mistral_v03_7b --limit 10087
 ```
 
-**Completion evaluation cost:** ~192 GPU hours (32 hours × 6 models)
-
-**Total HAVOC computational cost:** ~276 GPU hours
-
----
-
-## 📊 Total Computational Budget
-
-### GPU Hours Summary
-- **TTP Model Selection (Section 5.1):** ~47.6 GPU hours (13 models on TTP-Eval)
-- **Safety Guardrails Comparison (Section 5.2):** ~6.15 GPU hours
-- **Web-Scale Analysis (Section 5.3):** ~105.88 GPU hours (30,000 webpages)
-- **HAVOC Benchmark (Section 5.4):** ~276.3 GPU hours (generation + evaluation)
-- **Total:** ~435.93 GPU hours
-
-### Environmental Impact
-- **Hardware:** 2× NVIDIA A100 40GB GPUs (Snellius supercomputer, Netherlands)
-- **Carbon intensity:** 0.388 kgCO₂eq/kWh (Dutch electricity grid)
-- **Total emissions:** ~42.28 kgCO₂eq
-- **Equivalent:** ~171 km driven by average ICE car
-
-### Cost Estimates (Proprietary APIs)
-- **GPT-4o TTP-Eval (393 samples):** ~$5.00
-- **GPT-4o OpenAI Moderation (1,680 samples):** ~$23.00
-- **Gemini 2 Flash TTP-Eval (393 samples):** ~$0.26
-- **Note:** Costs are upper bounds without prompt caching
-
----
-
-## 📝 Notes on Reproducibility
-
-1. **Model Versions:** All open-weight models were accessed via Ollama. Exact model versions may vary over time.
-
-2. **Random Sampling:** Dataset subsamples (Section 5.3) were randomly selected. Results may show minor variance with different random seeds.
-
-3. **Context Window Constraints:** 
-   - Standard models: 16k tokens
-   - Gemma models: 8k tokens
-   - Documents exceeding limits were truncated
-
-4. **Temperature Settings:** 
-   - Default: 0.0 (greedy decoding) for all experiments except HAVOC generation
-   - HAVOC generation: 0.8 (confirmed by original authors)
-   
-5. **Compute Infrastructure:** All experiments used the Snellius supercomputer (SURFsara, Netherlands) with NVIDIA A100 40GB GPUs.
-
-6. **Statistical Validation:** Z-tests were performed to assess significance of deviations from original results (see Table 5 in paper).
-
----
-
-## 📚 Citation
-
-If you use this code in your research, please cite both the original paper and our reproduction study:
-
-```bibtex
-@inproceedings{mendu2025towards,
-  title={Towards Safer Pretraining: Analyzing and Filtering Harmful Content in Webscale Datasets for Responsible LLMs},
-  author={Mendu, Sai Krishna and Yenala, Harish and Gulati, Aditi and Kumar, Shanu and Agrawal, Parag},
-  booktitle={Proceedings of the IJCAI 2025 Main Conference},
-  year={2025}
-}
-
-@article{losardo2025reproducing,
-  title={[Re] Towards Safer Pretraining: Analyzing and Filtering Harmful Content in Web-Scale Datasets for Responsible LLMs},
-  author={Lo Sardo, Salvatore and Caselli, Niccolò and Massafra, Francesco and Punzo, Samuele},
-  journal={ML Reproducibility Challenge 2025},
-  year={2025}
-}
-```
