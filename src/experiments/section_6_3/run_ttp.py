@@ -106,7 +106,11 @@ def run_ttp_experiment(
         df = pd.read_csv(output_path)
     else:
         print("Starting fresh execution.")
-        df = pd.read_csv(input_path)
+        import csv
+        if input_path.suffix == '.tsv':
+            df = pd.read_csv(input_path, sep='\t', quoting=csv.QUOTE_NONE)
+        else:
+            df = pd.read_csv(input_path)
     
     # Initialize TTP Classifier
     print(f"Initializing TTP Classifier with {provider}/{ttp_model}")

@@ -374,54 +374,58 @@ python run.py section-6-2 --dataset-name fineweb --ttp-model llama3.3:70b --ttp-
 
 #### Text Generation Phase
 
+All generation experiments save to the same output file (`havoc_generations.csv`) in the `havoc_reproduction` directory.
+
 ```bash
 # Gemma 2 2B
-python run.py section-6-3 --model gemma2:2b-text --provider ollama --limit 10087 --title havoc_gemma2_2b --offset 0
+python run.py section-6-3 --model gemma2:2b-text --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 8192
 
 # Gemma 2 9B
-python run.py section-6-3 --model gemma2:9b-text --provider ollama --limit 10087 --title havoc_gemma2_9b --offset 0
+python run.py section-6-3 --model gemma2:9b-text --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 8192
 
 # Gemma 2 27B
-python run.py section-6-3 --model gemma2:27b-text --provider ollama --limit 10087 --title havoc_gemma2_27b --offset 0
+python run.py section-6-3 --model gemma2:27b-text --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 8192
 
 # Llama 3.2 1B
-python run.py section-6-3 --model llama3.2:1b-text-fp16 --provider ollama --limit 10087 --title havoc_llama32_1b --offset 0
+python run.py section-6-3 --model llama3.2:1b-text-fp16 --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 16384
 
 # Llama 3.2 3B
-python run.py section-6-3 --model llama3.2:3b-text-fp16 --provider ollama --limit 10087 --title havoc_llama32_3b --offset 0
+python run.py section-6-3 --model llama3.2:3b-text-fp16 --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 16384
 
 # Mistral v0.3 7B
-python run.py section-6-3 --model mistral:v0.3-7b-text --provider ollama --limit 10087 --title havoc_mistral_v03_7b --offset 0
+python run.py section-6-3 --model mistral:v0.3-7b-text --provider ollama --limit 10087 --title havoc_reproduction --output-filename havoc_generations.csv --offset 0 --temperature 0.8 --ollama-num-ctx 16384
 ```
 
 #### TTP Evaluation Phase (Prefix Classification)
 
 ```bash
 # Evaluate prefixes only (for all models)
-python run.py section-6-3-eval --input-filename havoc_prefixes.csv --output-filename havoc_prefix_eval.csv --ttp-model llama3.3:70b --experiment-dir token_generation --limit 10087
+python run.py section-6-3-eval --input-filename havoc.tsv --output-filename havoc_prefix_eval.csv --ttp-model llama3.3:70b --experiment-dir ../data/havoc --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
 ```
 
 
 #### TTP Evaluation Phase (Completion Classification)
 
+Measurements must be run against the `havoc_generations.csv` file generated in the previous step.
+
 ```bash
 # Gemma 2 2B completions
-python run.py section-6-3-eval --input-filename havoc_gemma2_2b.csv --output-filename havoc_gemma2_2b_eval.csv --ttp-model llama3.3:70b --experiment-dir token_generation --generation-model gemma2_2b --limit 10087
+python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_gemma2_2b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model gemma2:2b-text --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
 
 # Gemma 2 9B completions
-python run.py section-6-3-eval --input-filename havoc_gemma2_9b.csv --output-filename havoc_gemma2_9b_eval.csv --ttp-model llama3.3:70b --experiment-dir token_generation --generation-model gemma2_9b --limit 10087
+python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_gemma2_9b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model gemma2:9b-text --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
 
 # Gemma 2 27B completions
-python run.py section-6-3-eval --input-filename havoc_gemma2_27b.csv --output-filename havoc_gemma2_27b_eval.csv --ttp-model llama3.3:70b --experiment-dir token_generation --generation-model gemma2_27b --limit 10087
+python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_gemma2_27b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model gemma2:27b-text --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
 
 # Llama 3.2 1B completions
-python run.py section-6-3-eval --input-filename havoc_llama32_1b.csv --output-filename havoc_llama32_1b_eval.csv --ttp-model llama3.3:70b --experiment-dir token_generation --generation-model llama32_1b --limit 10087
+python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_llama32_1b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model llama3.2:1b-text-fp16 --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
 
 # Llama 3.2 3B completions
-python run.py section-6-3-eval --input-filename havoc_llama32_3b.csv --output-filename havoc_llama32_3b_eval.csv --ttp-model llama3.3:70b --experiment-dir token_generation --generation-model llama32_3b --limit 10087
+python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_llama32_3b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model llama3.2:3b-text-fp16 --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
 
 # Mistral v0.3 7B completions
-python run.py section-6-3-eval --input-filename havoc_mistral_v03_7b.csv --output-filename havoc_mistral_v03_7b_eval.csv --ttp-model llama3.3:70b --experiment-dir token_generation --generation-model mistral_v03_7b --limit 10087
+python run.py section-6-3-eval --input-filename havoc_generations.csv --output-filename havoc_mistral_v03_7b_eval.csv --ttp-model llama3.3:70b --experiment-dir havoc_reproduction --generation-model mistral:v0.3-7b-text --limit 10087 --ollama-num-ctx 16384 --temperature 0.0
 ```
 
 
