@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+perspective_ttp_eval_chunked,393,392,1,0.9974554707379135,49,286,12,45,0.8545918367346939,0.8524173027989822,0.8032786885245902,0.5212765957446809,0.6322580645161291,0.6306492653697776

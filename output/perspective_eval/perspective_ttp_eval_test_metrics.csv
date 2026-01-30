@@ -1,2 +1,0 @@
-model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
-perspective_ttp_eval_test,393,387,6,0.9847328244274809,8,294,0,85,0.7803617571059431,0.7684478371501272,1.0,0.08602150537634409,0.15841584158415845,0.15599727911722472
