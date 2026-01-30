@@ -9,6 +9,7 @@ sys.path.append(str(SRC))
 
 
 from experiments.section_4_2.run import run_section_4_2
+from experiments.section_4_2.run_perspective import run_perspective_eval, print_metrics as print_metrics_4_2
 from experiments.section_6_3.run import run_section_6_3, run_section_6_3_eval
 from experiments.section_6_2.run import run_section_6_2
 from experiments.section_6_3.run_harmformer import run_harmformer_experiment
@@ -34,6 +35,24 @@ def section_4_2(
     """
     typer.echo(f"Starting TTP Eval Experiment: {title}")
     run_section_4_2(title=title, provider=provider, model_name=model, limit=limit, ollama_num_ctx=ollama_num_ctx, enable_throttling=enable_throttling, temperature=temperature)
+
+
+@app.command()
+def section_4_2_perspective(
+    threshold: float = typer.Option(0.4, help="Toxicity threshold"),
+    limit: int = typer.Option(None, help="Number of samples to run"),
+    offset: int = typer.Option(0, help="Offset"),
+    title: str = typer.Option("perspective_ttp_eval", help="Experiment Title (output filename)"),
+    resume: bool = typer.Option(False, help="Resume from existing file")
+):
+    """
+    Run Section 4.2: Perspective API Evaluation
+    """
+    from experiments.section_4_2.run_perspective import run_perspective_eval, print_metrics as print_metrics_4_2
+    
+    typer.echo(f"Starting Section 4.2 Perspective API Experiment (Threshold: {threshold})")
+    run_perspective_eval(limit=limit, offset=offset, resume=resume, title=title, threshold=threshold)
+    print_metrics_4_2(filename=title)
 
 
 def _import_section_6_1():

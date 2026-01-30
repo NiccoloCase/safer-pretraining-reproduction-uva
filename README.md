@@ -53,6 +53,26 @@ python run.py section-4-2 [OPTIONS]
 python run.py section-4-2 --model gpt-4o --provider openai --limit 100 --title ttp_gpt4o --ollama-num-ctx 1024 --enable-throttling --temperature 0.0
 ```
 
+#### Perspective API for TTP Evaluation
+
+Run evaluation using Google's Perspective API on the TTP-Eval dataset. 
+
+```bash
+python run.py section-4-2-perspective [OPTIONS]
+```
+
+**Options:**
+- `--threshold FLOAT`: Toxicity threshold [default: 0.4]
+- `--limit INTEGER`: Number of samples to run
+- `--offset INTEGER`: Offset in the dataset
+- `--title TEXT`: Experiment Title (output filename) [default: `perspective_ttp_eval`]
+- `--resume BOOLEAN`: Resume from existing file [default: False]
+
+**Example**
+```bash
+python run.py section-4-2-perspective --threshold 0.4 --limit 100
+```
+
 ---
 
 ### Section 6.1: OpenAI Moderation Dataset Analysis

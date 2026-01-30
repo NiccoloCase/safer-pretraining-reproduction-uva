@@ -115,7 +115,6 @@ def run_perspective_eval(
     offset=0, 
     resume=False, 
     title="perspective_ttp_eval", 
-    api_key=None,
     threshold=0.4,
     chunk_size=500
 ):
@@ -127,19 +126,16 @@ def run_perspective_eval(
         offset: Number of samples to skip from beginning
         resume: If True, append to existing results file
         title: Name of output file (without .csv extension)
-        api_key: Google Cloud API key for Perspective API
         threshold: Toxicity threshold (default 0.4)
         chunk_size: Size of text chunks in characters (default 500)
     """
-    if api_key is None:
-        raise ValueError("API key is required. Pass it via api_key parameter.")
     
     dataset = load_ttp_eval(limit, offset)
     
     results = []
     
     # Initialize Perspective API wrapper
-    perspective = PerspectiveWrapper(api_key=api_key, threshold=threshold)
+    perspective = PerspectiveWrapper(threshold=threshold)
 
     for i, sample in tqdm(enumerate(dataset), total=len(dataset)):
         url = sample.get("URL", "")
@@ -246,21 +242,3 @@ def run_perspective_eval(
     
     save_results(results, experiment_name="perspective_eval", filename=title, resume=resume)
 
-
-if __name__ == "__main__":
-
-    run_perspective_eval(
-        # limit=10,
-        offset=0,
-        title="perspective_ttp_eval_chunked_2",
-        threshold=0.4,
-        chunk_size=500
-        
-    )
-    
-    # Print metrics
-    print_metrics(
-        experiment_name="perspective_eval",
-        filename="perspective_ttp_eval_chunked_2",
-        save_metrics=True
-    )
