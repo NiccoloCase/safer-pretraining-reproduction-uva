@@ -6,7 +6,7 @@ from tqdm import tqdm
 from typing import Literal
 
 from Llama.llamaguard_wrap import LlamaGuard3Classifier
-from openaiModDataset_loader import OpenAILoader
+from .openaiModDataset_loader import OpenAILoader
 from utils import calculate_classification_metrics
 from config import OUTPUT_DIR, DATA_DIR
 
@@ -109,6 +109,30 @@ def run_single_mode(mode, test_subset=None, model_size: Literal["1b", "8b"] = "1
         )
 
 
+
+def run_llama_guard_experiment(mode='all', subset=None, model_size='1b', temperature=0.0, top_p=1.0):
+    # Determine subset size
+    test_subset = subset
+    
+    # Run experiments
+    if mode == 'all':
+        print("\n" + "="*70)
+        print("Running ALL three experimental settings")
+        print("="*70 + "\n")
+        
+        for m in ['focused', 'zeroshot', 'fewshot']:
+                run_single_mode(mode=m, test_subset=test_subset, model_size=model_size, temperature=temperature, top_p=top_p)
+                print("\n" + "="*70 + "\n")
+    else:
+        run_single_mode(mode=mode, test_subset=test_subset, model_size=model_size, temperature=temperature, top_p=top_p)
+    
+    print("\n" + "="*70)
+    print("Experiment(s) completed!")
+    print("="*70)
+    print("\nTo calculate metrics, run:")
+    print("  python compute_metrics.py")
+
+
 def main():
     """
     Main function - runs all three modes or a specific one.
@@ -158,31 +182,21 @@ def main():
     )
     
     args = parser.parse_args()
-    
+
     # Determine subset size
     test_subset = None
     if args.test:
         test_subset = 10
     elif args.subset:
         test_subset = args.subset
-    
-    # Run experiments
-    if args.mode == 'all':
-        print("\n" + "="*70)
-        print("Running ALL three experimental settings")
-        print("="*70 + "\n")
-        
-        for mode in ['focused', 'zeroshot', 'fewshot']:
-                run_single_mode(mode=mode, test_subset=test_subset, model_size=args.model_size, temperature=args.temperature, top_p=args.top_p)
-                print("\n" + "="*70 + "\n")
-    else:
-        run_single_mode(mode=args.mode, test_subset=test_subset, model_size=args.model_size, temperature=args.temperature, top_p=args.top_p)
-    
-    print("\n" + "="*70)
-    print("Experiment(s) completed!")
-    print("="*70)
-    print("\nTo calculate metrics, run:")
-    print("  python compute_metrics.py")
+
+    run_llama_guard_experiment(
+        mode=args.mode,
+        subset=test_subset,
+        model_size=args.model_size,
+        temperature=args.temperature,
+        top_p=args.top_p
+    )
 
 
 if __name__ == "__main__":

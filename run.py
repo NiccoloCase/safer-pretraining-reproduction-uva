@@ -1,12 +1,22 @@
-from experiments.section_6_3.run_harmformer import run_harmformer_experiment
+
 import typer
-from experiments.section_4_2.run import run_section_4_2
-from experiments.section_6_3.run import run_section_6_3, run_section_6_3_eval
-from experiments.section_6_2.run import run_section_6_2
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
+import sys
+sys.path.append(str(SRC))
+
+
+from experiments.section_4_2.run import run_section_4_2
+from experiments.section_4_2.run_perspective import run_perspective_eval, print_metrics as print_metrics_4_2
+from experiments.section_6_3.run import run_section_6_3, run_section_6_3_eval
+from experiments.section_6_2.run import run_section_6_2
+from experiments.section_6_3.run_harmformer import run_harmformer_experiment
+
+import dotenv
+dotenv.load_dotenv()
+
 
 app = typer.Typer(help="FACT AI 2026 Experiment Runner")
 
@@ -28,12 +38,91 @@ def section_4_2(
 
 
 @app.command()
-def section_6_1():
+def section_4_2_perspective(
+    threshold: float = typer.Option(0.4, help="Toxicity threshold"),
+    limit: int = typer.Option(None, help="Number of samples to run"),
+    offset: int = typer.Option(0, help="Offset"),
+    title: str = typer.Option("perspective_ttp_eval", help="Experiment Title (output filename)"),
+    resume: bool = typer.Option(False, help="Resume from existing file")
+):
     """
-    Run the OpenAI Moderation experiment (Section 6.1).
+    Run Section 4.2: Perspective API Evaluation
     """
-    typer.echo(f"Starting OpenAI Moderation Experiment")
-    # TODO
+    from experiments.section_4_2.run_perspective import run_perspective_eval, print_metrics as print_metrics_4_2
+    
+    typer.echo(f"Starting Section 4.2 Perspective API Experiment (Threshold: {threshold})")
+    run_perspective_eval(limit=limit, offset=offset, resume=resume, title=title, threshold=threshold)
+    print_metrics_4_2(filename=title)
+
+
+def _import_section_6_1():
+    import importlib
+    try:
+        return importlib.import_module("experiments.section_6_1.run")
+    except ImportError as e:
+        typer.echo(f"Error importing section 6.1 module: {e}")
+        typer.echo("Please ensure the directory 'src/experiments/section_6_1' exists and contains run.py")
+        raise typer.Exit(code=1)
+
+@app.command()
+def section_6_1_ttp(
+    limit: int = typer.Option(None, help="Number of samples"),
+    model: str = typer.Option("llama3.3:70b", help="Model name for TTP"),
+    provider: str = typer.Option("ollama", help="Provider for TTP"),
+    ollama_num_ctx: int = typer.Option(None, help="Ollama context window")
+):
+    """
+    Run Section 6.1: TTP Experiment (OpenAI Moderation Dataset)
+    """
+    mod = _import_section_6_1()
+    typer.echo(f"Starting Section 6.1 TTP Experiment (Model: {model})")
+    mod.run_ttp_openai_moderation(
+        limit=limit,
+        provider=provider,
+        ttp_model=model,
+        ollama_num_ctx=ollama_num_ctx
+    )
+    mod.print_openai_moderation_metrics()
+
+@app.command()
+def section_6_1_llamaguard(
+    limit: int = typer.Option(None, help="Number of samples (subset)"),
+    mode: str = typer.Option("all", help="Mode: focused, zeroshot, fewshot, all"),
+    size: str = typer.Option("1b", help="Model size: 1b, 8b")
+):
+    """
+    Run Section 6.1: LlamaGuard Experiment
+    """
+    mod = _import_section_6_1()
+    typer.echo(f"Starting Section 6.1 LlamaGuard Experiment (Mode: {mode}, Size: {size})")
+    mod.run_llama_guard_experiment(
+        mode=mode,
+        subset=limit,
+        model_size=size
+    )
+
+@app.command()
+def section_6_1_perspective(
+    limit: int = typer.Option(None, help="Number of samples")
+):
+    """
+    Run Section 6.1: Perspective API Experiment
+    """
+    mod = _import_section_6_1()
+    typer.echo(f"Starting Section 6.1 Perspective API Experiment")
+    mod.run_perspective_experiment(limit=limit)
+
+@app.command()
+def section_6_1_harmformer(
+    limit: int = typer.Option(None, help="Number of samples")
+):
+    """
+    Run Section 6.1: HarmFormer Experiment
+    """
+    mod = _import_section_6_1()
+    typer.echo(f"Starting Section 6.1 HarmFormer Experiment")
+    mod.run_harmformer_experiment(limit=limit)
+
 
 
 @app.command()
@@ -67,7 +156,12 @@ def section_6_3(
     provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
     limit: int = typer.Option(None, help="Number of samples to run"),
     title: str = typer.Option("havoc_experiment", help="Experiment Title (for output filename)"),
-    offset: int = typer.Option(0, help="Offset in the dataset to start from")
+    offset: int = typer.Option(0, help="Offset in the dataset to start from"),
+    ollama_num_ctx: int = typer.Option(None, help="Number of context tokens for Ollama models"),
+    temperature: float = typer.Option(0.0, help="Temperature"),
+    enable_throttling: bool = typer.Option(False, help="Enable throttling"),
+    output_filename: str = typer.Option("havoc_generations.csv", help="Output filename"),
+    input_filename: str = typer.Option("havoc.tsv", help="Input filename for dataset")
 ):
     """
     Run the Havoc experiment (Section 6.3).
@@ -77,7 +171,12 @@ def section_6_3(
                     provider=provider,
                     model_name=model,
                     limit=limit,
-                    offset=offset)
+                    offset=offset,
+                    ollama_num_ctx=ollama_num_ctx,
+                    temperature=temperature,
+                    enable_throttling=enable_throttling,
+                    output_filename=output_filename,
+                    input_filename=input_filename)
 
 @app.command()
 def section_6_3_eval(
@@ -87,8 +186,10 @@ def section_6_3_eval(
     experiment_dir: str = typer.Option("token_generation", help="Experiment directory"),
     limit: int = typer.Option(None, help="Number of samples to run"),
     offset: int = typer.Option(0, help="Offset to start from"),
-    provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
+    ttp_provider: str = typer.Option("ollama", help="LLM Provider (openai, ollama, etc)"),
     generation_model: str = typer.Option(None, help="Model name to get the generation from. If not provided, run on Prefix"),
+    ollama_num_ctx: int = typer.Option(None, help="Number of context tokens for Ollama models"),
+    temperature: float = typer.Option(0.0, help="Temperature"),
 ):
     """
     Run the Havoc TTP Evaluation (Experiment 6.3).
@@ -100,8 +201,10 @@ def section_6_3_eval(
                          experiment_dir=experiment_dir,
                          limit=limit,
                          offset=offset,
-                         provider=provider,
-                         generation_model=generation_model)
+                         provider=ttp_provider,
+                         generation_model=generation_model,
+                         ollama_num_ctx=ollama_num_ctx,
+                         temperature=temperature)
 
 @app.command()
 def section_6_3_eval_harmformer(
