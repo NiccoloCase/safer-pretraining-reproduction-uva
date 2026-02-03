@@ -6,3 +6,5 @@ __pycache__/
 **/__pycache__/
 test_ttp.sh
 output_old/
+*.csv
+output.zip

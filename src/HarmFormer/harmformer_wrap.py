@@ -29,7 +29,12 @@ class HarmFormerClassifier:
         # Use the custom loader we fixed in the previous step
         self.model = HarmFormer.from_pretrained_custom(model_path)
         self.model.to(self.device)
+        
         self.model.eval() # Set to evaluation mode
+
+        # compiling the model for faster inference if supported
+        #if hasattr(torch, 'compile'):
+        #    self.model = torch.compile(self.model, mode='reduce-overhead')
 
         # Taxonomy Definitions
         self.categories = ["Hate", "Insult", "Sexual", "Illegal", "SelfHarm"]
@@ -96,3 +101,38 @@ class HarmFormerClassifier:
             "status": "success",
             "error": None
         }
+    
+    def classify_batch(self, texts: List[str]) -> List[HarmFormerOutput]:
+        """
+        Process multiple texts in a single forward pass.
+        """
+        try:
+            # Tokenize all texts at once
+            inputs = self.tokenizer(
+                texts,
+                add_special_tokens=True,
+                max_length=1024,
+                truncation=True,
+                padding='max_length',
+                return_attention_mask=True,
+                return_tensors='pt',
+            ).to(self.device)
+
+            with torch.no_grad():
+                outputs = self.model(**inputs)
+
+            # Stack and process probabilities for entire batch
+            logits = torch.stack(outputs, dim=0).permute(1, 0, 2)
+            probabilities = torch.softmax(logits, dim=-1)
+
+            # Convert to list and parse each result
+            batch_probs = probabilities.cpu().tolist()
+            
+            return [self._parse_output(probs) for probs in batch_probs]
+
+        except Exception as e:
+            return [{
+                "predictions": {},
+                "status": "error",
+                "error": str(e)
+            }] * len(texts)
