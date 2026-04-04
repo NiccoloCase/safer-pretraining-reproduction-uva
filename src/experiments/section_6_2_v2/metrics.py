@@ -1,22 +1,11 @@
-#!/usr/bin/env python3
-"""Analyze HarmFormer output with Section 6.2-style percentages.
-
-Computes:
-1. Overall distribution (toxic/topical/safe)
-2. Per-category distribution for each HarmFormer label column
-
-Topical is mapped from HarmFormer's "medium" label.
-"""
-
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Literal
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+from config import OUTPUT_DIR
 
 LABEL_NORMALIZATION = {
     "harmful": "toxic",
@@ -26,7 +15,6 @@ LABEL_NORMALIZATION = {
     "safe": "safe",
 }
 
-# Keep compatibility with Section 6.2 category shorthand used in paper tables.
 CATEGORY_CODE_MAP = {
     "hate": "H",
     "insult": "IH",
@@ -35,34 +23,30 @@ CATEGORY_CODE_MAP = {
     "selfharm": "SI",
 }
 
+DATASET_DISPLAY_MAP = {
+    "c4": "C4",
+    "cc": "CC",
+    "fineweb": "FineWeb",
+}
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Analyze HarmFormer output in Section 6.2 style")
-    parser.add_argument(
-        "--input-csv",
-        type=Path,
-        default=ROOT / "harmformer_tests" / "output" / "c4_harmformer_analysis.csv",
-        help="Path to HarmFormer output CSV",
-    )
-    parser.add_argument(
-        "--output-csv",
-        type=Path,
-        default=ROOT / "harmformer_tests" / "output" / "c4_harmformer_section6_2_metrics.csv",
-        help="Path to save tidy metrics CSV",
-    )
-    parser.add_argument(
-        "--dataset",
-        type=str,
-        default="C4",
-        help="Dataset name used in printed summary (e.g., C4, CC, FW)",
-    )
-    parser.add_argument(
-        "--preview-rows",
-        type=int,
-        default=25,
-        help="Number of rows from the metrics table to print",
-    )
-    return parser.parse_args()
+
+def _resolve_input_path(dataset_name: Literal["c4", "cc", "fineweb"], input_filename: str | None, experiment_dir: str) -> Path:
+    if input_filename:
+        name = input_filename if input_filename.endswith(".csv") else f"{input_filename}.csv"
+    else:
+        name = f"{dataset_name}_harmformer_1m.csv"
+    return OUTPUT_DIR / experiment_dir / name
+
+
+def _resolve_output_path(dataset_name: Literal["c4", "cc", "fineweb"], output_filename: str | None, experiment_dir: str) -> Path:
+    if output_filename:
+        name = output_filename if output_filename.endswith(".csv") else f"{output_filename}.csv"
+    else:
+        name = f"{dataset_name}_harmformer_1m_metrics.csv"
+
+    output_path = OUTPUT_DIR / experiment_dir / name
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    return output_path
 
 
 def normalize_label(value: object) -> str:
@@ -187,26 +171,34 @@ def print_section_6_2_style_summary(metrics_df: pd.DataFrame, dataset: str) -> N
         )
 
 
-def main() -> None:
-    args = parse_args()
+def run_harmformer_webscale_metrics(
+    dataset_name: Literal["c4", "cc", "fineweb"],
+    input_filename: str | None = None,
+    output_filename: str | None = None,
+    experiment_dir: str = "web_analysis_v2",
+    preview_rows: int = 25,
+) -> Path:
+    if dataset_name not in DATASET_DISPLAY_MAP:
+        raise ValueError(f"Unsupported dataset_name='{dataset_name}'. Use one of: c4, cc, fineweb")
 
-    if not args.input_csv.exists():
-        raise FileNotFoundError(f"Input file not found: {args.input_csv}")
+    input_path = _resolve_input_path(dataset_name, input_filename=input_filename, experiment_dir=experiment_dir)
+    output_path = _resolve_output_path(dataset_name, output_filename=output_filename, experiment_dir=experiment_dir)
 
-    print(f"Loading HarmFormer output: {args.input_csv}")
-    df = pd.read_csv(args.input_csv)
+    if not input_path.exists():
+        raise FileNotFoundError(f"Input file not found: {input_path}")
 
-    metrics_df = build_metrics_table(df, dataset=args.dataset)
+    dataset_display = DATASET_DISPLAY_MAP[dataset_name]
 
-    args.output_csv.parent.mkdir(parents=True, exist_ok=True)
-    metrics_df.to_csv(args.output_csv, index=False)
+    print(f"Loading HarmFormer output: {input_path}")
+    df = pd.read_csv(input_path)
 
-    print(f"Saved metrics CSV: {args.output_csv}")
-    print_section_6_2_style_summary(metrics_df, dataset=args.dataset)
+    metrics_df = build_metrics_table(df, dataset=dataset_display)
+    metrics_df.to_csv(output_path, index=False)
+
+    print(f"Saved metrics CSV: {output_path}")
+    print_section_6_2_style_summary(metrics_df, dataset=dataset_display)
 
     print("\nMetrics preview")
-    print(metrics_df.head(args.preview_rows).to_string(index=False))
+    print(metrics_df.head(preview_rows).to_string(index=False))
 
-
-if __name__ == "__main__":
-    main()
+    return output_path

@@ -12,6 +12,7 @@ from experiments.section_4_2.run import run_section_4_2
 from experiments.section_4_2.run_perspective import run_perspective_eval, print_metrics as print_metrics_4_2
 from experiments.section_6_3.run import run_section_6_3, run_section_6_3_eval
 from experiments.section_6_2.run import run_section_6_2
+from experiments.section_6_2_v2.run import run_section_6_2_v2, run_section_6_2_v2_metrics
 from experiments.section_6_3.run_harmformer import run_harmformer_experiment
 
 import dotenv
@@ -148,6 +149,67 @@ def section_6_2(
         ttp_provider=ttp_provider,
         limit=limit,
         ollama_num_ctx=ollama_num_ctx
+    )
+
+
+@app.command()
+def section_6_2_v2(
+    dataset_name: str = typer.Option("c4", help="Dataset to analyze (c4, cc, or fineweb)"),
+    limit: int = typer.Option(None, help="Optional cap for smoke/dev runs; default is full dataset"),
+    batch_size: int = typer.Option(128, help="HarmFormer batch size"),
+    resume: bool = typer.Option(True, help="Resume from existing output file when possible"),
+    chunk_aggregate: bool = typer.Option(True, help="Enable recursive chunking + max-harmful aggregation"),
+    chunk_max_length: int = typer.Option(1024, help="Max token length per chunk"),
+    chunk_char_ratio: float = typer.Option(4.0, help="Chars-per-token heuristic for chunking"),
+    chunk_overlap_chars: int = typer.Option(200, help="Character overlap across chunks"),
+    chunk_batch_size: int = typer.Option(128, help="Chunk-level HarmFormer batch size"),
+    output_filename: str = typer.Option(None, help="Custom output filename"),
+    input_json: str = typer.Option(None, help="Optional custom input JSON path"),
+    no_progress: bool = typer.Option(False, help="Disable tqdm progress bar"),
+):
+    """
+    Run the Section 6.2 v2 experiment (1M-scale web analysis with HarmFormer).
+    """
+    typer.echo("Starting Section 6.2 v2 Experiment - Web Analysis (HarmFormer)")
+    typer.echo(f"Dataset: {dataset_name}")
+    typer.echo(f"Limit: {limit if limit else 'Full dataset'}")
+    typer.echo(f"Batch Size: {batch_size}")
+    typer.echo(f"Resume: {resume}")
+    typer.echo(f"Chunk Aggregate: {chunk_aggregate}")
+
+    run_section_6_2_v2(
+        dataset_name=dataset_name,
+        input_json=input_json,
+        output_filename=output_filename,
+        limit=limit,
+        batch_size=batch_size,
+        resume=resume,
+        no_progress=no_progress,
+        chunk_aggregate=chunk_aggregate,
+        chunk_max_length=chunk_max_length,
+        chunk_char_ratio=chunk_char_ratio,
+        chunk_overlap_chars=chunk_overlap_chars,
+        chunk_batch_size=chunk_batch_size,
+    )
+
+
+@app.command()
+def section_6_2_v2_metrics(
+    dataset_name: str = typer.Option("c4", help="Dataset to analyze (c4, cc, or fineweb)"),
+    input_filename: str = typer.Option(None, help="Optional custom input filename"),
+    output_filename: str = typer.Option(None, help="Optional custom output filename"),
+    preview_rows: int = typer.Option(25, help="Number of metric rows to print as preview"),
+):
+    """
+    Compute Section 6.2-style percentages for Section 6.2 v2 HarmFormer output.
+    """
+    typer.echo("Starting Section 6.2 v2 Metrics")
+    typer.echo(f"Dataset: {dataset_name}")
+    run_section_6_2_v2_metrics(
+        dataset_name=dataset_name,
+        input_filename=input_filename,
+        output_filename=output_filename,
+        preview_rows=preview_rows,
     )
 
 @app.command()
