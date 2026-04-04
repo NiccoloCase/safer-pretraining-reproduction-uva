@@ -1,8 +1,8 @@
 name: re-towards-safer-pretraining
 channels:
-  - conda-forge
   - pytorch
   - nvidia
+  - conda-forge
 
 dependencies:
   - python=3.11
@@ -11,14 +11,16 @@ dependencies:
   - numpy
   - pandas
   - tqdm
-  - tqdm
   - typer
-  - pytorch
-  # - pytorch-cuda=12.1
   - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu121
+      - torch
+      - torchvision
+      - torchaudio
       - langchain
       - langchain-community
       - langchain_openai
+      - langchain-text-splitters
       - langchain-ollama
       - aiohttp
       - transformers

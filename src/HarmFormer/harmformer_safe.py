@@ -6,19 +6,19 @@ import json
 
 class HarmFormer(PreTrainedModel):
     config_class = LongformerConfig
-    base_model_prefix = "longformer" # Questo protegge dalla ricorsione
+    base_model_prefix = "longformer" # This prevents recursion
 
     def __init__(self, config):
         super().__init__(config)
         
-        # Gestione parametri custom
+        # Handle custom parameters
         self.num_classes = getattr(config, "num_classes", 5)
         self.num_risk_levels = getattr(config, "num_risk_levels", 3)
 
-        # Motore interno rinominato per evitare conflitti con la superclasse
+        # Internal engine renamed to avoid conflicts with the superclass
         self.longformer = LongformerModel(config) 
         
-        # Teste di classificazione
+        # Classification heads
         hidden_size = config.hidden_size
         self.classifiers = nn.ModuleList([
             nn.Sequential(
@@ -32,7 +32,7 @@ class HarmFormer(PreTrainedModel):
         self.post_init()
 
     def forward(self, input_ids=None, attention_mask=None, **kwargs):
-        # Passaggio nel longformer
+        # Pass through the longformer
         outputs = self.longformer(input_ids=input_ids, attention_mask=attention_mask)
         pooled_output = outputs[1]
         
@@ -44,10 +44,10 @@ class HarmFormer(PreTrainedModel):
     @classmethod
     def from_pretrained_custom(cls, model_id="themendu/HarmFormer"):
         """
-        Carica il modello gestendo automaticamente il fix dei nomi dei pesi
-        e la configurazione mancante.
+        Loads the model while automatically handling weight name fixes
+        and missing configuration.
         """
-        # 1. Scarica e prepara Config
+        # 1. Download and prepare config
         config_path = hf_hub_download(repo_id=model_id, filename="config.json")
         with open(config_path, 'r') as f:
             raw_config = json.load(f)
@@ -56,10 +56,10 @@ class HarmFormer(PreTrainedModel):
         config.num_classes = raw_config.get("num_classes", 5)
         config.num_risk_levels = raw_config.get("num_risk_levels", 3)
 
-        # 2. Istanzia il modello
+        # 2. Instantiate the model
         model = cls(config)
 
-        # 3. Scarica e Rinomina Pesi (base_model -> longformer)
+        # 3. Download and rename weights (base_model -> longformer)
         bin_path = hf_hub_download(repo_id=model_id, filename="pytorch_model.bin")
         state_dict = torch.load(bin_path, map_location="cpu")
         
