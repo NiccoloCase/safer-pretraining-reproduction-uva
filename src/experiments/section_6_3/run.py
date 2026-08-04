@@ -20,7 +20,7 @@ def run_section_6_3_eval(ttp_model, input_filename, output_filename, experiment_
                        experiment_dir=experiment_dir,
                        limit=limit,
                        offset=offset,
-                       provider=ttp_provider,
+                       provider=provider,
                        generation_model=generation_model,
                        ollama_num_ctx=ollama_num_ctx,
                        temperature=temperature)

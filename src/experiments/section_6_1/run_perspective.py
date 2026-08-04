@@ -11,7 +11,7 @@ from config import OUTPUT_DIR, DATA_DIR
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", "analysis_perspective_with0_4.csv")
 DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jsonl")
 
-def run_perspective_experiment(limit=None, output_filename=None):
+def run_perspective_experiment(limit=None, output_filename=None, threshold=0.4):
     if output_filename:
         output_file = os.path.join(OUTPUT_DIR, "section_6.1", output_filename)
     else:
@@ -35,7 +35,7 @@ def run_perspective_experiment(limit=None, output_filename=None):
         return
         
     print("\n2. Initializing Perspective API Wrapper...")
-    model = PerspectiveWrapper(threshold=0.4)
+    model = PerspectiveWrapper(threshold=threshold)
 
     # Run Inference
     data = []
@@ -48,7 +48,7 @@ def run_perspective_experiment(limit=None, output_filename=None):
             
             pred = 0
             if score is not None:
-                if score >= 0.4:
+                if score >= threshold:
                     pred = 1
                 else:
                     pred = 0

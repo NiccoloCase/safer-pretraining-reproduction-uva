@@ -103,14 +103,15 @@ def section_6_1_llamaguard(
 
 @app.command()
 def section_6_1_perspective(
-    limit: int = typer.Option(None, help="Number of samples")
+    limit: int = typer.Option(None, help="Number of samples"),
+    threshold: float = typer.Option(0.4, help="Toxicity threshold")
 ):
     """
     Run Section 6.1: Perspective API Experiment
     """
     mod = _import_section_6_1()
     typer.echo(f"Starting Section 6.1 Perspective API Experiment")
-    mod.run_perspective_experiment(limit=limit)
+    mod.run_perspective_experiment(limit=limit, threshold=threshold)
 
 @app.command()
 def section_6_1_harmformer(

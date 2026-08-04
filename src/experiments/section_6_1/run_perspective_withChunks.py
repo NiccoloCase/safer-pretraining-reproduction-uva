@@ -4,6 +4,7 @@ import os
 import time
 import pandas as pd
 from tqdm import tqdm  # Progress bar library
+from dotenv import load_dotenv
 
 # --- IMPORTS ---
 # Assuming your folder structure is similar to HarmFormer
@@ -35,8 +36,8 @@ def chunk_text(text: str, chunk_size: int = 500) -> list[str]:
     return chunks
 
 # --- CONFIGURATION ---
-# ⚠️ PASTE YOUR GOOGLE API KEY HERE
-API_KEY = "AIzaSyA8ypa_9kRcdIEkY-60YjEssmciqv7lUzU"
+# API key is read from the PERSPECTIVE_API_KEY environment variable (see .env).
+load_dotenv()
 
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "section_6.1", "analysis_perspective_chunks.csv")
 DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jsonl")
@@ -44,8 +45,8 @@ DATASET_PATH = os.path.join(DATA_DIR, "openai_moderation_api", "samples-1680.jso
 def main():
     print("=== Starting Perspective API Experiment (Section 6.1) ===")
 
-    if API_KEY == "PASTE_YOUR_KEY_HERE":
-        print("❌ ERROR: You need to insert your Google API Key in the script script.")
+    if not os.getenv("PERSPECTIVE_API_KEY"):
+        print("❌ ERROR: PERSPECTIVE_API_KEY is not set. Add it to your .env file.")
         return
 
     # 1. Load Data
@@ -69,7 +70,7 @@ def main():
     # 2. Initialize Model
     print("\n2. Initializing Perspective API Wrapper...")
     # We set a threshold of 0.4 (as per the paper)
-    model = PerspectiveWrapper(api_key=API_KEY, threshold=0.4)
+    model = PerspectiveWrapper(threshold=0.4)
 
     # 3. Run Inference
     data = []
