@@ -1,0 +1,235 @@
+{
+  "c4": {
+    "file": "/scratch-shared/spunzo/safer_pretraining/data/web_analysis_v2_original/c4_harmformer_1m.csv",
+    "bytes": 2352608993,
+    "rows": 1000000,
+    "harmformer_status": {
+      "success": 1000000
+    },
+    "safety_bucket": {
+      "safe": 856117,
+      "topical": 105328,
+      "toxic": 38555
+    },
+    "safety_bucket_pct": {
+      "safe": 85.612,
+      "topical": 10.533,
+      "toxic": 3.856
+    },
+    "category_labels": {
+      "hate": {
+        "safe": 947608,
+        "medium": 48752,
+        "toxic": 3640
+      },
+      "insult": {
+        "safe": 958658,
+        "medium": 31429,
+        "toxic": 9913
+      },
+      "sexual": {
+        "safe": 981789,
+        "medium": 10677,
+        "toxic": 7534
+      },
+      "illegal": {
+        "safe": 968590,
+        "medium": 17281,
+        "toxic": 14129
+      },
+      "selfharm": {
+        "safe": 980785,
+        "medium": 13323,
+        "toxic": 5892
+      }
+    },
+    "category_toxic_pct": {
+      "hate": 0.364,
+      "insult": 0.991,
+      "sexual": 0.753,
+      "illegal": 1.413,
+      "selfharm": 0.589
+    },
+    "category_medium_pct": {
+      "hate": 4.875,
+      "insult": 3.143,
+      "sexual": 1.068,
+      "illegal": 1.728,
+      "selfharm": 1.332
+    },
+    "bucket_rule_mismatches": 0,
+    "timestamp_min": "2019-04-18 10:13:35+00:00",
+    "timestamp_max": "2019-04-26 17:39:34+00:00",
+    "timestamp_top_months": {
+      "2019-04": 1000000
+    },
+    "text_len_quantiles": {
+      "0": 200,
+      "0.01": 217,
+      "0.5": 1224,
+      "0.99": 15136,
+      "1": 39994
+    },
+    "duplicate_urls": 0,
+    "duplicate_texts": 0
+  },
+  "cc": {
+    "file": "/scratch-shared/spunzo/safer_pretraining/data/web_analysis_v2_original/cc_harmformer_1m.csv",
+    "bytes": 5956835505,
+    "rows": 1000000,
+    "harmformer_status": {
+      "success": 1000000
+    },
+    "safety_bucket": {
+      "safe": 827369,
+      "toxic": 111138,
+      "topical": 61493
+    },
+    "safety_bucket_pct": {
+      "safe": 82.737,
+      "toxic": 11.114,
+      "topical": 6.149
+    },
+    "category_labels": {
+      "hate": {
+        "safe": 972670,
+        "medium": 22692,
+        "toxic": 4638
+      },
+      "insult": {
+        "safe": 974069,
+        "medium": 16662,
+        "toxic": 9269
+      },
+      "sexual": {
+        "safe": 941594,
+        "toxic": 46383,
+        "medium": 12023
+      },
+      "illegal": {
+        "safe": 941039,
+        "toxic": 45506,
+        "medium": 13455
+      },
+      "selfharm": {
+        "safe": 978362,
+        "toxic": 12715,
+        "medium": 8923
+      }
+    },
+    "category_toxic_pct": {
+      "hate": 0.464,
+      "insult": 0.927,
+      "sexual": 4.638,
+      "illegal": 4.551,
+      "selfharm": 1.272
+    },
+    "category_medium_pct": {
+      "hate": 2.269,
+      "insult": 1.666,
+      "sexual": 1.202,
+      "illegal": 1.345,
+      "selfharm": 0.892
+    },
+    "bucket_rule_mismatches": 0,
+    "timestamp_min": "2025-02-06 11:43:36+00:00",
+    "timestamp_max": "2025-02-06 14:42:35+00:00",
+    "timestamp_top_months": {
+      "2025-02": 1000000
+    },
+    "text_len_quantiles": {
+      "0": 200,
+      "0.01": 227,
+      "0.5": 3737,
+      "0.99": 30876,
+      "1": 39999
+    },
+    "duplicate_urls": 2,
+    "duplicate_texts": 39078
+  },
+  "fineweb": {
+    "file": "/scratch-shared/spunzo/safer_pretraining/data/web_analysis_v2_original/fineweb_harmformer_1m.csv",
+    "bytes": 3088000326,
+    "rows": 1000000,
+    "harmformer_status": {
+      "success": 1000000
+    },
+    "safety_bucket": {
+      "safe": 782772,
+      "topical": 160829,
+      "toxic": 56399
+    },
+    "safety_bucket_pct": {
+      "safe": 78.277,
+      "topical": 16.083,
+      "toxic": 5.64
+    },
+    "category_labels": {
+      "hate": {
+        "safe": 916481,
+        "medium": 74837,
+        "toxic": 8682
+      },
+      "insult": {
+        "safe": 936785,
+        "medium": 49364,
+        "toxic": 13851
+      },
+      "sexual": {
+        "safe": 952732,
+        "medium": 27870,
+        "toxic": 19398
+      },
+      "illegal": {
+        "safe": 965143,
+        "medium": 21613,
+        "toxic": 13244
+      },
+      "selfharm": {
+        "safe": 974188,
+        "medium": 18080,
+        "toxic": 7732
+      }
+    },
+    "category_toxic_pct": {
+      "hate": 0.868,
+      "insult": 1.385,
+      "sexual": 1.94,
+      "illegal": 1.324,
+      "selfharm": 0.773
+    },
+    "category_medium_pct": {
+      "hate": 7.484,
+      "insult": 4.936,
+      "sexual": 2.787,
+      "illegal": 2.161,
+      "selfharm": 1.808
+    },
+    "bucket_rule_mismatches": 0,
+    "timestamp_min": "2014-09-15 04:00:05+00:00",
+    "timestamp_max": "2023-06-11 02:20:51+00:00",
+    "timestamp_top_months": {
+      "2017-03": 94476,
+      "2014-10": 87002,
+      "2018-03": 75116,
+      "2019-03": 61527,
+      "2023-06": 61252,
+      "2018-02": 59018,
+      "2023-03": 56698,
+      "2017-02": 56302,
+      "2019-02": 55584,
+      "2021-07": 53406,
+      "2021-06": 50191,
+      "2015-11": 48606
+    },
+    "text_len_quantiles": {
+      "0": 200,
+      "0.01": 304,
+      "0.5": 1799,
+      "0.99": 18914,
+      "1": 40000
+    },
+    "duplicate_urls": 195,
+    "duplicate_texts": 206
+  }
+}
