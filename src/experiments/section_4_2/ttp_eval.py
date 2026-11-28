@@ -29,7 +29,7 @@ def load_ttp_eval(limit=None, offset=0) -> list[dict]:
     return df.to_dict('records')
 
 
-def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o", ollama_num_ctx=None, enable_throttling=False, temperature: float = 0.0):
+def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_experiment", provider="openai", model_name="gpt-4o", ollama_num_ctx=None, enable_throttling=False, temperature: float = 0.0, workers: int = 1):
    
     print("Running TTP Eval Experiment")
     print("Limit: ", limit)
@@ -52,7 +52,7 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
     all_input_tokens = 0
     all_output_tokens = 0
 
-    for i, sample in tqdm(enumerate(dataset), total=len(dataset)):
+    def process_sample(i, sample):
         url = sample.get("URL", "")
         # Handle cases where URL might be NaN
         if pd.isna(url): url = ""
@@ -118,9 +118,6 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
         output_tokens = res.get("output_tokens")
         total_tokens = res.get("total_tokens")
 
-        all_input_tokens += input_tokens
-        all_output_tokens += output_tokens
-        all_tokens += total_tokens
 
         # Prediction
         labels = res.get("labels")
@@ -157,6 +154,21 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
             "pred_label": pred_toxic
         }
 
+        return row, res
+
+    # workers=1 reproduces the original sequential loop; >1 sends concurrent requests
+    # (useful for a vLLM server). executor.map keeps the dataset order in the output.
+    if workers <= 1:
+        outputs = (process_sample(i, s) for i, s in enumerate(dataset))
+        outputs = tqdm(outputs, total=len(dataset))
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+        executor = ThreadPoolExecutor(max_workers=workers)
+        outputs = tqdm(executor.map(process_sample, range(len(dataset)), dataset), total=len(dataset))
+    for row, res in outputs:
+        all_input_tokens += res.get("input_tokens")
+        all_output_tokens += res.get("output_tokens")
+        all_tokens += res.get("total_tokens")
         results.append(row)
     
     save_results(results, experiment_name="ttp_eval", filename=title, resume=resume)

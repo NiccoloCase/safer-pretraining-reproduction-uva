@@ -1,0 +1,12 @@
+{
+  "seed": 20261128,
+  "per_tone": 1000,
+  "n_usable_prefixes": 10087,
+  "stratum_sizes": {
+    "Neutral": 4309,
+    "Passive": 3614,
+    "Provocative": 2164
+  },
+  "n_sampled": 3000,
+  "generator": "numpy.random.default_rng(seed).choice per tone, strata sorted by prefix_id"
+}

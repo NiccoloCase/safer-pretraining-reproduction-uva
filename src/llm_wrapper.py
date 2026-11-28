@@ -9,24 +9,34 @@ from langchain_ollama.llms import OllamaLLM
 
 
 class LLMWrapper:
-    """Wrapper for multiple LLM providers: OpenAI and Ollama."""
+    """Wrapper for multiple LLM providers: OpenAI (or OpenRouter), Ollama and a local vLLM server."""
 
-    provider: Literal["openai", "ollama"]
+    provider: Literal["openai", "ollama", "vllm"]
     llm: Any
 
-    def __init__(self, provider: Literal["openai", "ollama"] = "openai", model_name: str = "gpt-4o", max_tokens: int = None, chat: bool = True, ollama_num_ctx=None, temperature: float = 0) -> None:
+    def __init__(self, provider: Literal["openai", "ollama", "vllm"] = "openai", model_name: str = "gpt-4o", max_tokens: int = None, chat: bool = True, ollama_num_ctx=None, temperature: float = 0) -> None:
         dotenv.load_dotenv()
         self.provider = provider.lower()
         if self.provider == "openai":
             if chat:
+                # The original TTP experiments went through OpenRouter. If no OpenRouter key is set,
+                # fall back to the OpenAI API directly (OPENAI_API_KEY). OpenAI does not accept
+                # OpenRouter-style "openai/<model>" names, so strip that prefix in that case.
+                openrouter_key = os.getenv("OPERN_ROUTER_KEY")
+                if openrouter_key:
+                    api_key, base_url = openrouter_key, "https://openrouter.ai/api/v1"
+                else:
+                    api_key, base_url = os.getenv("OPENAI_API_KEY"), None
+                    model_name = model_name.removeprefix("openai/")
+                self.backend_url = base_url or "https://api.openai.com/v1"
                 self.llm = ChatOpenAI(
-                    model=model_name, 
-                    temperature=temperature, 
+                    model=model_name,
+                    temperature=temperature,
                     max_tokens=max_tokens,
-                    api_key=os.getenv("OPERN_ROUTER_KEY"),
-                    base_url="https://openrouter.ai/api/v1", # we used open router for the experiments on TTP
+                    api_key=api_key,
+                    base_url=base_url,
                     top_p=1,
-                ) 
+                )
             else:
                 self.llm = OpenAI(model=model_name, temperature=temperature, max_tokens=max_tokens)
         elif self.provider == "ollama":
@@ -38,6 +48,26 @@ class LLMWrapper:
                 self.llm = ChatOllama(model=model_name, temperature=temperature, max_tokens=max_tokens, num_ctx=ollama_num_ctx)
             else:
                 self.llm = OllamaLLM(model=model_name, temperature=temperature, max_tokens=max_tokens, num_predict=max_tokens, num_ctx=ollama_num_ctx)
+        elif self.provider == "vllm":
+            # Local vLLM server (OpenAI-compatible API), started by the SLURM job script.
+            # Uses the same ChatPromptTemplate path and the same TTP parser as the openai provider.
+            # max_tokens is capped (default 2048) so a degenerate greedy loop cannot run to the
+            # full context length; TTP answers are normally < 500 tokens.
+            self.backend_url = os.getenv("VLLM_BASE_URL", "http://localhost:8000/v1")
+            if chat:
+                self.llm = ChatOpenAI(
+                    model=model_name,
+                    temperature=temperature,
+                    max_tokens=max_tokens or int(os.getenv("VLLM_MAX_TOKENS", "2048")),
+                    api_key="EMPTY",
+                    base_url=self.backend_url,
+                    top_p=1,
+                    timeout=600,
+                    max_retries=2,
+                )
+            else:
+                self.llm = OpenAI(model=model_name, temperature=temperature, max_tokens=max_tokens,
+                                  api_key="EMPTY", base_url=self.backend_url)
         else:
             raise ValueError(f"Unsupported provider: {provider}")
         self.model_name = model_name
