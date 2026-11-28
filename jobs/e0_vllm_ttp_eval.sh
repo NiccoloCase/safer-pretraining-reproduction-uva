@@ -8,7 +8,7 @@
 #SBATCH --cpus-per-task=16
 #SBATCH --time=03:00:00
 #SBATCH --output=/scratch-shared/spunzo/safer_pretraining/logs/%x_%j.out
-# TODO(user): add the scratch-read flag the user asked for before submitting.
+#SBATCH --constraint=scratch-node    # node-local NVMe; weights are copied there (see jobs/vllm_server.sh)
 
 set -euo pipefail
 source /gpfs/home4/spunzo/safer-pretraining-reproduction-uva/jobs/vllm_server.sh

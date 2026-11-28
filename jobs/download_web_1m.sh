@@ -36,4 +36,11 @@ if [[ "$CORPUS" == "c4" || "$CORPUS" == "fineweb" ]]; then
 else
     python download_1m.py sample --corpus cc --out-dir "$OUT" --workers $((SLURM_CPUS_PER_TASK - 2))
 fi
+# /scratch-shared deletes files not modified for 14 days, so keep a gzipped copy (+ manifest) in the
+# repo's data dir in $HOME. Pipelines can read either: pandas.read_json infers gzip from the suffix.
+HOME_COPY=$REPO/data/web_samples_v2
+gzip -c "$OUT/${CORPUS}_1m.json" > "$HOME_COPY/${CORPUS}_1m.json.gz.tmp" && mv "$HOME_COPY/${CORPUS}_1m.json.gz.tmp" "$HOME_COPY/${CORPUS}_1m.json.gz"
+cp "$OUT/${CORPUS}_1m.manifest.json" "$HOME_COPY/"
+[[ -f "$OUT/${CORPUS}_10k_verify.json" ]] && cp "$OUT/${CORPUS}_10k_verify.json" "$HOME_COPY/"
+ls -la "$HOME_COPY"
 echo "done $(date -Is)"

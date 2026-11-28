@@ -21,6 +21,21 @@ VLLM_MODEL=llama3.3-70b-instruct-awq
 VLLM_PORT=${VLLM_PORT:-8000}
 export VLLM_BASE_URL=http://localhost:$VLLM_PORT/v1
 
+# Node-local NVMe (job must request `#SBATCH --constraint=scratch-node`; $TMPDIR then lives on
+# /scratch-node and is wiped at job end). Copy the pinned checkpoint there so vLLM reads the
+# weights from local disk instead of the shared GPFS scratch. -a keeps the HF cache's relative symlinks.
+HF_MODEL_DIR=hub/models--${VLLM_HF_REPO//\//--}
+if [[ "${TMPDIR:-}" == /scratch-node/* ]]; then
+    t0=$(date +%s)
+    mkdir -p "$TMPDIR/hf_cache/hub"
+    cp -a "$BASE/hf_cache/$HF_MODEL_DIR" "$TMPDIR/hf_cache/hub/"
+    export HF_HOME=$TMPDIR/hf_cache
+    export HF_HUB_OFFLINE=1
+    echo "copied weights to node-local $TMPDIR in $(( $(date +%s) - t0 ))s"
+else
+    echo "WARNING: not on a scratch-node (TMPDIR=${TMPDIR:-unset}); loading weights from $BASE/hf_cache"
+fi
+
 VLLM_LOG=$BASE/logs/vllm_server_${SLURM_JOB_ID:-local}.log
 echo "vllm $(python -c 'import vllm; print(vllm.__version__)'), $(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | head -1)"
 
