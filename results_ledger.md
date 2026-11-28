@@ -13,6 +13,8 @@ in the paper. Recompute tables from raw outputs; don't copy numbers by hand.
 | §4 text | GPT-4o vs Llama (t=0) paired ΔF1 | +0.019, 95% CI [−0.047, 0.085], p=0.57 | `auxiliary/stats/paired_bootstrap.py` | seed 42, 10k reps | (recompute; not yet saved) |
 | §7 / App. | Usable HAVOC prefixes after dropping duplicates | 10,087 (of 10,376) | `src/experiments/havoc_completion_only/common.py::load_havoc_table` | | `output/havoc_reproduction/*_eval.csv` |
 | Table 5 (HarmFormer 1M) | Toxic / Topical totals: CC 11.1 / 6.1, C4 3.9 / 10.5, FineWeb 5.6 / 16.1 (%), plus per-category rows | reproduced exactly from the original CSVs | `auxiliary/crawl_data/check_harmformer_1m.py` | 1M pages per corpus | `output/web_analysis_v2/import_check.json` |
+| App. (E0 backend check) | Llama 3.3 70B AWQ-INT4 on vLLM 0.11.0, t=0, TTP-Eval F1 | 0.754 (P 0.863, R 0.670); vs Ollama 0.798: ΔF1 −0.043, 95% CI [−0.104, +0.016], p=0.16, label agreement 93.6%. **Fails the ±0.03 gate.** | `jobs/e0_vllm_ttp_eval.sh` (job 29800400), `auxiliary/stats/paired_bootstrap.py` | `casperhansen/llama-3.3-70b-instruct-awq@64d2556`, 1×H100, greedy, max_model_len 20480 | `output/ttp_eval/ttp_eval_llama3.3_70b_vllm_awq*.csv`, `output/ttp_eval/e0_ttp_eval_llama3.3_70b_vllm_awq_vs_ollama.json` |
+| App. (E0 context) | Spread across existing Ollama runs on TTP-Eval | t=0: 0.798, t=0.8: 0.754, q3_K_M: 0.753; t=0 vs t=0.8 label agreement 94.1% | `output/ttp_eval/*_metrics.csv` | | |
 
 ## Open questions to resolve before writing
 
