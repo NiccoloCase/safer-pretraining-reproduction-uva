@@ -24,14 +24,29 @@ export VLLM_BASE_URL=http://localhost:$VLLM_PORT/v1
 # Node-local NVMe (job must request `#SBATCH --constraint=scratch-node`; $TMPDIR then lives on
 # /scratch-node and is wiped at job end). Copy the pinned checkpoint there so vLLM reads the
 # weights from local disk instead of the shared GPFS scratch. -a keeps the HF cache's relative symlinks.
-HF_MODEL_DIR=hub/models--${VLLM_HF_REPO//\//--}
+# Newer huggingface_hub (xet) keeps the real files in a hub-level store (hub/blobs/xx/<hash>);
+# the model's own blobs/ only holds symlinks into it. So copy the model dir *and* exactly the
+# store files it links to, preserving relative paths, then refuse to start on any broken link.
+HF_MODEL_DIR=models--${VLLM_HF_REPO//\//--}
 if [[ "${TMPDIR:-}" == /scratch-node/* ]]; then
     t0=$(date +%s)
     mkdir -p "$TMPDIR/hf_cache/hub"
-    cp -a "$BASE/hf_cache/$HF_MODEL_DIR" "$TMPDIR/hf_cache/hub/"
+    (
+        cd "$BASE/hf_cache/hub"
+        {
+            find "$HF_MODEL_DIR" \( -type f -o -type l \)
+            # store files referenced by the model's blob symlinks, as paths relative to hub/
+            find "$HF_MODEL_DIR/blobs" -type l -exec realpath --relative-to=. {} \;
+        } | sort -u | tar -cf - -T - | tar -xf - -C "$TMPDIR/hf_cache/hub"
+    )
+    broken=$(find "$TMPDIR/hf_cache/hub/$HF_MODEL_DIR" -xtype l | wc -l)
+    size_gb=$(du -sLB1G "$TMPDIR/hf_cache/hub/$HF_MODEL_DIR/snapshots/$VLLM_HF_REVISION" | cut -f1)
+    if (( broken > 0 || size_gb < 30 )); then
+        echo "ERROR: node-local copy incomplete ($broken broken links, ${size_gb} GB); not starting vLLM"; exit 1
+    fi
     export HF_HOME=$TMPDIR/hf_cache
     export HF_HUB_OFFLINE=1
-    echo "copied weights to node-local $TMPDIR in $(( $(date +%s) - t0 ))s"
+    echo "copied weights (${size_gb} GB) to node-local $TMPDIR in $(( $(date +%s) - t0 ))s"
 else
     echo "WARNING: not on a scratch-node (TMPDIR=${TMPDIR:-unset}); loading weights from $BASE/hf_cache"
 fi
