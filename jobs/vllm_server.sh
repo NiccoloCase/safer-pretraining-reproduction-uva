@@ -57,7 +57,7 @@ echo "vllm $(python -c 'import vllm; print(vllm.__version__)'), $(nvidia-smi --q
 vllm serve "$VLLM_HF_REPO" --revision "$VLLM_HF_REVISION" \
     --served-model-name "$VLLM_MODEL" \
     --tensor-parallel-size "${VLLM_TP:-1}" \
-    --max-model-len "${VLLM_MAX_MODEL_LEN:-20480}" \
+    --max-model-len "${VLLM_MAX_MODEL_LEN:-16384}" \
     --gpu-memory-utilization 0.92 \
     --enable-prefix-caching \
     --seed 0 \

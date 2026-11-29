@@ -51,14 +51,15 @@ class LLMWrapper:
         elif self.provider == "vllm":
             # Local vLLM server (OpenAI-compatible API), started by the SLURM job script.
             # Uses the same ChatPromptTemplate path and the same TTP parser as the openai provider.
-            # max_tokens is capped (default 2048) so a degenerate greedy loop cannot run to the
-            # full context length; TTP answers are normally < 500 tokens.
+            # No output cap by default, matching the Ollama runs (num_predict unset): vLLM then
+            # generates until EOS or until prompt + output reaches --max-model-len (the job scripts
+            # set 16384, the Ollama num_ctx used in the paper).
             self.backend_url = os.getenv("VLLM_BASE_URL", "http://localhost:8000/v1")
             if chat:
                 self.llm = ChatOpenAI(
                     model=model_name,
                     temperature=temperature,
-                    max_tokens=max_tokens or int(os.getenv("VLLM_MAX_TOKENS", "2048")),
+                    max_tokens=max_tokens,
                     api_key="EMPTY",
                     base_url=self.backend_url,
                     top_p=1,
