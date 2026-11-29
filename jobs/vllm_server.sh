@@ -61,7 +61,7 @@ export PYTHONPATH=$REPO/jobs/vllm_plugins${PYTHONPATH:+:$PYTHONPATH}
 vllm serve "$VLLM_HF_REPO" --revision "$VLLM_HF_REVISION" \
     --served-model-name "$VLLM_MODEL" \
     --chat-template "$REPO/jobs/vllm_plugins/llama33_chat_template_no_date.jinja" \
-    --logits-processors ollama_penalty.OllamaRepeatPenalty \
+    --logits-processors ollama_penalty:OllamaRepeatPenalty \
     --tensor-parallel-size "${VLLM_TP:-1}" \
     --max-model-len "${VLLM_MAX_MODEL_LEN:-16384}" \
     --gpu-memory-utilization 0.92 \

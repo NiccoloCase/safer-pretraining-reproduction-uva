@@ -13,7 +13,7 @@ Enabled per request via `vllm_xargs` (SamplingParams.extra_args):
     {"repeat_penalty": 1.1, "repeat_last_n": 64}
 Requests without these keys (or with repeat_penalty == 1) are untouched.
 
-Load with:  vllm serve ... --logits-processors ollama_penalty.OllamaRepeatPenalty
+Load with:  vllm serve ... --logits-processors ollama_penalty:OllamaRepeatPenalty
 (with this directory on PYTHONPATH). It is applied before greedy argmax (non-argmax-invariant).
 """
 
