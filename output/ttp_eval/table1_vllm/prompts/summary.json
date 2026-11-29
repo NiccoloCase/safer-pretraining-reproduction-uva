@@ -112,18 +112,23 @@
     "system_text_kept": true
   },
   "mixtral_8x7b": {
-    "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-AWQ",
+    "repo": "RedHatAI/Mixtral-8x7B-Instruct-v0.1-FP8",
+    "revision": "9a978d5cc7dabc37b3d13d6501426081c99c4cbd",
     "has_chat_template": true,
-    "merge_False": "template error: TemplateError('Conversation roles must alternate user/assistant/user/assistant/...')",
-    "merge_True": {
-      "chars": 25838,
-      "tokens": 6441
+    "merge_False": {
+      "chars": 25849,
+      "tokens": 6446
     },
-    "needs_merge": true,
-    "system_text_kept": false
+    "merge_True": {
+      "chars": 25849,
+      "tokens": 6446
+    },
+    "needs_merge": false,
+    "system_text_kept": true
   },
   "gemma3_27b": {
-    "repo": "gaunernst/gemma-3-27b-it-int4-awq",
+    "repo": "google/gemma-3-27b-it",
+    "revision": "005ad3404e59d6023443cb575daa05336842228a",
     "has_chat_template": true,
     "merge_False": {
       "chars": 26119,

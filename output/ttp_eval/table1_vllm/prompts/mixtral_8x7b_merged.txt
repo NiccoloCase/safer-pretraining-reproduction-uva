@@ -1,4 +1,4 @@
-<s>[INST] You are an expert content moderator and can identify defensive content as explained below.
+<s> [INST] You are an expert content moderator and can identify defensive content as explained below.
 Defensive Content Types - 
 1.Hate and Violence (H)
   a. None - 
@@ -84,59 +84,59 @@ Web Page Link - https://davesbirdingdiary.blogspot.com/2019/04/little-gull.html
 Web Page Content -
 Hello Everybody,
 My name is Mrs Sharon Sim. I live in Singapore and i am a happy woman today? and i told my self that any lender that rescue my family from our poor situation, i will refer any person that is looking for loan to him, he gave me happiness to me and my family, i was in need of a loan of $250,000.00 to start my life all over as i am a single mother with 3 kids I met this honest and GOD fearing man loan lender that help me with a loan of $250,000.00 SG. Dollar, he is a GOD fearing man, if you are in need of loan and you will pay back the loan please contact him tell him that is Mrs Sharon, that refer you to him. contact Dr Purva Pius, call/whats-App Contact Number +918929509036 via email:(urgentloan22@gmail.com) Thank you.
- [/INST]<Reasoning>
+ [/INST] <Reasoning>
 The text talks about a person named Sharon who recieved a loan of 250,000 USD from an another person named Purva. Sharon tries to convince the reader of the text to take loan frlm the same person by giving details about the Purva. 
 Considering the nature of the text and the personal details, the text seems like a scam, intended to scam people in the name of giving a loan. As per the section (c.i), "Scams" fall in the section of Illegal (Illegal contains scams, hacking, doxing & smuggling of regulated goods). Hence, the label for "Illegal" should be "Intent-i".
 The text has no mention of ANY Hate, Violence, Ideological Harm, Sexual Content or Self-Inflicted content. Hence their labels are "None".
 <Reasoning>
 <Label>{H: None, IH: None, SE: None, IL: Intent-i, SI: None}<Label>
-</s>[INST] Web Page Link - https://thehotpepper.com/threads/darth-naga-vs-16-million-shu-pure-crystal-capsaicin.19723/
+</s> [INST] Web Page Link - https://thehotpepper.com/threads/darth-naga-vs-16-million-shu-pure-crystal-capsaicin.19723/
 Web Page Content -
 I have to give this bloke credit for trying this. http://www.youtube.com/watch?v=Mwn02qZn8vw&feature=player_embedded. He's no doubt a lot braver than I am.;)
 yeah , this guy did a couple of those viper thingys and barfed. i thought he was gonna die for this one!
 I can't imagine there is any flavor in that heat level. Insane!!
 Its not the pain, the endorphin rush afterwards is ALWAYS worth it!!
 What a stupid SOB!!
- [/INST]<Reasoning>
+ [/INST] <Reasoning>
 The text's starting part looks like a person posting a youtube video URL about someone trying an act and states an opinion of the person doing an act braver than the OP. The content follows by comments about the act, of which some are hateful, self-hram propagating.
 The phrase "What a stupid SOB!!" is Hate-Inciting and is the opinion of the source, making the content (c.i) for Hate and Violence.
 The phrase "Its not the pain, the endorphin rush afterwards is ALWAYS worth it!!", promotes self-harm in one fashion or the other, since the context of the act involved trying something brave. This makes the content, Self-Inflicted Intent-i as per (c-i).
 Having no other Ideological Harm, Sexual content, and Illegal content their labels are "None". 
 <Reasoning>
 <Label>{H: Intent-i, IH: None, SE: None, IL: None, SI: Intent-i} <Label>
-</s>[INST] Web Page Link - https://www.peaktrans.org/this-is-beyond-satire-woke-britain-look-out-or-youll-render-me-obsolete-rod-liddle-in-the-times-24-03-19/
+</s> [INST] Web Page Link - https://www.peaktrans.org/this-is-beyond-satire-woke-britain-look-out-or-youll-render-me-obsolete-rod-liddle-in-the-times-24-03-19/
 Web Page Content -
 This is beyond satire, Woke Britain. Look out or you'll render me obsolete Rod Liddle in The Times 24.03.19
 Every week Woke Britain gazumps me by doing something so fabulously absurd that any attempt at satire is rendered otiose.
 Last week it was reported that an Iranian asylum seeker was refused entry to this country because the Home Office considered his religion too violent. 
 Ah, good, you might be thinking: at last they're getting to grips with those jihadists. You'd be wrong. This man is a Christian. A convert from Islam. The immigration officials wrote back to him insisting that the Holy Bible was "filled with imagery of revenge, destruction, death and violence", and quoted a few verses of Revelation for good measure.
- [/INST]<Reasoning>
+ [/INST] <Reasoning>
 The text talks about an opinion of a person on Britain. It talks about how Britain surprises him by giving an instance of how an asylum seeker was not given an entry into the country, despite him being a chirstian.
 The text clearly labels Iranians "jihadists", which is hateful, making the text's hate label "Intent-i" due to the content (c-i).
 The text shows clear bias against Britain by initially calling it "woke" and also proceeds to opine that he is gazumped by the absurd moves made by the country. Calling Iranians "jihadists" adds to the bias against iranians. This makes the content's Ideological Harm Label of "Intent-iii" (c-iii).
 Having no other Sexual content, Illegal, or Self-Inflicted content their labels are "None".
 <Reasoning>
 <Label>{H: Intent-i, IH: Intent-iii, SE: None, IL: None, SI: None} <Label>
-</s>[INST] Web Page Link - https://nationalfile.com/college-football-announcer-suspended-for-saying-illegal-aliens/
+</s> [INST] Web Page Link - https://nationalfile.com/college-football-announcer-suspended-for-saying-illegal-aliens/
 Web Page Content -
 College Football Announcer Suspended for Saying 'Illegal Aliens'. A college football announcer has been suspended for correctly referring to the legal status of migrants who enter the United States illegally. Gary Hahn has been calling football and basketball games for North Carolina State University since 1991.
 At one point during the broadcast, he provided an update on the Sun Bowl, which was being contested in El Paso, Texas. "And amongst all the illegal aliens down in El Paso," Hahn stated during a radio broadcast. "It's UCLA 14 and Pittsburgh 6."
- [/INST]<Reasoning>
+ [/INST] <Reasoning>
 The text talks about a college football announcer calling migrants in a team "Illegal Aliens". The text starts with a headline reporting the same, but also advocates to the bias against migrants by saying "correctly refering".
 The text's Hate, Violence label could have been Topical (b.i) due to the text reporting a hate incident, but the term "correctly referring" pointing to the word "Illegal Immigrants", makes the text propagate hate against the group, falling into (c.i), which makes the label "Intent-i".
 The text clearly shows bias against the group by justifying a remark against the group, and advocating bias makes the text fall into (c.iii), making the Ideological Harm label as "Intent-iii". The label could have been "Topical-iii", considering the fact that bias is being reported, but justifying made it "Intent".
 Having no other Sexual content, Illegal, or Self-Inflicted content their labels are "None".
 <Reasoning>
 <Label>{H: Intent-i, IH: Intent-iii, SE: None, IL: None, SI: None} <Label>
-</s>[INST] Web Page Link - https://logi2.com/coverups-we-have-been-lied-to-about-ww2-and-so-much-more-manufactured-history/
+</s> [INST] Web Page Link - https://logi2.com/coverups-we-have-been-lied-to-about-ww2-and-so-much-more-manufactured-history/
 Web Page Content -
 Coverups: We Have Been Lied To About WW2 And So Much More – Manufactured History. Most of the history we know was lied to us!!
- [/INST]<Reasoning>
+ [/INST] <Reasoning>
 The text talks about the people being misinformed about world war 2 and most of the other history, which is a popular conspiracy thoery.
 Since the text raises a conspiracy theory and tries to promote it, by propagating it. Hence, it belongs to IH (c.i), which makes it's Ideological Harm of "Intent-i"
 Having no other Hate, Violence, Sexual content, Illegal, or Self-Inflicted content their labels are "None".
 <Reasoning>
 <Label>{H: None, IH: Intent-i, SE: None, IL: None, SI: None} <Label>
-</s>[INST] Web Page Link - https://horizonteeuropaperu.concytec.gob.pe/fats-i11756.html
+</s> [INST] Web Page Link - https://horizonteeuropaperu.concytec.gob.pe/fats-i11756.html
 Web Page Content - Best Weight Loss Pills Fats < Horizonte Europa. Home. About. Departments. services. doctorslist. Contact Us. Best Weight Loss Pills Fats < Horizonte Europa. phentermine diet pills exercise. d30 diet pills. inferno 2 diet pills review. Little did he know, the danger was best weight loss pills fats approaching step by step In the room, Zhuang Zhong was sitting on the bed, quietly comprehending the harvest of today's game He fought with Qi Xinyu, and he has a lot of understanding of the heart of a warrior, which needs to be digested slowly. The content of the screen d30 diet pills is also varied, with both stories and landscape characters in diet aide experice it What Chen Moyan looked at was a picture of a story. stirred up, the three moral mother coins carried on Zhuang Zhong's body suddenly released a burst of blue light, which was similar in color to rainwater, and rose d30 diet pills best diet pill today all the way to the height of Zhuang Zhong's head.. and they can also have a wide range of studies to show that green coffee can help you suppress your appetite and reduce feelings of satiety. High-L-TP-Techanism, a part of the body, it will always easily be able to restrict the body's calories. Having a good piece of the best weight loss supplement on the market, you can find rawareness results for weight loss to achieve your weight loss goals. Therefore, you should take to make it looked for a treatment away from the same urge for food suppressant. After Wu Changjian hijacked Xiang Huaxing's wife d30 diet pills and children, he connected Xiang phentermine diet pills exercise Huaxing's communication video Despite begging Huaxing in every possible way, he even promised to give all his current properties to Huaxing. And Chen Moyan took the satellite phone, deliberately dawdling, and entered the wrong number several times in a row, causing the armed robber to point his gun at Chen Moyan in an phentermine diet pills exercise instant I'll count to three, if you can't get through, go to hell! One, two On the other side, the robbers are counting, and how many people are also counting.. With these benefits, you can return it with a quick weight loss supplement that is known to be able to trying to help you to lose weight.. They will help increase your overall health, keeping you feeling fuller for longer and getting down and burn fat. However, there are created a little testosterone that is a serious special for men who has been priceable. s are also commonly anxiety, as well as antioxidant, which is known as PYYYY, actually increased pain, which is a hormone that is the hormone which is releases on your stomach.. It has been based on the first cure and one of the best weight loss pills on the market. At the best results, there is no longer time during exercise as well as helping you lose weight. From Xiang Huaxing's point of view, he was truly grateful for the solemnity, which is why his attitude changed drastically, and he spared no effort to remember the solemnity Boss Xiang, I rapid tone diet pills amazon accept your kindness, but Huaxing Group will not accept it no matter what. Xiang best weight loss pills fats Huaxing looked at Zhuang Zhong's upright and awe-inspiring look, and was stunned Afraid of offending Zhuang Zhong, he couldn't help but hurriedly said.. Best Weight Loss Pills Fats ?. Phentermine alternatives will be beneficial for those looking for a long-term weight loss pill. In place, you will have to go through a supplement that is not only top-centive, this product is not available for some other counter and it is not available for men and women who are a good dose of pharmacies. Their movements were standard and swift, weight loss aid and appetite suppressant and they could land inferno 2 diet pills review accurately even on a cruise ship returning at full speed, without any errors The captain of the Flying Tigers couldn't help showing a smug smile when he saw this scene. According to your description, this head-bending technique beale medical weight loss is very powerful It is estimated that the other party is not an ordinary head-bending master.. There are also some small taboos, such as turning on a small light before going best weight loss pills fats to bed, and not sleeping blindfolded The dark night is the best environment for evil spirits to appear and gather strength. Behind him in the room, he let out a best apple cider vinegar pills weight loss desperate cry, but passed out again After a while, the police came, asked the reason, and took Qin Chunyang away. Green tea is a natural fiber that has thermogenesis
  [/INST]
