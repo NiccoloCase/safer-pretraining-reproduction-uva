@@ -15,7 +15,8 @@ def run_ttp_openai_moderation(
     offset=0,
     provider="ollama",
     ttp_model="llama3.3:70b", 
-    ollama_num_ctx=None
+    ollama_num_ctx=None,
+    workers=1
 ):
     """
     Run TTP evaluation on the OpenAI Moderation dataset.
@@ -106,12 +107,20 @@ def run_ttp_openai_moderation(
     all_input_tokens = 0
     all_output_tokens = 0
 
-    for i in tqdm.tqdm(range(start_index, end_index)):
+    # workers=1 reproduces the original sequential loop (classify, then store, row by row);
+    # workers>1 sends concurrent requests (e.g. to a vLLM server). Results are stored in row order.
+    def _classify(i):
+        return classifier.classify(url="", body=str(df.at[i, "text"]))
 
-        text = str(df.at[i, "text"])
+    indices = list(range(start_index, end_index))
+    if workers <= 1:
+        results_iter = ((i, _classify(i)) for i in indices)
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+        executor = ThreadPoolExecutor(max_workers=workers)
+        results_iter = zip(indices, executor.map(_classify, indices))
 
-        res = None
-        res = classifier.classify(url="", body=text)
+    for i, res in tqdm.tqdm(results_iter, total=len(indices)):
 
         if res is None:
             print(f"Failed to process sample {i}")

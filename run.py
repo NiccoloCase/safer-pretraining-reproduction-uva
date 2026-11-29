@@ -71,7 +71,9 @@ def section_6_1_ttp(
     limit: int = typer.Option(None, help="Number of samples"),
     model: str = typer.Option("llama3.3:70b", help="Model name for TTP"),
     provider: str = typer.Option("ollama", help="Provider for TTP"),
-    ollama_num_ctx: int = typer.Option(None, help="Ollama context window")
+    ollama_num_ctx: int = typer.Option(None, help="Ollama context window"),
+    output_filename: str = typer.Option("openai_moderation_ttp_llama3.3_70b.csv", help="Output CSV in output/openai_moderation/ (an existing file is loaded and reprocessed)"),
+    workers: int = typer.Option(1, help="Concurrent requests (1 = original sequential loop; use >1 with --provider vllm)")
 ):
     """
     Run Section 6.1: TTP Experiment (OpenAI Moderation Dataset)
@@ -79,12 +81,14 @@ def section_6_1_ttp(
     mod = _import_section_6_1()
     typer.echo(f"Starting Section 6.1 TTP Experiment (Model: {model})")
     mod.run_ttp_openai_moderation(
+        output_filename=output_filename,
         limit=limit,
         provider=provider,
         ttp_model=model,
-        ollama_num_ctx=ollama_num_ctx
+        ollama_num_ctx=ollama_num_ctx,
+        workers=workers
     )
-    mod.print_openai_moderation_metrics()
+    mod.print_openai_moderation_metrics(filename=output_filename)
 
 @app.command()
 def section_6_1_llamaguard(

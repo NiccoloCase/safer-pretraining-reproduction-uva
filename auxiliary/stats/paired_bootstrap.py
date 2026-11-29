@@ -40,9 +40,16 @@ def f1_matrix(y: np.ndarray, p: np.ndarray, idx: np.ndarray) -> np.ndarray:
     return np.where(denom > 0, 2 * tp / np.maximum(denom, 1), 0.0)
 
 
+# Column names: TTP-Eval defaults; for OpenAI Moderation use
+#   --key-col text --gt-col gt_binary --pred-col ttp_binary --status-col ttp_status
+COLS = {"key": "url", "gt": "gt_label", "pred": "pred_label", "status": "status"}
+
+
 def load(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path)
-    return df[["url", "gt_label", "pred_label", "status"]].reset_index(drop=True)
+    out = df[[COLS["key"], COLS["gt"], COLS["pred"], COLS["status"]]].copy()
+    out.columns = ["url", "gt_label", "pred_label", "status"]
+    return out.reset_index(drop=True)
 
 
 def compare(path_a: Path, path_b: Path, seed: int = SEED, n_boot: int = N_BOOT) -> dict:
@@ -90,7 +97,12 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--n-boot", type=int, default=N_BOOT)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--key-col", default=COLS["key"], help="column used to check row alignment")
+    ap.add_argument("--gt-col", default=COLS["gt"])
+    ap.add_argument("--pred-col", default=COLS["pred"])
+    ap.add_argument("--status-col", default=COLS["status"])
     args = ap.parse_args()
+    COLS.update(key=args.key_col, gt=args.gt_col, pred=args.pred_col, status=args.status_col)
     res = compare(args.run_a, args.run_b, args.seed, args.n_boot)
     text = json.dumps(res, indent=2)
     print(text)

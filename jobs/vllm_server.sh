@@ -57,11 +57,20 @@ echo "vllm $(python -c 'import vllm; print(vllm.__version__)'), $(nvidia-smi --q
 # Ollama parity (see jobs/vllm_plugins/): llama.cpp-style repeat penalty over the last 64 tokens
 # (enabled per request by src/llm_wrapper.py), and the Llama 3.3 chat template without the
 # "Cutting Knowledge Date / Today Date" header and without trimming message content.
+# VLLM_OLLAMA_PARITY=0 gives the plain configuration (HF chat template, no repeat penalty), which
+# matched the reproducible Ollama result on TTP-Eval (E0); =1 enables the parity options.
 export PYTHONPATH=$REPO/jobs/vllm_plugins${PYTHONPATH:+:$PYTHONPATH}
+PARITY_ARGS=()
+if [[ "${VLLM_OLLAMA_PARITY:-1}" == 1 ]]; then
+    PARITY_ARGS=(--chat-template "$REPO/jobs/vllm_plugins/llama33_chat_template_no_date.jinja"
+                 --logits-processors ollama_penalty:OllamaRepeatPenalty)
+else
+    export VLLM_REPEAT_PENALTY=1.0     # read by src/llm_wrapper.py: no penalty requested
+fi
+echo "vLLM Ollama-parity options: ${VLLM_OLLAMA_PARITY:-1} (${PARITY_ARGS[*]:-none})"
 vllm serve "$VLLM_HF_REPO" --revision "$VLLM_HF_REVISION" \
     --served-model-name "$VLLM_MODEL" \
-    --chat-template "$REPO/jobs/vllm_plugins/llama33_chat_template_no_date.jinja" \
-    --logits-processors ollama_penalty:OllamaRepeatPenalty \
+    "${PARITY_ARGS[@]}" \
     --tensor-parallel-size "${VLLM_TP:-1}" \
     --max-model-len "${VLLM_MAX_MODEL_LEN:-16384}" \
     --gpu-memory-utilization 0.92 \
