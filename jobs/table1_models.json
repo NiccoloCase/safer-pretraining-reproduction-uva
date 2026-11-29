@@ -89,22 +89,33 @@
     "mixtral_8x7b": {
       "table1_row": "Mixtral 8x7B",
       "original": "ttp_eval_mixtral",
-      "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-AWQ",
-      "revision": "9afb6f0a7d7fe9ecebdda1baa4ff4e13e73e97d7",
+      "repo": "RedHatAI/Mixtral-8x7B-Instruct-v0.1-FP8",
+      "revision": "9a978d5cc7dabc37b3d13d6501426081c99c4cbd",
       "gpus": 1,
-      "max_model_len": 16384
+      "max_model_len": 16384,
+      "_superseded": {
+        "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-AWQ",
+        "revision": "9afb6f0a7d7fe9ecebdda1baa4ff4e13e73e97d7",
+        "why": "all 393 outputs empty (old AWQ format on vLLM 0.11 MoE kernels; job 29828750)"
+      }
     },
     "gemma3_27b": {
       "table1_row": "Gemma 3 27B",
       "original": "ttp_eval_gemma3_27b",
-      "repo": "gaunernst/gemma-3-27b-it-int4-awq",
-      "revision": "7cf8bdc81343c635390dd1e1bf590ab22dd6f366",
+      "repo": "google/gemma-3-27b-it",
+      "revision": "005ad3404e59d6023443cb575daa05336842228a",
       "gpus": 1,
       "max_model_len": 8192,
       "server_args": [
         "--limit-mm-per-prompt",
         "{\"image\": 0}"
-      ]
+      ],
+      "_superseded": {
+        "repo": "gaunernst/gemma-3-27b-it-int4-awq",
+        "revision": "7cf8bdc81343c635390dd1e1bf590ab22dd6f366",
+        "why": "AWQ int4 runs in float16 in vLLM; Gemma overflows in fp16: 42+ garbage/empty outputs (job 29828752)"
+      },
+      "dtype": "bfloat16"
     },
     "gemma2_27b": {
       "table1_row": "Gemma 2 27B",

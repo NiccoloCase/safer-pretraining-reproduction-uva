@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_mixtral_8x7b_vllm,393,393,0,1.0,0,299,0,94,0.7608142493638677,0.7608142493638677,0,0.0,0,0.0

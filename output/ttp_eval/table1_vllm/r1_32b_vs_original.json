@@ -1,0 +1,29 @@
+{
+  "run_a": "output/ttp_eval/ttp_eval_r1_32b.csv",
+  "run_b": "output/ttp_eval/ttp_eval_r1_32b_vllm.csv",
+  "seed": 42,
+  "n_boot": 10000,
+  "n_rows": 393,
+  "n_success_a": 393,
+  "n_success_b": 393,
+  "n_paired": 393,
+  "f1_a_own_success_rows": 0.5512820512820513,
+  "f1_b_own_success_rows": 0.5172413793103448,
+  "f1_a_paired": 0.5512820512820513,
+  "f1_b_paired": 0.5172413793103448,
+  "f1_a_ci95": [
+    0.4503311258278146,
+    0.6415094339622641
+  ],
+  "f1_b_ci95": [
+    0.42105263157894735,
+    0.6054054054054054
+  ],
+  "diff_b_minus_a": -0.03404067197170657,
+  "diff_ci95": [
+    -0.13345261156869556,
+    0.06528311404297922
+  ],
+  "p_value_two_sided": 0.5005,
+  "label_agreement": 0.8473282442748091
+}

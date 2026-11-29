@@ -50,7 +50,8 @@ def main() -> None:
     url, body = str(page["URL"]), str(page["Body"])
 
     cfg = json.loads(args.config.read_text())["models"]
-    summary = {}
+    summary_path = args.out / "summary.json"
+    summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}  # keep other models' audits
     for key, m in cfg.items():
         if args.only and key not in args.only:
             continue
@@ -60,7 +61,7 @@ def main() -> None:
             summary[key] = {"error": f"tokenizer not available: {e!r}"[:300]}
             print(key, summary[key], flush=True)
             continue
-        res = {"repo": m["repo"], "has_chat_template": tok.chat_template is not None}
+        res = {"repo": m["repo"], "revision": m["revision"], "has_chat_template": tok.chat_template is not None}
         for merge in (False, True):
             msgs = ttp_messages(merge, url, body)
             try:

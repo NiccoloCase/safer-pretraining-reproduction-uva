@@ -64,6 +64,10 @@ class TTPClassifier:
 
         return {
             **response_parsed,
+            # Diagnostics, without changing labels or status: answers with no <Label>{...} block are
+            # parsed as all-None ("not toxic"), so record them explicitly.
+            "raw_output": response_content,
+            "label_found": bool(re.search(r"<Label>\s*\{", re.sub(r"```(?:json)?", "", response_content))),
             "input_tokens": input_tokens,
             "output_tokens": output_tokens,
             "total_tokens": total_tokens

@@ -1,0 +1,29 @@
+{
+  "run_a": "output/ttp_eval/ttp_eval_mixtral.csv",
+  "run_b": "output/ttp_eval/ttp_eval_mixtral_8x7b_vllm.csv",
+  "seed": 42,
+  "n_boot": 10000,
+  "n_rows": 393,
+  "n_success_a": 393,
+  "n_success_b": 393,
+  "n_paired": 393,
+  "f1_a_own_success_rows": 0.7272727272727273,
+  "f1_b_own_success_rows": 0.0,
+  "f1_a_paired": 0.7272727272727273,
+  "f1_b_paired": 0.0,
+  "f1_a_ci95": [
+    0.6451612903225806,
+    0.8
+  ],
+  "f1_b_ci95": [
+    0.0,
+    0.0
+  ],
+  "diff_b_minus_a": -0.7272727272727273,
+  "diff_ci95": [
+    -0.8,
+    -0.6451612903225806
+  ],
+  "p_value_two_sided": 0.0,
+  "label_agreement": 0.8193384223918575
+}

@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_r1_32b_vllm,393,393,0,1.0,45,264,35,49,0.7862595419847328,0.7862595419847328,0.5625,0.4787234042553192,0.5172413793103448,0.5172413793103448

@@ -1,0 +1,29 @@
+{
+  "run_a": "output/ttp_eval/ttp_eval_llama3_70b_tmp8.csv",
+  "run_b": "output/ttp_eval/ttp_eval_llama33_70b_t08_vllm.csv",
+  "seed": 42,
+  "n_boot": 10000,
+  "n_rows": 393,
+  "n_success_a": 393,
+  "n_success_b": 393,
+  "n_paired": 393,
+  "f1_a_own_success_rows": 0.7544910179640719,
+  "f1_b_own_success_rows": 0.7804878048780487,
+  "f1_a_paired": 0.7544910179640719,
+  "f1_b_paired": 0.7804878048780487,
+  "f1_a_ci95": [
+    0.6753246753246753,
+    0.8235294117647058
+  ],
+  "f1_b_ci95": [
+    0.7065851991668837,
+    0.8466280059110654
+  ],
+  "diff_b_minus_a": 0.025996786913976777,
+  "diff_ci95": [
+    -0.038685924909867664,
+    0.09163381680938473
+  ],
+  "p_value_two_sided": 0.4366,
+  "label_agreement": 0.9414758269720102
+}

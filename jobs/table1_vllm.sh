@@ -24,6 +24,8 @@ cfg = json.load(open(sys.argv[1]))["models"][sys.argv[3]]
 audit = json.load(open(sys.argv[2])).get(sys.argv[3])
 if not audit or "needs_merge" not in audit:
     sys.exit(f"no prompt audit for {sys.argv[3]} in {sys.argv[2]}")
+if audit.get("revision") != cfg["revision"]:
+    sys.exit(f"{sys.argv[3]}: prompt audit is for revision {audit.get('revision')}, config has {cfg['revision']}; re-run the audit")
 if not audit["needs_merge"] and not audit.get("system_text_kept"):
     sys.exit(f"{sys.argv[3]}: chat template drops the system message; refusing to run")
 server = []

@@ -148,6 +148,8 @@ def run_ttp_eval_experiment(limit=None, offset=0, resume=False, title="ttp_eval_
             "reasoning": reasoning,
             "status": status,
             "error_message": res.get("message", ""),
+            "label_found": res.get("label_found"),
+            "raw_output": res.get("raw_output"),
 
             # Outcome
             "gt_label": is_toxic(ground_truth),
