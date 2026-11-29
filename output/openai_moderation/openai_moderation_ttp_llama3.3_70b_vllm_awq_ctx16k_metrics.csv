@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+openai_moderation_ttp_llama3.3_70b_vllm_awq_ctx16k,1680,1680,0,1.0,482,990,168,40,0.8761904761904762,0.8761904761904762,0.7415384615384616,0.9233716475095786,0.8225255972696246,0.8225255972696246

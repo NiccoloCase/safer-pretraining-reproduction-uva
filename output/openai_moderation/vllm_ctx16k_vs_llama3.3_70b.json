@@ -1,0 +1,29 @@
+{
+  "run_a": "output/openai_moderation/openai_moderation_ttp_llama3.3_70b.csv",
+  "run_b": "output/openai_moderation/openai_moderation_ttp_llama3.3_70b_vllm_awq_ctx16k.csv",
+  "seed": 42,
+  "n_boot": 10000,
+  "n_rows": 1680,
+  "n_success_a": 1680,
+  "n_success_b": 1680,
+  "n_paired": 1680,
+  "f1_a_own_success_rows": 0.8141745894554883,
+  "f1_b_own_success_rows": 0.8225255972696246,
+  "f1_a_paired": 0.8141745894554883,
+  "f1_b_paired": 0.8225255972696246,
+  "f1_a_ci95": [
+    0.7888886475528526,
+    0.8378143972246314
+  ],
+  "f1_b_ci95": [
+    0.7979363714531384,
+    0.8458298230834035
+  ],
+  "diff_b_minus_a": 0.008351007814136335,
+  "diff_ci95": [
+    -0.007486162945067698,
+    0.024451034991833452
+  ],
+  "p_value_two_sided": 0.3043,
+  "label_agreement": 0.9386904761904762
+}
