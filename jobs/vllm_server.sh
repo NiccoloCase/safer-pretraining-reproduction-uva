@@ -85,7 +85,7 @@ vllm serve "$VLLM_HF_REPO" --revision "$VLLM_HF_REVISION" \
     --tensor-parallel-size "${VLLM_TP:-1}" \
     --max-model-len "${VLLM_MAX_MODEL_LEN:-16384}" \
     --gpu-memory-utilization 0.92 \
-    --enable-prefix-caching \
+    "$([[ "${VLLM_PREFIX_CACHING:-1}" == 1 ]] && echo --enable-prefix-caching || echo --no-enable-prefix-caching)" \
     --seed 0 \
     --port "$VLLM_PORT" > "$VLLM_LOG" 2>&1 &
 VLLM_PID=$!
