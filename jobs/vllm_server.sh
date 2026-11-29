@@ -41,8 +41,10 @@ if [[ "${TMPDIR:-}" == /scratch-node/* ]]; then
         } | sort -u | tar -cf - -T - | tar -xf - -C "$TMPDIR/hf_cache/hub"
     )
     broken=$(find "$TMPDIR/hf_cache/hub/$HF_MODEL_DIR" -xtype l | wc -l)
-    src_bytes=$(du -sLb "$BASE/hf_cache/hub/$HF_MODEL_DIR/snapshots/$VLLM_HF_REVISION" | cut -f1)
-    dst_bytes=$(du -sLb "$TMPDIR/hf_cache/hub/$HF_MODEL_DIR/snapshots/$VLLM_HF_REVISION" | cut -f1)
+    # Sum file sizes only: directory sizes differ between GPFS and the local NVMe filesystem.
+    file_bytes() { find -L "$1" -type f -printf '%s\n' | awk '{s += $1} END {print s + 0}'; }
+    src_bytes=$(file_bytes "$BASE/hf_cache/hub/$HF_MODEL_DIR/snapshots/$VLLM_HF_REVISION")
+    dst_bytes=$(file_bytes "$TMPDIR/hf_cache/hub/$HF_MODEL_DIR/snapshots/$VLLM_HF_REVISION")
     size_gb=$(( dst_bytes / 1000000000 ))
     if (( broken > 0 || dst_bytes != src_bytes || src_bytes == 0 )); then
         echo "ERROR: node-local copy incomplete ($broken broken links, $dst_bytes of $src_bytes bytes); not starting vLLM"; exit 1
