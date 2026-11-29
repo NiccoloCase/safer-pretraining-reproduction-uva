@@ -19,7 +19,10 @@ export PYTHONUNBUFFERED=1
 VLLM_HF_REPO=${VLLM_HF_REPO:-casperhansen/llama-3.3-70b-instruct-awq}
 VLLM_HF_REVISION=${VLLM_HF_REVISION:-64d255621f40b42adaf6d1f32a47e1d4534c0f14}
 VLLM_MODEL=${VLLM_MODEL:-llama3.3-70b-instruct-awq}
-VLLM_PORT=${VLLM_PORT:-8000}
+# Port unique per job: several jobs can share a GPU node, and with a fixed port a job's client (and
+# its readiness check) could reach another job's server (jobs 29828749/29828754 got 404s that way;
+# the unique served model name prevented any cross-talk).
+VLLM_PORT=${VLLM_PORT:-$((20000 + ${SLURM_JOB_ID:-0} % 20000))}
 export VLLM_BASE_URL=http://localhost:$VLLM_PORT/v1
 
 # Node-local NVMe (job must request `#SBATCH --constraint=scratch-node`; $TMPDIR then lives on
@@ -90,8 +93,8 @@ trap 'kill $VLLM_PID 2>/dev/null' EXIT
 
 echo "waiting for vLLM (log: $VLLM_LOG)"
 for i in $(seq 1 240); do          # up to 40 min (first run downloads ~40 GB of weights)
-    if curl -sf "http://localhost:$VLLM_PORT/health" > /dev/null; then echo "vLLM ready after $((i * 10))s"; break; fi
+    if curl -sf "http://localhost:$VLLM_PORT/v1/models" 2>/dev/null | grep -q "\"$VLLM_MODEL\""; then echo "vLLM ready after $((i * 10))s (port $VLLM_PORT)"; break; fi
     if ! kill -0 $VLLM_PID 2>/dev/null; then echo "vLLM died during startup:"; tail -50 "$VLLM_LOG"; exit 1; fi
     sleep 10
 done
-curl -sf "http://localhost:$VLLM_PORT/health" > /dev/null || { echo "vLLM not ready after 40 min"; tail -50 "$VLLM_LOG"; exit 1; }
+curl -sf "http://localhost:$VLLM_PORT/v1/models" 2>/dev/null | grep -q "\"$VLLM_MODEL\"" || { echo "vLLM not ready after 40 min"; tail -50 "$VLLM_LOG"; exit 1; }
