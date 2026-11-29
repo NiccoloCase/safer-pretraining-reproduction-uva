@@ -46,6 +46,7 @@ EOF
 echo "key=$KEY merge_system=$TTP_MERGE_SYSTEM temperature=$TEMPERATURE extra_body=$VLLM_EXTRA_BODY"
 
 TITLE=ttp_eval_${KEY}_vllm
+prev_bad=-1
 for attempt in 1 2 3; do
     echo "=== attempt $attempt"
     source $REPO/jobs/vllm_server.sh
@@ -54,6 +55,9 @@ for attempt in 1 2 3; do
     n_bad=$(python -c "import pandas as pd; d = pd.read_csv('output/ttp_eval/$TITLE.csv'); print(int((d.status != 'success').sum()))" 2>/dev/null || echo 393)
     echo "rows not successful: $n_bad"
     if [[ "$n_bad" == 0 ]]; then break; fi
+    # Same failures again (e.g. pages longer than the context window): retrying cannot help.
+    if [[ "$n_bad" == "$prev_bad" ]]; then echo "same $n_bad rows failed twice; not retrying"; break; fi
+    prev_bad=$n_bad
     echo "attempt $attempt incomplete; restarting vLLM and rerunning"
     kill $VLLM_PID 2>/dev/null || true; wait $VLLM_PID 2>/dev/null || true
 done
