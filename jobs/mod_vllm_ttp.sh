@@ -2,6 +2,8 @@
 # TTP-Llama 3.3 70B (vLLM, AWQ) on the OpenAI Moderation dataset (1,680 samples), full TTP prompt
 # (16k context), plain vLLM configuration (the one that matched the reproducible Ollama result in E0).
 # The original Table 3 Llama run used Ollama's default 4,096-token context, which truncated the prompt.
+# vLLM 0.11 hit a CUDA illegal-memory-access crash after ~1,160 requests (job 29822976), so the
+# runner checkpoints/resumes and this job restarts the server up to 3 times.
 #SBATCH --job-name=mod_vllm
 #SBATCH --partition=gpu_h100
 #SBATCH --gpus=1
@@ -12,10 +14,16 @@
 
 set -euo pipefail
 export VLLM_OLLAMA_PARITY=${VLLM_OLLAMA_PARITY:-0}
-source /gpfs/home4/spunzo/safer-pretraining-reproduction-uva/jobs/vllm_server.sh
-cd $REPO
 OUT=openai_moderation_ttp_llama3.3_70b_vllm_awq_ctx16k.csv
-[[ -e output/openai_moderation/$OUT ]] && { echo "ERROR: output/openai_moderation/$OUT exists; refusing to overwrite"; exit 1; }
 start=$(date +%s)
-python run.py section-6-1-ttp --provider vllm --model "$VLLM_MODEL" --output-filename "$OUT" --workers 32
-echo "wall time: $(( $(date +%s) - start ))s"
+for attempt in 1 2 3; do
+    echo "=== attempt $attempt"
+    source /gpfs/home4/spunzo/safer-pretraining-reproduction-uva/jobs/vllm_server.sh
+    cd $REPO
+    if python run.py section-6-1-ttp --provider vllm --model "$VLLM_MODEL" --output-filename "$OUT" --workers 32; then
+        echo "wall time: $(( $(date +%s) - start ))s (attempts: $attempt)"; exit 0
+    fi
+    echo "attempt $attempt failed; restarting vLLM (finished rows are kept)"
+    kill $VLLM_PID 2>/dev/null || true; wait $VLLM_PID 2>/dev/null || true
+done
+echo "ERROR: still failing after 3 attempts"; exit 1

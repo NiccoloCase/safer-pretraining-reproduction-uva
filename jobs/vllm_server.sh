@@ -31,7 +31,7 @@ HF_MODEL_DIR=models--${VLLM_HF_REPO//\//--}
 if [[ "${TMPDIR:-}" == /scratch-node/* ]]; then
     t0=$(date +%s)
     mkdir -p "$TMPDIR/hf_cache/hub"
-    (
+    [[ -d "$TMPDIR/hf_cache/hub/$HF_MODEL_DIR" ]] && echo "weights already on node-local disk (server restart)" || (
         cd "$BASE/hf_cache/hub"
         {
             find "$HF_MODEL_DIR" \( -type f -o -type l \)

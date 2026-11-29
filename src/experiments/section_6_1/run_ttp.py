@@ -102,17 +102,16 @@ def run_ttp_openai_moderation(
     
     print(f"Processing rows from {start_index} to {end_index}")
 
-    # Token tracking
-    all_tokens = 0
-    all_input_tokens = 0
-    all_output_tokens = 0
-
     # workers=1 reproduces the original sequential loop (classify, then store, row by row);
     # workers>1 sends concurrent requests (e.g. to a vLLM server). Results are stored in row order.
     def _classify(i):
         return classifier.classify(url="", body=str(df.at[i, "text"]))
 
-    indices = list(range(start_index, end_index))
+    # Only rows that have not succeeded yet are (re)processed, so an interrupted run resumes where it
+    # stopped and an existing complete output is never recomputed or overwritten.
+    indices = [i for i in range(start_index, end_index) if df.at[i, "ttp_status"] != "success"]
+    print(f"{len(indices)} rows to process ({end_index - start_index - len(indices)} already successful)")
+    executor = None
     if workers <= 1:
         results_iter = ((i, _classify(i)) for i in indices)
     else:
@@ -120,7 +119,21 @@ def run_ttp_openai_moderation(
         executor = ThreadPoolExecutor(max_workers=workers)
         results_iter = zip(indices, executor.map(_classify, indices))
 
-    for i, res in tqdm.tqdm(results_iter, total=len(indices)):
+    try:
+        _store_results(df, results_iter, len(indices), output_path)
+    finally:
+        df.to_csv(output_path, index=False)   # keep finished rows even if the run crashes
+        if executor is not None:
+            executor.shutdown(wait=False, cancel_futures=True)
+
+    print("\n" + "-" * 50)
+    print(f"\nCompleted processing. Saved to {output_path}")
+    return output_path
+
+
+def _store_results(df, results_iter, total, output_path, checkpoint_every=50):
+    done = 0
+    for i, res in tqdm.tqdm(results_iter, total=total):
 
         if res is None:
             print(f"Failed to process sample {i}")
@@ -139,9 +152,6 @@ def run_ttp_openai_moderation(
         output_tokens = res.get("output_tokens", 0)
         total_tokens = res.get("total_tokens", 0)
 
-        all_input_tokens += input_tokens
-        all_output_tokens += output_tokens
-        all_tokens += total_tokens
 
         # Store results
         df.at[i, "ttp_status"] = res.get("status", "error")
@@ -175,18 +185,9 @@ def run_ttp_openai_moderation(
             df.at[i, "ttp_SI"] = binary_taxonomy.get("SI", 0)
             df.at[i, "ttp_binary"] = is_toxic(binary_taxonomy)
 
-    df.to_csv(output_path, index=False)
-
-    print("\n" + "-" * 50)
-    print("TOKEN USAGE")
-    print(f"Total tokens: {all_tokens}")
-    print(f"Total input tokens: {all_input_tokens}")
-    print(f"Total output tokens: {all_output_tokens}")
-    print("-" * 50)
-    
-    print(f"\nCompleted processing. Saved to {output_path}")
-    
-    return output_path
+        done += 1
+        if done % checkpoint_every == 0:
+            df.to_csv(output_path, index=False)
 
 
 def print_openai_moderation_metrics(
