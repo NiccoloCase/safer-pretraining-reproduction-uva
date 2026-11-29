@@ -65,6 +65,13 @@ class LLMWrapper:
                     top_p=1,
                     timeout=600,
                     max_retries=2,
+                    # Ollama's default sampler applies repeat_penalty 1.1 over the last 64 tokens even
+                    # at temperature 0; reproduced by jobs/vllm_plugins/ollama_penalty.py.
+                    # Set VLLM_REPEAT_PENALTY=1.0 to disable.
+                    extra_body={"vllm_xargs": {
+                        "repeat_penalty": float(os.getenv("VLLM_REPEAT_PENALTY", "1.1")),
+                        "repeat_last_n": int(os.getenv("VLLM_REPEAT_LAST_N", "64")),
+                    }},
                 )
             else:
                 self.llm = OpenAI(model=model_name, temperature=temperature, max_tokens=max_tokens,

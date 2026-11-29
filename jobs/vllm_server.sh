@@ -54,8 +54,14 @@ fi
 VLLM_LOG=$BASE/logs/vllm_server_${SLURM_JOB_ID:-local}.log
 echo "vllm $(python -c 'import vllm; print(vllm.__version__)'), $(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | head -1)"
 
+# Ollama parity (see jobs/vllm_plugins/): llama.cpp-style repeat penalty over the last 64 tokens
+# (enabled per request by src/llm_wrapper.py), and the Llama 3.3 chat template without the
+# "Cutting Knowledge Date / Today Date" header and without trimming message content.
+export PYTHONPATH=$REPO/jobs/vllm_plugins${PYTHONPATH:+:$PYTHONPATH}
 vllm serve "$VLLM_HF_REPO" --revision "$VLLM_HF_REVISION" \
     --served-model-name "$VLLM_MODEL" \
+    --chat-template "$REPO/jobs/vllm_plugins/llama33_chat_template_no_date.jinja" \
+    --logits-processors ollama_penalty.OllamaRepeatPenalty \
     --tensor-parallel-size "${VLLM_TP:-1}" \
     --max-model-len "${VLLM_MAX_MODEL_LEN:-16384}" \
     --gpu-memory-utilization 0.92 \

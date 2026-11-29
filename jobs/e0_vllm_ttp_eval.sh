@@ -14,7 +14,7 @@ set -euo pipefail
 source /gpfs/home4/spunzo/safer-pretraining-reproduction-uva/jobs/vllm_server.sh
 cd $REPO
 
-TITLE=ttp_eval_llama3.3_70b_vllm_awq
+TITLE=${E0_TITLE:-ttp_eval_llama3.3_70b_vllm_awq_ollamaparity}
 start=$(date +%s)
 python run.py section-4-2 --provider vllm --model "$VLLM_MODEL" --title "$TITLE" --temperature 0.0 --workers 32
 echo "TTP-Eval wall time: $(( $(date +%s) - start ))s"
