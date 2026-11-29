@@ -1,0 +1,150 @@
+{
+  "gpt_oss_20b": {
+    "repo": "openai/gpt-oss-20b",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 26494,
+      "tokens": 5769
+    },
+    "merge_True": {
+      "chars": 26442,
+      "tokens": 5762
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "gpt_oss_120b": {
+    "repo": "openai/gpt-oss-120b",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 26494,
+      "tokens": 5769
+    },
+    "merge_True": {
+      "chars": 26442,
+      "tokens": 5762
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "r1_32b": {
+    "repo": "casperhansen/deepseek-r1-distill-qwen-32b-awq",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 25965,
+      "tokens": 5748
+    },
+    "merge_True": {
+      "chars": 25967,
+      "tokens": 5748
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "r1_70b": {
+    "repo": "casperhansen/deepseek-r1-distill-llama-70b-awq",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 25965,
+      "tokens": 5701
+    },
+    "merge_True": {
+      "chars": 25967,
+      "tokens": 5701
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "qwen2_72b": {
+    "repo": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 26108,
+      "tokens": 5793
+    },
+    "merge_True": {
+      "chars": 26178,
+      "tokens": 5809
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "qwen3_32b": {
+    "repo": "Qwen/Qwen3-32B-AWQ",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 26108,
+      "tokens": 5793
+    },
+    "merge_True": {
+      "chars": 26080,
+      "tokens": 5788
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "llama33_70b_t08": {
+    "repo": "casperhansen/llama-3.3-70b-instruct-awq",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 26489,
+      "tokens": 5767
+    },
+    "merge_True": {
+      "chars": 26492,
+      "tokens": 5767
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "mistral_large_123b": {
+    "repo": "TechxGenus/Mistral-Large-Instruct-2411-AWQ",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 25867,
+      "tokens": 6416
+    },
+    "merge_True": {
+      "chars": 25837,
+      "tokens": 6416
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "mixtral_8x7b": {
+    "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-AWQ",
+    "has_chat_template": true,
+    "merge_False": "template error: TemplateError('Conversation roles must alternate user/assistant/user/assistant/...')",
+    "merge_True": {
+      "chars": 25838,
+      "tokens": 6441
+    },
+    "needs_merge": true,
+    "system_text_kept": false
+  },
+  "gemma3_27b": {
+    "repo": "gaunernst/gemma-3-27b-it-int4-awq",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 26119,
+      "tokens": 5876
+    },
+    "merge_True": {
+      "chars": 26119,
+      "tokens": 5876
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "gemma2_27b": {
+    "repo": "google/gemma-2-27b-it",
+    "has_chat_template": true,
+    "merge_False": "template error: TemplateError('System role not supported')",
+    "merge_True": {
+      "chars": 26119,
+      "tokens": 5869
+    },
+    "needs_merge": true,
+    "system_text_kept": false
+  }
+}
