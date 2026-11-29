@@ -37,6 +37,7 @@ env = {
     "TTP_MERGE_SYSTEM": "1" if audit["needs_merge"] else "0",
     "TEMPERATURE": str(cfg.get("temperature", 0.0)), "ORIGINAL": cfg["original"],
 }
+env.update(cfg.get("env", {}))   # per-model environment, e.g. attention backend
 for k, v in env.items(): print(f"export {k}={shlex.quote(v)}")
 EOF
 )"

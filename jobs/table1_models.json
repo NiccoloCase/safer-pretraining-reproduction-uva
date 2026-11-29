@@ -113,7 +113,11 @@
       "revision": "aaf20e6b9f4c0fcf043f6fb2a2068419086d77b0",
       "gpus": 1,
       "max_model_len": 8192,
-      "dtype": "bfloat16"
+      "dtype": "bfloat16",
+      "env": {
+        "VLLM_FLASH_ATTN_VERSION": "2"
+      },
+      "_note": "Gemma 2 uses tanh attention-logit soft-capping; vLLM's default FlashAttention 3 on H100 does not support it (job 29829303), FA2 does."
     }
   }
 }
