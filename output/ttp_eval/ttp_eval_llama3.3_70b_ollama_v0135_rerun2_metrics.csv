@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_llama3.3_70b_ollama_v0135_rerun2,393,393,0,1.0,65,286,13,29,0.8931297709923665,0.8931297709923665,0.8333333333333334,0.6914893617021277,0.7558139534883721,0.7558139534883721

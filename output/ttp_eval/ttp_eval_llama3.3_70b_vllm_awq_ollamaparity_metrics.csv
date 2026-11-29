@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_llama3.3_70b_vllm_awq_ollamaparity,393,393,0,1.0,62,286,13,32,0.8854961832061069,0.8854961832061069,0.8266666666666667,0.6595744680851063,0.7337278106508875,0.7337278106508875
