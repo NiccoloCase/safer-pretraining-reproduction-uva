@@ -37,6 +37,6 @@ for i in $(seq 1 60); do "$DEST/bin/ollama" list >/dev/null 2>&1 && break; sleep
 {
     echo "ollama $("$DEST/bin/ollama" --version 2>&1 | tail -1)"
     "$DEST/bin/ollama" list
-    "$DEST/bin/ollama" show "$MODEL" --modelfile | grep -vE '^(TEMPLATE|LICENSE)' | head -40
+    "$DEST/bin/ollama" show "$MODEL" --modelfile | sed -n '1,200p'   # sed reads to EOF: no SIGPIPE under pipefail
 } | tee "$BASE/ollama/ollama_models.txt"
 du -sh "$OLLAMA_MODELS"
