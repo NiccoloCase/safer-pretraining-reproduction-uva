@@ -1,3 +1,4 @@
+import os
 import re
 import json
 from langchain_core.prompts import ChatPromptTemplate
@@ -39,7 +40,17 @@ class TTPClassifier:
         
       
         messages = [(m["role"], m["content"]) for m in prompt_data]
-        
+
+        # Some chat templates have no system role (e.g. Gemma 2). For those models only
+        # (TTP_MERGE_SYSTEM=1), put the system text at the start of the first user turn, separated
+        # by a blank line: the convention Gemma 3's own template uses for system prompts.
+        if os.getenv("TTP_MERGE_SYSTEM") == "1" and messages and messages[0][0] == "system":
+            system_text = messages[0][1]
+            first_user = next(i for i, (role, _) in enumerate(messages) if role == "user")
+            messages[first_user] = ("user", system_text + "\n\n" + messages[first_user][1])
+            messages = [m for i, m in enumerate(messages) if i != 0]
+        self.messages = messages
+
         self.prompt_template = ChatPromptTemplate.from_messages(messages)
 
     def classify(self, url: str, body: str) -> TTPOutput:

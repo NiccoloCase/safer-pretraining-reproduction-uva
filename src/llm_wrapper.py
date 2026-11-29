@@ -1,5 +1,6 @@
 from typing import Literal, Any, Dict, Protocol, Optional
 import dotenv
+import json
 import os
 from langchain_core.prompts import BasePromptTemplate
 from langchain_openai import ChatOpenAI, OpenAI
@@ -71,7 +72,7 @@ class LLMWrapper:
                     extra_body={"vllm_xargs": {
                         "repeat_penalty": float(os.getenv("VLLM_REPEAT_PENALTY", "1.1")),
                         "repeat_last_n": int(os.getenv("VLLM_REPEAT_LAST_N", "64")),
-                    }},
+                    }, **json.loads(os.getenv("VLLM_EXTRA_BODY", "{}"))},  # per-model fields, e.g. reasoning_effort
                 )
             else:
                 self.llm = OpenAI(model=model_name, temperature=temperature, max_tokens=max_tokens,

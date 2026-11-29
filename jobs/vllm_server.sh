@@ -1,5 +1,6 @@
-# Sourced by GPU job scripts: starts a vLLM OpenAI-compatible server for Llama 3.3 70B (AWQ INT4)
-# in the background and waits until it answers.  After sourcing:
+# Sourced by GPU job scripts: starts a vLLM OpenAI-compatible server (default: Llama 3.3 70B AWQ INT4;
+# override VLLM_HF_REPO / VLLM_HF_REVISION / VLLM_MODEL / VLLM_MAX_MODEL_LEN / VLLM_TP, and pass extra
+# `vllm serve` arguments as a JSON list in VLLM_SERVER_EXTRA_JSON) and waits until it answers. After sourcing:
 #   $VLLM_MODEL       served model name to pass as --model
 #   $VLLM_BASE_URL    exported for src/llm_wrapper.py (provider "vllm")
 #   $VLLM_PID         server process id
@@ -15,9 +16,9 @@ export HF_HOME=$BASE/hf_cache
 export PYTHONUNBUFFERED=1
 
 # Pinned checkpoint: casperhansen/llama-3.3-70b-instruct-awq (4-bit AWQ of meta-llama/Llama-3.3-70B-Instruct).
-VLLM_HF_REPO=casperhansen/llama-3.3-70b-instruct-awq
-VLLM_HF_REVISION=64d255621f40b42adaf6d1f32a47e1d4534c0f14
-VLLM_MODEL=llama3.3-70b-instruct-awq
+VLLM_HF_REPO=${VLLM_HF_REPO:-casperhansen/llama-3.3-70b-instruct-awq}
+VLLM_HF_REVISION=${VLLM_HF_REVISION:-64d255621f40b42adaf6d1f32a47e1d4534c0f14}
+VLLM_MODEL=${VLLM_MODEL:-llama3.3-70b-instruct-awq}
 VLLM_PORT=${VLLM_PORT:-8000}
 export VLLM_BASE_URL=http://localhost:$VLLM_PORT/v1
 
@@ -40,9 +41,11 @@ if [[ "${TMPDIR:-}" == /scratch-node/* ]]; then
         } | sort -u | tar -cf - -T - | tar -xf - -C "$TMPDIR/hf_cache/hub"
     )
     broken=$(find "$TMPDIR/hf_cache/hub/$HF_MODEL_DIR" -xtype l | wc -l)
-    size_gb=$(du -sLB1G "$TMPDIR/hf_cache/hub/$HF_MODEL_DIR/snapshots/$VLLM_HF_REVISION" | cut -f1)
-    if (( broken > 0 || size_gb < 30 )); then
-        echo "ERROR: node-local copy incomplete ($broken broken links, ${size_gb} GB); not starting vLLM"; exit 1
+    src_bytes=$(du -sLb "$BASE/hf_cache/hub/$HF_MODEL_DIR/snapshots/$VLLM_HF_REVISION" | cut -f1)
+    dst_bytes=$(du -sLb "$TMPDIR/hf_cache/hub/$HF_MODEL_DIR/snapshots/$VLLM_HF_REVISION" | cut -f1)
+    size_gb=$(( dst_bytes / 1000000000 ))
+    if (( broken > 0 || dst_bytes != src_bytes || src_bytes == 0 )); then
+        echo "ERROR: node-local copy incomplete ($broken broken links, $dst_bytes of $src_bytes bytes); not starting vLLM"; exit 1
     fi
     export HF_HOME=$TMPDIR/hf_cache
     export HF_HUB_OFFLINE=1
@@ -68,9 +71,12 @@ else
     export VLLM_REPEAT_PENALTY=1.0     # read by src/llm_wrapper.py: no penalty requested
 fi
 echo "vLLM Ollama-parity options: ${VLLM_OLLAMA_PARITY:-1} (${PARITY_ARGS[*]:-none})"
+mapfile -t SERVER_EXTRA < <(python -c 'import json, os; [print(a) for a in json.loads(os.environ.get("VLLM_SERVER_EXTRA_JSON", "[]"))]')
+echo "vLLM model: $VLLM_HF_REPO@$VLLM_HF_REVISION as $VLLM_MODEL, max_len ${VLLM_MAX_MODEL_LEN:-16384}, tp ${VLLM_TP:-1}, extra: ${SERVER_EXTRA[*]:-none}"
 vllm serve "$VLLM_HF_REPO" --revision "$VLLM_HF_REVISION" \
     --served-model-name "$VLLM_MODEL" \
     "${PARITY_ARGS[@]}" \
+    "${SERVER_EXTRA[@]}" \
     --tensor-parallel-size "${VLLM_TP:-1}" \
     --max-model-len "${VLLM_MAX_MODEL_LEN:-16384}" \
     --gpu-memory-utilization 0.92 \
