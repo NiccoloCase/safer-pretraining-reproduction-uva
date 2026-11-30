@@ -22,6 +22,31 @@ in the paper. Recompute tables from raw outputs; don't copy numbers by hand.
 | **Table 3 (OpenAI Moderation)** | **TTP-Llama 3.3 70B, full prompt**: vLLM AWQ, plain config, 16k context | **F1 0.823, 95% CI [0.798, 0.846]** (P 0.742, R 0.923); vs truncated original: ΔF1 +0.008, CI [−0.007, +0.024], p=0.30, agreement 93.9%; vs GPT-4o (0.826): ΔF1 −0.004, CI [−0.019, +0.013], p=0.66 | `jobs/mod_vllm_ttp.sh` (rows 0–1154: job 29824153, 32 workers; rows 1155–1679: job 29825415, 1 worker, after vLLM crashes in that batch) | `casperhansen/llama-3.3-70b-instruct-awq@64d2556`, 1×H100 | `output/openai_moderation/openai_moderation_ttp_llama3.3_70b_vllm_awq_ctx16k*.csv`, `vllm_ctx16k_vs_*.json` |
 | App. (E0 context) | Spread across existing Ollama runs on TTP-Eval | t=0: 0.798, t=0.8: 0.754, q3_K_M: 0.753; t=0 vs t=0.8 label agreement 94.1% | `output/ttp_eval/*_metrics.csv` | | |
 
+## Table 1 rerun on vLLM (official chat templates)
+
+Source of every number: `output/ttp_eval/table1_vllm/table1_rerun.{csv,md}`, built by
+`auxiliary/table1/compile_table1.py` from the per-model outputs `output/ttp_eval/ttp_eval_<key>_vllm.csv` and paired
+comparisons `output/ttp_eval/table1_vllm/<key>_vs_original.json` (`auxiliary/stats/paired_bootstrap.py`, seed 42,
+10k replicates). Models, pinned checkpoints and settings: `jobs/table1_models.json`; prompts as rendered:
+`output/ttp_eval/table1_vllm/prompts/`. API rows (GPT-4o, GPT-4o t=0.8, Gemini 2 Flash) are not rerun (user decision).
+
+Deviations from the original (Ollama, Jan 2026) runs, to report in the paper:
+- Backend vLLM 0.11.0, greedy (t=0.8 row: top_p 1, seed 0), plain configuration (no repeat penalty), 16k context (Gemma 8k).
+- Official chat templates. The original Ollama templates differed for Mixtral (legacy single-turn template, no `</s>`
+  between turns), Mistral Large 2411 (system text prepended to the *last* user turn), Gemma 2 (legacy template, space
+  separator), Gemma 3 (system as a separate user turn) and Llama 3.3 (no date header). Mixtral v0.1 and Gemma 2 have no
+  system role: system text merged into the first user turn (Gemma 3's own convention).
+- Checkpoints: 4-bit AWQ (Llama 3.3, Qwen2.5, Qwen3, R1, Mistral Large), native MXFP4 (GPT-OSS), bf16 (Gemma 2, Gemma 3,
+  Mixtral, Google/Mistral weights) instead of Ollama q4_K_M / q4_0.
+- Reasoning: R1 and Qwen3 with vLLM reasoning parsers (thinking separated from the answer, as in Ollama); GPT-OSS reasoning_effort medium.
+- Prefix caching off for sliding-window models (Gemma 2/3, GPT-OSS).
+- Gemma: the 3 TTP-Eval pages longer than 8k tokens are rejected by vLLM (Ollama truncated them): Gemma rows use 390 pages.
+
+vLLM pitfalls found (for the appendix): Mixtral AWQ (TheBloke) -> empty outputs on all pages; Gemma 3 AWQ and bf16 with
+prefix caching -> truncated/empty answers concentrated on short (fully cached) pages; GPT-OSS 20B with prefix caching
+F1 0.604 vs 0.667 without (no visible failures); Mixtral FP8 (RedHatAI) -> CUTLASS MoE assertion; Gemma 2 needs
+FlashAttention 2 (FA3 lacks tanh soft-capping); CUDA illegal memory access in large batches on moderation data.
+
 ## Open questions to resolve before writing
 
 - `ttp_eval_llama3_70b.csv` is the 0.798 run. Confirm it is **Llama 3.3** 70B (Ollama tag `llama3.3:70b`) and not Llama 3 70B, and record the Ollama `num_ctx` it used.

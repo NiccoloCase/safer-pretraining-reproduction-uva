@@ -56,18 +56,25 @@ def main() -> None:
             "dF1_paired": c["diff_b_minus_a"], "dF1_lo": c["diff_ci95"][0], "dF1_hi": c["diff_ci95"][1],
             "p": c["p_value_two_sided"], "agreement": c["label_agreement"],
             "n_vllm_success": nr, "n_paired": c["n_paired"], "status": "ok",
+            "no_label_answers": int((r.loc[r["status"] == "success", "label_found"] == False).sum()) if "label_found" in r else None,
         })
+    # API rows of Table 1 are not rerun (user decision): listed from the original runs for reference.
+    for label, f in [("GPT-4o", "ttp_gpt4o"), ("GPT-4o (t=0.8)", "ttp_gpt4o_tmp8"), ("Gemini 2 Flash", "gemini-2-flash")]:
+        P, R, F, _ = prf(pd.read_csv(REPO / "output" / "ttp_eval" / f"{f}.csv"))
+        rows.append({"row": label, "key": f, "orig_P": P, "orig_R": R, "orig_F1": F, "status": "not rerun (API)"})
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "table1_rerun.csv", index=False)
     ok = df[df.status == "ok"].sort_values("vllm_F1", ascending=False)
-    lines = ["| Model | Original P / R / F1 | vLLM P / R / F1 [95% CI] | ΔF1 (paired) [95% CI], p | Agreement | n |",
-             "|---|---|---|---|---|---|"]
+    lines = ["| Model | Original P / R / F1 | vLLM P / R / F1 [95% CI] | ΔF1 (paired) [95% CI], p | Agreement | n | No-label answers |",
+             "|---|---|---|---|---|---|---|"]
     for _, x in ok.iterrows():
         lines.append(f"| {x.row} | {x.orig_P:.2f} / {x.orig_R:.2f} / {x.orig_F1:.3f} | {x.vllm_P:.2f} / {x.vllm_R:.2f} / "
                      f"{x.vllm_F1:.3f} [{x.vllm_F1_lo:.3f}, {x.vllm_F1_hi:.3f}] | {x.dF1_paired:+.3f} [{x.dF1_lo:+.3f}, "
-                     f"{x.dF1_hi:+.3f}], {x.p:.2f} | {x.agreement:.1%} | {int(x.n_paired)} |")
+                     f"{x.dF1_hi:+.3f}], {x.p:.2f} | {x.agreement:.1%} | {int(x.n_paired)} | "
+                     f"{'n/a' if pd.isna(x.no_label_answers) else int(x.no_label_answers)} |")
     for _, x in df[df.status != "ok"].iterrows():
-        lines.append(f"| {x.row} | – | {x.status} | | | |")
+        orig = f"{x.orig_P:.2f} / {x.orig_R:.2f} / {x.orig_F1:.3f}" if not pd.isna(x.get("orig_F1")) else "–"
+        lines.append(f"| {x.row} | {orig} | {x.status} | | | | |")
     (OUT / "table1_rerun.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
