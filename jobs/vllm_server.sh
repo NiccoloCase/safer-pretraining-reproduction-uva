@@ -65,6 +65,9 @@ echo "vllm $(python -c 'import vllm; print(vllm.__version__)'), $(nvidia-smi --q
 # Ollama parity (see jobs/vllm_plugins/): llama.cpp-style repeat penalty over the last 64 tokens
 # (enabled per request by src/llm_wrapper.py), and the Llama 3.3 chat template without the
 # "Cutting Knowledge Date / Today Date" header and without trimming message content.
+# --generation-config vllm (default here): ignore the model's recommended sampling defaults in its
+# generation_config.json, so every sampling parameter comes from our request. Without it, unset
+# parameters were filled from the model (Qwen2.5: repetition_penalty 1.05 in job 29828745).
 # VLLM_OLLAMA_PARITY=0 gives the plain configuration (HF chat template, no repeat penalty), which
 # matched the reproducible Ollama result on TTP-Eval (E0); =1 enables the parity options.
 export PYTHONPATH=$REPO/jobs/vllm_plugins${PYTHONPATH:+:$PYTHONPATH}
@@ -87,6 +90,7 @@ vllm serve "$VLLM_HF_REPO" --revision "$VLLM_HF_REVISION" \
     --gpu-memory-utilization 0.92 \
     "$([[ "${VLLM_PREFIX_CACHING:-1}" == 1 ]] && echo --enable-prefix-caching || echo --no-enable-prefix-caching)" \
     --seed 0 \
+    --generation-config "${VLLM_GENERATION_CONFIG:-vllm}" \
     --port "$VLLM_PORT" > "$VLLM_LOG" 2>&1 &
 VLLM_PID=$!
 trap 'kill $VLLM_PID 2>/dev/null' EXIT
