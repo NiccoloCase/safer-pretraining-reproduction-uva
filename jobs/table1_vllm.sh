@@ -18,7 +18,7 @@ REPO=/gpfs/home4/spunzo/safer-pretraining-reproduction-uva
 AUDIT=$REPO/output/ttp_eval/table1_vllm/prompts/summary.json
 export VLLM_OLLAMA_PARITY=0
 
-eval "$(python3 - "$REPO/jobs/table1_models.json" "$AUDIT" "$KEY" <<'EOF'
+EXPORTS=$(python3 - "$REPO/jobs/table1_models.json" "$AUDIT" "$KEY" <<'EOF'
 import json, shlex, sys
 cfg = json.load(open(sys.argv[1]))["models"][sys.argv[3]]
 audit = json.load(open(sys.argv[2])).get(sys.argv[3])
@@ -42,7 +42,8 @@ env = {
 env.update(cfg.get("env", {}))   # per-model environment, e.g. attention backend
 for k, v in env.items(): print(f"export {k}={shlex.quote(v)}")
 EOF
-)"
+) || { echo "ERROR: model config / prompt audit check failed for $KEY"; exit 1; }
+eval "$EXPORTS"
 echo "key=$KEY merge_system=$TTP_MERGE_SYSTEM temperature=$TEMPERATURE extra_body=$VLLM_EXTRA_BODY"
 
 TITLE=ttp_eval_${KEY}_vllm

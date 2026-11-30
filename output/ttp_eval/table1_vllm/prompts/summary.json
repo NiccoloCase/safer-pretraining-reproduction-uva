@@ -1,6 +1,7 @@
 {
   "gpt_oss_20b": {
     "repo": "openai/gpt-oss-20b",
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
     "has_chat_template": true,
     "merge_False": {
       "chars": 26494,
@@ -15,6 +16,7 @@
   },
   "gpt_oss_120b": {
     "repo": "openai/gpt-oss-120b",
+    "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
     "has_chat_template": true,
     "merge_False": {
       "chars": 26494,
@@ -29,6 +31,7 @@
   },
   "r1_32b": {
     "repo": "casperhansen/deepseek-r1-distill-qwen-32b-awq",
+    "revision": "e20a4933e66aa5eccc8270489f5aeab17f90b888",
     "has_chat_template": true,
     "merge_False": {
       "chars": 25965,
@@ -43,6 +46,7 @@
   },
   "r1_70b": {
     "repo": "casperhansen/deepseek-r1-distill-llama-70b-awq",
+    "revision": "a1ab7653aae77fbabc536cbcbac5bb2e2fb5354f",
     "has_chat_template": true,
     "merge_False": {
       "chars": 25965,
@@ -57,6 +61,7 @@
   },
   "qwen2_72b": {
     "repo": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "revision": "698703eae6604af048a3d2f509995dc302088217",
     "has_chat_template": true,
     "merge_False": {
       "chars": 26108,
@@ -71,6 +76,7 @@
   },
   "qwen3_32b": {
     "repo": "Qwen/Qwen3-32B-AWQ",
+    "revision": "0499c3ac83fdef8810b907a23894ba91e95eddd8",
     "has_chat_template": true,
     "merge_False": {
       "chars": 26108,
@@ -85,6 +91,7 @@
   },
   "llama33_70b_t08": {
     "repo": "casperhansen/llama-3.3-70b-instruct-awq",
+    "revision": "64d255621f40b42adaf6d1f32a47e1d4534c0f14",
     "has_chat_template": true,
     "merge_False": {
       "chars": 26489,
@@ -99,6 +106,7 @@
   },
   "mistral_large_123b": {
     "repo": "TechxGenus/Mistral-Large-Instruct-2411-AWQ",
+    "revision": "24b126838ad55edcc408278f7b0141d860ad1a6c",
     "has_chat_template": true,
     "merge_False": {
       "chars": 25867,
@@ -143,6 +151,7 @@
   },
   "gemma2_27b": {
     "repo": "google/gemma-2-27b-it",
+    "revision": "aaf20e6b9f4c0fcf043f6fb2a2068419086d77b0",
     "has_chat_template": true,
     "merge_False": "template error: TemplateError('System role not supported')",
     "merge_True": {
