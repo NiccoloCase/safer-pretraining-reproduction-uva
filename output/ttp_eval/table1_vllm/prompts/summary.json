@@ -160,5 +160,35 @@
     },
     "needs_merge": true,
     "system_text_kept": false
+  },
+  "qwen2_72b_t08": {
+    "repo": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "revision": "698703eae6604af048a3d2f509995dc302088217",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 26108,
+      "tokens": 5793
+    },
+    "merge_True": {
+      "chars": 26178,
+      "tokens": 5809
+    },
+    "needs_merge": false,
+    "system_text_kept": true
+  },
+  "gemma3_27b_t08": {
+    "repo": "google/gemma-3-27b-it",
+    "revision": "005ad3404e59d6023443cb575daa05336842228a",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 26119,
+      "tokens": 5876
+    },
+    "merge_True": {
+      "chars": 26119,
+      "tokens": 5876
+    },
+    "needs_merge": false,
+    "system_text_kept": true
   }
 }
