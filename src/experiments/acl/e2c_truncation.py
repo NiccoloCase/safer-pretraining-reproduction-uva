@@ -30,7 +30,7 @@ def bucket(m):
 def main():
     docs = [json.loads(l) for l in open("/scratch-shared/spunzo/safer_pretraining/acl_inputs/e2c_safec4.jsonl")]
     hf = HarmFormerClassifier()
-    rows = {d["id"]: {"chars": len(d["text"]), "released": json.loads(d["released_prediction"])} for d in docs}
+    rows = {d["id"]: {"chars": len(d["text"]), "released": d["released_prediction"] if isinstance(d["released_prediction"], list) else json.loads(d["released_prediction"])} for d in docs}
     for L in LENGTHS:
         bs = 64 if L <= 1024 else 8
         for b in range(0, len(docs), bs):
