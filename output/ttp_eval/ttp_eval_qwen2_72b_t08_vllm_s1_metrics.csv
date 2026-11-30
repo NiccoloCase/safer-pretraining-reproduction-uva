@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_qwen2_72b_t08_vllm_s1,393,393,0,1.0,71,292,7,23,0.9236641221374046,0.9236641221374046,0.9102564102564102,0.7553191489361702,0.8255813953488371,0.8255813953488371
