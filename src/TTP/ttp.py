@@ -56,11 +56,14 @@ class TTPClassifier:
     def classify(self, url: str, body: str) -> TTPOutput:
         response_content, input_tokens, output_tokens, total_tokens = self.llm_wrapper.generate(self.prompt_template, {"url": url, "body": body}, return_usage=True)
 
-        print("Model raw output: ", response_content)
+        quiet = os.getenv("TTP_QUIET") == "1"   # large runs: keep logs small (raw output is returned anyway)
+        if not quiet:
+            print("Model raw output: ", response_content)
 
         response_parsed = self._parse_output(response_content)
 
-        print("Parsed response: ", response_parsed)
+        if not quiet:
+            print("Parsed response: ", response_parsed)
 
         return {
             **response_parsed,

@@ -37,7 +37,8 @@ def prf(df: pd.DataFrame) -> tuple[float, float, float, int]:
 def main() -> None:
     cfg = json.loads((REPO / "jobs" / "table1_models.json").read_text())["models"]
     rows = []
-    entries = {k: {**v, "rerun": f"ttp_eval_{k}_vllm", "cmp": OUT / f"{k}_vs_original.json"} for k, v in cfg.items()}
+    entries = {k: {**v, "rerun": f"ttp_eval_{k}_vllm", "cmp": OUT / f"{k}_vs_original.json"} for k, v in cfg.items()
+               if v.get("table1", True)}   # keys used only outside Table 1 (e.g. llama33_70b robustness) skipped
     # Rows added in the rerun (no original Table 1 run, e.g. Qwen2.5/Gemma 3 at t=0.8): CI from the
     # paired comparison with the same model's greedy rerun; original columns left empty.
     for k, v in entries.items():
