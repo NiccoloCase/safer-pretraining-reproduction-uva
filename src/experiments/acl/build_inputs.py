@@ -140,6 +140,38 @@ def cmd_e4(a):
     write_jsonl(items, a.out)
 
 
+SAFEC4_REPO, SAFEC4_REVISION = "themendu/SafeC4", "3d19f0dc879c3f731357160ddda7e603988001c3"
+SAFEC4_SHARDS = [0, 1, 2]
+SAFEC4_SEED, SAFEC4_N = 20261202, 3000
+
+
+def cmd_safec4(a):
+    """E2c sample: SAFEC4_N documents drawn uniformly (seed SAFEC4_SEED) from SafeC4 shards SAFEC4_SHARDS at a
+    pinned revision, with the authors' released HarmFormer prediction kept for comparison."""
+    import gzip
+    from huggingface_hub import hf_hub_download
+    docs = []
+    for k in SAFEC4_SHARDS:
+        f = hf_hub_download(SAFEC4_REPO, f"safe-c4-en/c4-train-harmformer.{k:05d}-of-01024-preds.jsonl.gz",
+                            repo_type="dataset", revision=SAFEC4_REVISION)
+        with gzip.open(f, "rt") as fh:
+            for j, line in enumerate(fh):
+                r = json.loads(line)
+                docs.append({"id": f"safec4:{k}:{j}", "url": r.get("url") or "", "text": r["text"],
+                             "released_prediction": r["prediction"]})
+    rng = np.random.default_rng(SAFEC4_SEED)
+    pick = np.sort(rng.choice(len(docs), size=SAFEC4_N, replace=False))
+    sample = [docs[i] for i in pick]
+    defs = pd.DataFrame({"id": [d["id"] for d in sample], "text_sha1": [sha1(d["text"]) for d in sample],
+                         "released_prediction": [d["released_prediction"] for d in sample]})
+    defs.to_csv(REPO / "sample_definitions" / "e2c_safec4_sample.csv", index=False)
+    (REPO / "sample_definitions" / "e2c_safec4_sample.meta.json").write_text(json.dumps(
+        {"repo": SAFEC4_REPO, "revision": SAFEC4_REVISION, "shards": SAFEC4_SHARDS, "n_docs_in_shards": len(docs),
+         "seed": SAFEC4_SEED, "n": SAFEC4_N, "generator": "numpy.random.default_rng(seed).choice over concatenated shards"},
+        indent=2) + "\n")
+    write_jsonl(sample, a.out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -149,9 +181,10 @@ def main():
     s = sub.add_parser("e1-pages"); s.add_argument("--harmformer-dir", type=Path, required=True); s.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("e2a-passages"); s.add_argument("--pages", type=Path, required=True); s.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("e4"); s.add_argument("--out", type=Path, required=True)
+    s = sub.add_parser("safec4"); s.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     {"moderation": cmd_moderation, "web10k": cmd_web10k, "e1-sample": cmd_e1_sample, "e1-pages": cmd_e1_pages,
-     "e2a-passages": cmd_e2a_passages, "e4": cmd_e4}[a.cmd](a)
+     "e2a-passages": cmd_e2a_passages, "e4": cmd_e4, "safec4": cmd_safec4}[a.cmd](a)
 
 
 if __name__ == "__main__":
