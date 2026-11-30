@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_llama33_70b_t08_vllm_s1,393,393,0,1.0,56,288,11,38,0.8753180661577609,0.8753180661577609,0.835820895522388,0.5957446808510638,0.6956521739130435,0.6956521739130435

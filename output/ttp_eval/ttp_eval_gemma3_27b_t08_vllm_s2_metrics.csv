@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,error_samples,success_rate,tp,tn,fp,fn,accuracy_on_success,accuracy_overall,precision,recall,f1_score,effective_f1
+ttp_eval_gemma3_27b_t08_vllm_s2,393,390,3,0.9923664122137404,68,281,16,25,0.8948717948717949,0.8880407124681934,0.8095238095238095,0.7311827956989247,0.768361581920904,0.7624962263337215
