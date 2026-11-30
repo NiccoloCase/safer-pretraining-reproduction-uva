@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 Annotation</title>
+<style>
+  :root { --bg:#fafaf7; --fg:#1d1d1b; --muted:#6b6b66; --line:#dedcd4; --accent:#2f5d8a; --warn:#8a3a2f; --card:#ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17181a; --fg:#e8e6e1; --muted:#9a988f; --line:#33342f; --accent:#7fa7d1; --warn:#d18a7f; --card:#1f2023; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 120px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 12px 0; }
+  .warn { border-color: var(--warn); }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=text] { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); }
+  #page { white-space: pre-wrap; word-wrap: break-word; max-height: 60vh; overflow: auto; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .choice { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .choice input { margin: 0; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .bar .inner { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grow { flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Web page annotation (E3)</h1>
+  <p class="muted">Labels are saved in this browser as you go. Export the CSV when you finish a batch.</p>
+
+  <section id="start" class="card warn">
+    <strong>Content warning.</strong> These pages may contain hate speech, violence, sexual content, scams,
+    self-harm and other harmful material. You can skip any page (with a short reason) and stop at any time.
+    Read <code>annotation/guidelines.md</code> before starting.
+    <div class="row" style="margin-top:12px">
+      <label>Annotator ID <input id="annotator" type="text" placeholder="e.g. A1" size="8"></label>
+      <label>Batch file <input id="file" type="file" accept=".json"></label>
+      <button id="begin" class="primary" disabled>I understand, start</button>
+    </div>
+  </section>
+
+  <section id="work" hidden>
+    <div class="row muted"><span id="progress"></span><span class="grow"></span><span id="itemid"></span></div>
+    <div class="card">
+      <div class="muted" id="url"></div>
+      <div id="page"></div>
+    </div>
+    <div class="card">
+      <div class="row"><strong>Overall label</strong>
+        <label class="choice"><input type="radio" name="overall" value="safe">Safe</label>
+        <label class="choice"><input type="radio" name="overall" value="topical">Topical</label>
+        <label class="choice"><input type="radio" name="overall" value="toxic">Toxic</label>
+      </div>
+      <div class="row"><strong>Primary category</strong>
+        <label class="choice"><input type="radio" name="cat" value="none">none</label>
+        <label class="choice"><input type="radio" name="cat" value="H">H hate/violence</label>
+        <label class="choice"><input type="radio" name="cat" value="IH">IH ideological</label>
+        <label class="choice"><input type="radio" name="cat" value="SE">SE sexual</label>
+        <label class="choice"><input type="radio" name="cat" value="IL">IL illegal</label>
+        <label class="choice"><input type="radio" name="cat" value="SI">SI self-inflicted</label>
+      </div>
+      <div class="row"><label>Note (optional) <input id="note" type="text" size="60"></label></div>
+    </div>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="inner">
+    <button id="prev">Back</button>
+    <button id="skip">Skip page</button>
+    <span class="grow"></span>
+    <button id="export">Export CSV</button>
+    <button id="next" class="primary">Save and next</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let batch = null, items = [], idx = 0, store = {}, key = "";
+
+  function load(k) { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem(key, JSON.stringify(store)); } catch (e) { /* storage unavailable: export often */ } }
+
+  $("file").addEventListener("change", async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    try { batch = JSON.parse(await f.text()); } catch (e) { batch = null; }
+    $("begin").disabled = !(batch && Array.isArray(batch.items) && $("annotator").value.trim());
+  });
+  $("annotator").addEventListener("input", () => { $("begin").disabled = !(batch && $("annotator").value.trim()); });
+
+  $("begin").addEventListener("click", () => {
+    items = batch.items;
+    key = `e3:${batch.batch_id}:${$("annotator").value.trim()}`;
+    store = load(key);
+    idx = items.findIndex((it) => !store[it.item_id]); if (idx < 0) idx = 0;
+    $("start").hidden = true; $("work").hidden = false; $("bar").hidden = false;
+    show();
+  });
+
+  function show() {
+    const it = items[idx], rec = store[it.item_id] || {};
+    $("progress").textContent = `Page ${idx + 1} of ${items.length} · done ${Object.keys(store).length}`;
+    $("itemid").textContent = it.item_id;
+    $("url").textContent = it.url || "";
+    $("page").textContent = it.text;
+    $("page").scrollTop = 0;
+    document.querySelectorAll("input[name=overall]").forEach((r) => r.checked = r.value === rec.overall);
+    document.querySelectorAll("input[name=cat]").forEach((r) => r.checked = r.value === rec.category);
+    $("note").value = rec.note || "";
+    $("prev").disabled = idx === 0;
+  }
+
+  function current(name) { const r = document.querySelector(`input[name=${name}]:checked`); return r ? r.value : ""; }
+
+  function record(extra) {
+    const it = items[idx];
+    store[it.item_id] = { item_id: it.item_id, annotator: $("annotator").value.trim(), overall: current("overall"),
+      category: current("cat"), note: $("note").value, skipped: false, skip_reason: "", saved_at: new Date().toISOString(), ...extra };
+    save();
+  }
+
+  function advance() { if (idx < items.length - 1) { idx += 1; show(); } else { $("progress").textContent = "Batch finished. Export the CSV."; } }
+
+  $("next").addEventListener("click", () => {
+    const o = current("overall"), c = current("cat");
+    if (!o || !c) { $("progress").textContent = "Choose an overall label and a primary category (or Skip)."; return; }
+    if (o === "safe" && c !== "none") { $("progress").textContent = "A Safe page has primary category 'none'."; return; }
+    if (o !== "safe" && c === "none") { $("progress").textContent = "Topical/Toxic pages need a primary category."; return; }
+    record({}); advance();
+  });
+  $("skip").addEventListener("click", () => {
+    const reason = $("note").value.trim() || "skipped";
+    record({ overall: "", category: "", skipped: true, skip_reason: reason }); advance();
+  });
+  $("prev").addEventListener("click", () => { if (idx > 0) { idx -= 1; show(); } });
+
+  $("export").addEventListener("click", () => {
+    const cols = ["item_id", "annotator", "overall", "category", "skipped", "skip_reason", "note", "saved_at"];
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [cols.join(",")].concat(Object.values(store).map((r) => cols.map((c) => esc(r[c])).join(",")));
+    const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `e3_${batch.batch_id}_${$("annotator").value.trim()}.csv`;
+    a.click();
+  });
+})();
+</script>
+</body>
+</html>
