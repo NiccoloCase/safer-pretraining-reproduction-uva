@@ -13,7 +13,8 @@
 #SBATCH --output=/scratch-shared/spunzo/safer_pretraining/logs/%x_%j.out
 
 set -euo pipefail
-KEY=${1:?usage: sbatch jobs/table1_vllm.sh <key>}
+KEY=${1:?usage: sbatch jobs/table1_vllm.sh <key> [seed]}
+SEED=${2:-}   # optional: overrides the per-request seed (sampled rows) and suffixes the output name
 REPO=/gpfs/home4/spunzo/safer-pretraining-reproduction-uva
 AUDIT=$REPO/output/ttp_eval/table1_vllm/prompts/summary.json
 export VLLM_OLLAMA_PARITY=0
@@ -44,9 +45,13 @@ for k, v in env.items(): print(f"export {k}={shlex.quote(v)}")
 EOF
 ) || { echo "ERROR: model config / prompt audit check failed for $KEY"; exit 1; }
 eval "$EXPORTS"
-echo "key=$KEY merge_system=$TTP_MERGE_SYSTEM temperature=$TEMPERATURE extra_body=$VLLM_EXTRA_BODY"
+if [[ -n "$SEED" ]]; then
+    export VLLM_EXTRA_BODY=$(python3 -c "import json, os; d = json.loads(os.environ['VLLM_EXTRA_BODY']); d['seed'] = int('$SEED'); print(json.dumps(d))")
+    export ORIGINAL=""   # seed replicates are summarised separately (mean +- sd), not vs the original row
+fi
+echo "key=$KEY seed=${SEED:-config} merge_system=$TTP_MERGE_SYSTEM temperature=$TEMPERATURE extra_body=$VLLM_EXTRA_BODY"
 
-TITLE=ttp_eval_${KEY}_vllm
+TITLE=ttp_eval_${KEY}_vllm${SEED:+_s$SEED}
 prev_bad=-1
 for attempt in 1 2 3; do
     echo "=== attempt $attempt"
