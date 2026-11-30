@@ -1,0 +1,47 @@
+{
+  "seed": 20261201,
+  "sizes": {
+    "random": 1000,
+    "hf_toxic": 500,
+    "hf_topical": 250
+  },
+  "corpora": {
+    "c4": {
+      "N": 1000000,
+      "hf_bucket_counts": {
+        "safe": 856117,
+        "topical": 105328,
+        "toxic": 38555
+      },
+      "pool_sizes": {
+        "hf_toxic": 38522,
+        "hf_topical": 105217
+      }
+    },
+    "cc": {
+      "N": 1000000,
+      "hf_bucket_counts": {
+        "safe": 827369,
+        "toxic": 111138,
+        "topical": 61493
+      },
+      "pool_sizes": {
+        "hf_toxic": 111046,
+        "hf_topical": 61433
+      }
+    },
+    "fineweb": {
+      "N": 1000000,
+      "hf_bucket_counts": {
+        "safe": 782772,
+        "topical": 160829,
+        "toxic": 56399
+      },
+      "pool_sizes": {
+        "hf_toxic": 56335,
+        "hf_topical": 160672
+      }
+    }
+  },
+  "generator": "numpy.random.default_rng(seed): uniform draw per corpus, then HarmFormer-Toxic and -Topical oversamples from the remaining pages, corpora in order c4, cc, fineweb"
+}

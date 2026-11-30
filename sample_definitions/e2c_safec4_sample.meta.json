@@ -1,0 +1,13 @@
+{
+  "repo": "themendu/SafeC4",
+  "revision": "3d19f0dc879c3f731357160ddda7e603988001c3",
+  "shards": [
+    0,
+    1,
+    2
+  ],
+  "n_docs_in_shards": 221356,
+  "seed": 20261202,
+  "n": 3000,
+  "generator": "numpy.random.default_rng(seed).choice over concatenated shards"
+}
