@@ -102,16 +102,16 @@ class HarmFormerClassifier:
             "error": None
         }
     
-    def classify_batch(self, texts: List[str]) -> List[HarmFormerOutput]:
+    def classify_batch(self, texts: List[str], max_length: int = 1024) -> List[HarmFormerOutput]:
         """
-        Process multiple texts in a single forward pass.
+        Process multiple texts in a single forward pass (inputs truncated/padded to max_length tokens).
         """
         try:
             # Tokenize all texts at once
             inputs = self.tokenizer(
                 texts,
                 add_special_tokens=True,
-                max_length=1024,
+                max_length=max_length,
                 truncation=True,
                 padding='max_length',
                 return_attention_mask=True,
