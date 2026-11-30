@@ -190,5 +190,20 @@
     },
     "needs_merge": false,
     "system_text_kept": true
+  },
+  "llama33_70b": {
+    "repo": "casperhansen/llama-3.3-70b-instruct-awq",
+    "revision": "64d255621f40b42adaf6d1f32a47e1d4534c0f14",
+    "has_chat_template": true,
+    "merge_False": {
+      "chars": 26489,
+      "tokens": 5767
+    },
+    "merge_True": {
+      "chars": 26492,
+      "tokens": 5767
+    },
+    "needs_merge": false,
+    "system_text_kept": true
   }
 }
