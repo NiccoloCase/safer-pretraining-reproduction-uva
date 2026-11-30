@@ -14,7 +14,11 @@
       "max_model_len": 16384,
       "extra_body": {
         "reasoning_effort": "medium"
-      }
+      },
+      "env": {
+        "VLLM_PREFIX_CACHING": "0"
+      },
+      "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
     },
     "gpt_oss_120b": {
       "table1_row": "GPT-OSS 120B",
@@ -29,7 +33,11 @@
       "max_model_len": 16384,
       "extra_body": {
         "reasoning_effort": "medium"
-      }
+      },
+      "env": {
+        "VLLM_PREFIX_CACHING": "0"
+      },
+      "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
     },
     "r1_32b": {
       "table1_row": "DeepSeek-R1 32B",
@@ -142,9 +150,11 @@
       "max_model_len": 8192,
       "dtype": "bfloat16",
       "env": {
-        "VLLM_FLASH_ATTN_VERSION": "2"
+        "VLLM_FLASH_ATTN_VERSION": "2",
+        "VLLM_PREFIX_CACHING": "0"
       },
-      "_note": "Gemma 2 uses tanh attention-logit soft-capping; vLLM's default FlashAttention 3 on H100 does not support it (job 29829303), FA2 does."
+      "_note": "Gemma 2 uses tanh attention-logit soft-capping; vLLM's default FlashAttention 3 on H100 does not support it (job 29829303), FA2 does.",
+      "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
     }
   }
 }

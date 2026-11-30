@@ -112,8 +112,8 @@
     "system_text_kept": true
   },
   "mixtral_8x7b": {
-    "repo": "RedHatAI/Mixtral-8x7B-Instruct-v0.1-FP8",
-    "revision": "9a978d5cc7dabc37b3d13d6501426081c99c4cbd",
+    "repo": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+    "revision": "602298b38fe326f77cfaa480a57cd0494aaf3bfb",
     "has_chat_template": true,
     "merge_False": {
       "chars": 25849,
