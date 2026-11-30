@@ -34,6 +34,8 @@ def main() -> None:
     ap.add_argument("--input", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--batch-size", type=int, default=128)
+    ap.add_argument("--trunc-length", type=int, default=1024, help="tokens for the single truncated pass (512 = released SafeC4 procedure)")
+    ap.add_argument("--trunc-only", action="store_true", help="skip passage-level scoring")
     args = ap.parse_args()
 
     from experiments.section_6_2_v2.run_harmformer import RecursiveCharacterChunker
@@ -52,6 +54,8 @@ def main() -> None:
             block = pages[start:start + 64]
             chunks, owner = [], []
             for i, p in enumerate(block):
+                if args.trunc_only:
+                    break
                 for c in chunker.split_text(p.get("text") or ""):
                     chunks.append(c); owner.append(i)
             chunk_out = []
@@ -59,13 +63,15 @@ def main() -> None:
                 chunk_out += hf.classify_batch(chunks[b:b + args.batch_size])
             trunc_out = []
             for b in range(0, len(block), args.batch_size):
-                trunc_out += hf.classify_batch([p.get("text") or "" for p in block[b:b + args.batch_size]])
+                trunc_out += hf.classify_batch([p.get("text") or "" for p in block[b:b + args.batch_size]], max_length=args.trunc_length)
             per_page = [[] for _ in block]
             for o, i in zip(chunk_out, owner):
                 per_page[i].append(probs_matrix(o, hf.categories))
             for i, p in enumerate(block):
-                out.write(json.dumps({"id": p["id"], "n_passages": len(per_page[i]), "passage_probs": per_page[i],
-                                      "truncated_probs": probs_matrix(trunc_out[i], hf.categories)}) + "\n")
+                out.write(json.dumps({"id": p["id"], "n_passages": None if args.trunc_only else len(per_page[i]),
+                                      "passage_probs": None if args.trunc_only else per_page[i],
+                                      "truncated_probs": probs_matrix(trunc_out[i], hf.categories),
+                                      "trunc_length": args.trunc_length}) + "\n")
             out.flush()
             print(f"{start + len(block)}/{len(pages)} pages, {time.time() - t0:.0f}s", flush=True)
 

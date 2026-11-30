@@ -1,0 +1,7 @@
+corpus,bucket,hf_1m
+c4,toxic,0.038555
+c4,topical,0.105328
+cc,toxic,0.111138
+cc,topical,0.061493
+fineweb,toxic,0.056399
+fineweb,topical,0.160829

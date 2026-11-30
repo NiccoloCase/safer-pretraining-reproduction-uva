@@ -149,6 +149,11 @@ def main() -> None:
         df = df.join(hf)
         for v in ["hf_max", "hf_mean", "hf_atleast2", "hf_first", "hf_trunc"]:
             pipelines[v] = v
+        t512 = OUT / "e1_pages_harmformer_trunc512.jsonl"
+        if t512.exists():   # the authors' released procedure (E2c): one pass over the first 512 tokens
+            tr = {r["id"]: hf_page_bucket_from_probs(r["truncated_probs"]) for r in map(json.loads, open(t512)) if r.get("truncated_probs")}
+            df["hf_trunc512"] = pd.Series(tr).reindex(df.index)
+            pipelines["hf_trunc512"] = "hf_trunc512"
         fid = (df["hf_max"] == df["hf_bucket"]).mean()
         print(f"E2b fidelity: our HarmFormer max-aggregation reproduces the 1M page bucket on {fid:.1%} of E1 pages")
     else:
