@@ -37,7 +37,7 @@ env = {
     "VLLM_MAX_MODEL_LEN": str(cfg["max_model_len"]), "VLLM_TP": str(cfg["gpus"]),
     "VLLM_SERVER_EXTRA_JSON": json.dumps(server), "VLLM_EXTRA_BODY": json.dumps(cfg.get("extra_body", {})),
     "TTP_MERGE_SYSTEM": "1" if audit["needs_merge"] else "0",
-    "TEMPERATURE": str(cfg.get("temperature", 0.0)), "ORIGINAL": cfg["original"],
+    "TEMPERATURE": str(cfg.get("temperature", 0.0)), "ORIGINAL": cfg.get("original") or "",
 }
 env.update(cfg.get("env", {}))   # per-model environment, e.g. attention backend
 for k, v in env.items(): print(f"export {k}={shlex.quote(v)}")
@@ -62,5 +62,7 @@ for attempt in 1 2 3; do
     echo "attempt $attempt incomplete; restarting vLLM and rerunning"
     kill $VLLM_PID 2>/dev/null || true; wait $VLLM_PID 2>/dev/null || true
 done
-python auxiliary/stats/paired_bootstrap.py "output/ttp_eval/$ORIGINAL.csv" "output/ttp_eval/$TITLE.csv" \
-    --out "output/ttp_eval/table1_vllm/${KEY}_vs_original.json"
+if [[ -n "$ORIGINAL" ]]; then   # rows added in the rerun (no original Table 1 run) have no comparison
+    python auxiliary/stats/paired_bootstrap.py "output/ttp_eval/$ORIGINAL.csv" "output/ttp_eval/$TITLE.csv" \
+        --out "output/ttp_eval/table1_vllm/${KEY}_vs_original.json"
+fi

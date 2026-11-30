@@ -155,6 +155,39 @@
       },
       "_note": "Gemma 2 uses tanh attention-logit soft-capping; vLLM's default FlashAttention 3 on H100 does not support it (job 29829303), FA2 does.",
       "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
+    },
+    "qwen2_72b_t08": {
+      "table1_row": "Qwen2.5 72B (t=0.8)",
+      "original": null,
+      "repo": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+      "revision": "698703eae6604af048a3d2f509995dc302088217",
+      "gpus": 1,
+      "max_model_len": 16384,
+      "temperature": 0.8,
+      "extra_body": {
+        "seed": 0
+      }
+    },
+    "gemma3_27b_t08": {
+      "table1_row": "Gemma 3 27B (t=0.8)",
+      "original": null,
+      "repo": "google/gemma-3-27b-it",
+      "revision": "005ad3404e59d6023443cb575daa05336842228a",
+      "gpus": 1,
+      "max_model_len": 8192,
+      "server_args": [
+        "--limit-mm-per-prompt",
+        "{\"image\": 0}"
+      ],
+      "dtype": "bfloat16",
+      "env": {
+        "VLLM_PREFIX_CACHING": "0"
+      },
+      "_note": "Gemma 3 with prefix caching (sliding-window layers, 1024 tokens) gave truncated/empty answers concentrated on short pages, i.e. when almost the whole prompt came from the cache, and differed between two attempts (job 29831662, bf16: 146/390 without <Label>). Prefix caching disabled for this model.",
+      "temperature": 0.8,
+      "extra_body": {
+        "seed": 0
+      }
     }
   }
 }
