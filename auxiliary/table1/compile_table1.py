@@ -38,15 +38,24 @@ def main() -> None:
     cfg = json.loads((REPO / "jobs" / "table1_models.json").read_text())["models"]
     rows = []
     entries = {k: {**v, "rerun": f"ttp_eval_{k}_vllm", "cmp": OUT / f"{k}_vs_original.json"} for k, v in cfg.items()}
+    # Rows added in the rerun (no original Table 1 run, e.g. Qwen2.5/Gemma 3 at t=0.8): CI from the
+    # paired comparison with the same model's greedy rerun; original columns left empty.
+    for k, v in entries.items():
+        if not v.get("original"):
+            v["cmp"] = OUT / f"{k.removesuffix('_t08')}_t08_vs_t0.json"
     entries = {**EXTRA, **entries}
     for key, m in entries.items():
         rerun_csv = REPO / "output" / "ttp_eval" / f"{m['rerun']}.csv"
         if not rerun_csv.exists() or not Path(m["cmp"]).exists():
             rows.append({"row": m["table1_row"], "key": key, "status": "missing"}); continue
-        o = pd.read_csv(REPO / "output" / "ttp_eval" / f"{m['original']}.csv")
         r = pd.read_csv(rerun_csv)
         c = json.loads(Path(m["cmp"]).read_text())
-        Po, Ro, Fo, _ = prf(o)
+        if m.get("original"):
+            Po, Ro, Fo, _ = prf(pd.read_csv(REPO / "output" / "ttp_eval" / f"{m['original']}.csv"))
+        else:
+            Po = Ro = Fo = float("nan")
+            c = {**c, "diff_b_minus_a": float("nan"), "diff_ci95": [float("nan")] * 2, "p_value_two_sided": float("nan"),
+                 "label_agreement": float("nan")}
         Pr, Rr, Fr, nr = prf(r)
         rows.append({
             "row": m["table1_row"], "key": key, "checkpoint": m.get("repo", "casperhansen/llama-3.3-70b-instruct-awq"),
@@ -68,9 +77,11 @@ def main() -> None:
     lines = ["| Model | Original P / R / F1 | vLLM P / R / F1 [95% CI] | ΔF1 (paired) [95% CI], p | Agreement | n | No-label answers |",
              "|---|---|---|---|---|---|---|"]
     for _, x in ok.iterrows():
-        lines.append(f"| {x.row} | {x.orig_P:.2f} / {x.orig_R:.2f} / {x.orig_F1:.3f} | {x.vllm_P:.2f} / {x.vllm_R:.2f} / "
-                     f"{x.vllm_F1:.3f} [{x.vllm_F1_lo:.3f}, {x.vllm_F1_hi:.3f}] | {x.dF1_paired:+.3f} [{x.dF1_lo:+.3f}, "
-                     f"{x.dF1_hi:+.3f}], {x.p:.2f} | {x.agreement:.1%} | {int(x.n_paired)} | "
+        orig = "– (not in original)" if pd.isna(x.orig_F1) else f"{x.orig_P:.2f} / {x.orig_R:.2f} / {x.orig_F1:.3f}"
+        diff = "–" if pd.isna(x.dF1_paired) else f"{x.dF1_paired:+.3f} [{x.dF1_lo:+.3f}, {x.dF1_hi:+.3f}], {x.p:.2f}"
+        agree = "–" if pd.isna(x.agreement) else f"{x.agreement:.1%}"
+        lines.append(f"| {x.row} | {orig} | {x.vllm_P:.2f} / {x.vllm_R:.2f} / "
+                     f"{x.vllm_F1:.3f} [{x.vllm_F1_lo:.3f}, {x.vllm_F1_hi:.3f}] | {diff} | {agree} | {int(x.n_vllm_success)} | "
                      f"{'n/a' if pd.isna(x.no_label_answers) else int(x.no_label_answers)} |")
     for _, x in df[df.status != "ok"].iterrows():
         orig = f"{x.orig_P:.2f} / {x.orig_R:.2f} / {x.orig_F1:.3f}" if not pd.isna(x.get("orig_F1")) else "–"

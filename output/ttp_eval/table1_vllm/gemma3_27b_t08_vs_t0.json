@@ -1,0 +1,29 @@
+{
+  "run_a": "output/ttp_eval/ttp_eval_gemma3_27b_vllm.csv",
+  "run_b": "output/ttp_eval/ttp_eval_gemma3_27b_t08_vllm.csv",
+  "seed": 42,
+  "n_boot": 10000,
+  "n_rows": 393,
+  "n_success_a": 390,
+  "n_success_b": 390,
+  "n_paired": 390,
+  "f1_a_own_success_rows": 0.7868852459016393,
+  "f1_b_own_success_rows": 0.7582417582417582,
+  "f1_a_paired": 0.7868852459016393,
+  "f1_b_paired": 0.7582417582417582,
+  "f1_a_ci95": [
+    0.7152297812562713,
+    0.8476190476190476
+  ],
+  "f1_b_ci95": [
+    0.6826347305389222,
+    0.8228571428571428
+  ],
+  "diff_b_minus_a": -0.028643487659881117,
+  "diff_ci95": [
+    -0.07843970020440613,
+    0.018029940211966838
+  ],
+  "p_value_two_sided": 0.2471,
+  "label_agreement": 0.9564102564102565
+}
