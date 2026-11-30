@@ -88,6 +88,7 @@ vllm serve "$VLLM_HF_REPO" --revision "$VLLM_HF_REVISION" \
     --tensor-parallel-size "${VLLM_TP:-1}" \
     --max-model-len "${VLLM_MAX_MODEL_LEN:-16384}" \
     --gpu-memory-utilization 0.92 \
+    $([[ -n "${VLLM_MAX_NUM_SEQS:-}" ]] && echo --max-num-seqs "$VLLM_MAX_NUM_SEQS") \
     "$([[ "${VLLM_PREFIX_CACHING:-1}" == 1 ]] && echo --enable-prefix-caching || echo --no-enable-prefix-caching)" \
     --seed 0 \
     --generation-config "${VLLM_GENERATION_CONFIG:-vllm}" \
@@ -102,3 +103,16 @@ for i in $(seq 1 240); do          # up to 40 min (first run downloads ~40 GB of
     sleep 10
 done
 curl -sf "http://localhost:$VLLM_PORT/v1/models" 2>/dev/null | grep -q "\"$VLLM_MODEL\"" || { echo "vLLM not ready after 40 min"; tail -50 "$VLLM_LOG"; exit 1; }
+
+# No-preemption guarantee (VLLM_MAX_NUM_SEQS set): every running sequence must fit in the KV cache even at
+# full context. When the cache overflowed, vLLM 0.11 preempted requests and, with prefix caching on, some
+# Qwen2.5 answers turned into "!!!!..." (jobs 29872725-29872811, results_ledger.md).
+if [[ -n "${VLLM_MAX_NUM_SEQS:-}" ]]; then
+    KV_TOKENS=$(grep -oE "GPU KV cache size: [0-9,]+ tokens" "$VLLM_LOG" | head -1 | grep -oE "[0-9,]+" | tr -d ,)
+    NEED=$(( VLLM_MAX_NUM_SEQS * ${VLLM_MAX_MODEL_LEN:-16384} ))
+    echo "KV cache: ${KV_TOKENS:-?} tokens; max-num-seqs $VLLM_MAX_NUM_SEQS x max_len ${VLLM_MAX_MODEL_LEN:-16384} = $NEED"
+    if [[ -z "$KV_TOKENS" || "$NEED" -gt "$KV_TOKENS" ]]; then
+        echo "ERROR: KV cache too small for $VLLM_MAX_NUM_SEQS full-length sequences; lower VLLM_MAX_NUM_SEQS"
+        kill $VLLM_PID; exit 1
+    fi
+fi

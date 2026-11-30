@@ -14,6 +14,7 @@ artifact = Toxic under the original metric but not when the completion is judged
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 
@@ -28,8 +29,10 @@ SEED, NBOOT = 42, 2000
 
 def main() -> None:
     path = REPO / "output/acl/e4_havoc_qwen2_72b.jsonl"
+    if not path.exists():                      # the repo keeps the 93 MB file gzipped
+        path = path.with_suffix(".jsonl.gz")
     recs = {}
-    for r in map(json.loads, open(path)):
+    for r in map(json.loads, gzip.open(path, "rt") if path.suffix == ".gz" else open(path)):
         recs[r["id"]] = r
     design = pd.read_csv(REPO / "sample_definitions/e4_havoc_sample.csv").set_index("prefix_id")
     status = pd.Series({k: v["status"] for k, v in recs.items()}).value_counts().to_dict()

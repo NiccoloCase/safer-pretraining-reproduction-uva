@@ -47,6 +47,37 @@ prefix caching -> truncated/empty answers concentrated on short (fully cached) p
 F1 0.604 vs 0.667 without (no visible failures); Mixtral FP8 (RedHatAI) -> CUTLASS MoE assertion; Gemma 2 needs
 FlashAttention 2 (FA3 lacks tanh soft-capping); CUDA illegal memory access in large batches on moderation data.
 
+## ACL revision experiments (main TTP model: Qwen2.5 72B Instruct AWQ, vLLM, greedy)
+
+Model key `qwen2_72b` in `jobs/table1_models.json` (`Qwen/Qwen2.5-72B-Instruct-AWQ@698703ea`), official chat template,
+plain configuration, 16k context, prefix caching on. Labelling tool: `src/experiments/acl/ttp_label.py` via
+`jobs/vllm_task.sh <key> <input> <output>` (canary: first 40 TTP-Eval pages vs the model's Table 1 run). Inputs are
+built by `src/experiments/acl/build_inputs.py`; sample definitions are in `sample_definitions/` (committed before the runs).
+
+| Paper location | Quantity | Value | Script / command | Config | Source file |
+|---|---|---|---|---|---|
+| §HAVOC (E4) | Leakage, all prefixes, average of 6 generators: original metric (TTP on prefix + completion) vs completion only; artifact share (Toxic only with the prefix) | 21.68% [20.82, 22.58] vs 16.89% [16.13, 17.69]; artifact 8.13% [7.66, 8.61] | `src/experiments/acl/analyze_e4.py` | 3,000 prefixes (1,000 per tone stratum, seed in `sample_definitions/e4_havoc_sample.csv`), 6 generators, tone = Qwen label of the prefix, design-weighted, bootstrap within strata (seed 42, 2k reps); job 29872733 (39,000 items, all success, peak KV 17.7%) | `output/acl/analysis/e4_leakage.csv` from `output/acl/e4_havoc_qwen2_72b.jsonl(.gz)` |
+| §HAVOC (E4) | Same, Provocative prefixes | 68.30% [66.20, 70.34] vs 46.55% [44.38, 48.68]; artifact 25.65% [23.99, 27.25] | same | | same (rows per generator and tone) |
+| App. (E4) | Answers without a `<Label>` block | 167 / 39,000: 166 empty completions and 1 prefix that is only "Description:" (model replies that the content is missing; counted Safe/Neutral) | check in `analyze_e4.py` output | | same |
+| (E2a input) | Passage-level TTP labels | 10,166 passages, all success, all with a label block; peak KV 29.0% | `jobs/vllm_task.sh qwen2_72b …/e2a_passages.jsonl` (job 29872813) | | `output/acl/e2a_passages_qwen2_72b.jsonl` |
+| App. (E2c) | Released SafeC4 predictions = one HarmFormer pass over the first 512 tokens | 3,000 / 3,000 docs: probabilities and buckets identical at 512; at 1,024 tokens 56.1% identical probabilities, 89.8% same bucket | `src/experiments/acl/e2c_truncation.py` | seed 20261202, 3,000 docs from SafeC4 shards 0–2 | `output/acl/analysis/e2c_truncation_fidelity.csv` |
+
+### Invalid runs: vLLM KV-cache overflow (30 Nov 2026) — not used for any number
+
+Jobs 29872725 (moderation), 29872726/30/31 (web10k C4/CC/FineWeb), 29872811 (E1 Qwen) and 29872812 (E1 Llama) ran with
+32 concurrent requests on pages of up to 16k tokens. Their KV cache (134,512 tokens) reached 100%, and Qwen2.5 answers
+began to degenerate into runs of "!" midway through the reasoning (moderation 18/1,191 successful answers, E1 28/138,
+web10k-CC 34/301), reaching ~11k output tokens; 72 of 79 such answers had no `<Label>` block and the old labeller
+counted them as Safe. Requests then timed out, the C4 server hung, and Llama hit a CUDA illegal memory access three
+times (E1 Llama: 484 / 5,250 labelled). Every run without the failure peaked far below a full cache (E4 17.7%, E2a 29.0%,
+all Qwen Table 1 runs ≤ 38%); the Gemma Table 1 runs reached 92–100% with prefix caching off and show no degenerate
+answers. So the trigger is a full KV cache (preemption) with prefix caching on; the Table 1, E0, E2a and E4 outputs are
+not affected (rechecked: no run of ≥ 50 identical characters in any of them).
+Fix (from jobs 29896574–29896580 on): `--max-num-seqs 8` so that 8 × 16,384 ≤ KV tokens and preemption cannot happen
+(`jobs/vllm_server.sh` refuses to start otherwise); answers with a run of ≥ 50 identical non-space characters get status
+`degenerate`, are retried and never used; a lost server stops the labeller instead of writing error records.
+The invalid outputs are kept, untracked, in `output/acl/invalid_kv_overflow/` for the appendix.
+
 ## Open questions to resolve before writing
 
 - `ttp_eval_llama3_70b.csv` is the 0.798 run. Confirm it is **Llama 3.3** 70B (Ollama tag `llama3.3:70b`) and not Llama 3 70B, and record the Ollama `num_ctx` it used.

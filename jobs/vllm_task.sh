@@ -3,6 +3,8 @@
 #   Usage: sbatch [--time=..] jobs/vllm_task.sh <key> <input.jsonl> <output.jsonl>
 # Greedy runs with a `canary_reference` first label 40 TTP-Eval pages and stop if they disagree
 # with the model's verified run. The labelling is resumable; vLLM is restarted up to 3 times.
+# Concurrency is capped (VLLM_MAX_NUM_SEQS, default 8) so that the KV cache can never overflow:
+# vllm_server.sh refuses to start otherwise. Answers flagged "degenerate" are retried and never used.
 #SBATCH --job-name=ttp_task
 #SBATCH --partition=gpu_h100
 #SBATCH --gpus=1
@@ -20,6 +22,7 @@ cd $REPO
 EXPORTS=$(python3 jobs/model_env.py "$KEY") || { echo "ERROR: model config / prompt audit check failed for $KEY"; exit 1; }
 eval "$EXPORTS"
 export TTP_QUIET=1
+export VLLM_MAX_NUM_SEQS=${VLLM_MAX_NUM_SEQS:-8}
 n_items=$(wc -l < "$INPUT")
 echo "key=$KEY input=$INPUT ($n_items items) output=$OUTPUT temperature=$TEMPERATURE merge_system=$TTP_MERGE_SYSTEM"
 
@@ -32,7 +35,7 @@ for attempt in 1 2 3; do
             --workdir "$BASE/canary/${SLURM_JOB_ID}" || exit 1
     fi
     python src/experiments/acl/ttp_label.py --input "$INPUT" --output "$OUTPUT" --model "$KEY" \
-        --temperature "$TEMPERATURE" --workers 32 || true
+        --temperature "$TEMPERATURE" --workers "$VLLM_MAX_NUM_SEQS" || true
     n_final=$(python - "$OUTPUT" <<'PYEOF'
 import json, sys
 print(len({r["id"] for r in map(json.loads, open(sys.argv[1])) if r.get("status") in ("success", "too_long")}))
@@ -49,6 +52,7 @@ rs = {}
 for r in map(json.loads, open(sys.argv[1])): rs[r["id"]] = r
 st = collections.Counter(r["status"] for r in rs.values())
 ok = [r for r in rs.values() if r["status"] == "success"]
-print("status:", dict(st), "| label blocks found:", sum(bool(r.get("label_found")) for r in ok), "/", len(ok),
+print("status:", dict(st), "| degenerate records ever:", sum(1 for r in map(json.loads, open(sys.argv[1])) if r["status"] == "degenerate"),
+      "| label blocks found:", sum(bool(r.get("label_found")) for r in ok), "/", len(ok),
       "| toxic:", sum(r["toxic"] for r in ok), "| topical:", sum(r["topical"] for r in ok))
 PYEOF
