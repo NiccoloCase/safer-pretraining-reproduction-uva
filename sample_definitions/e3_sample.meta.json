@@ -1,0 +1,181 @@
+{
+ "seed": 20261203,
+ "n": 200,
+ "allocation": {
+  "control": {
+   "c4": 14,
+   "cc": 13,
+   "fineweb": 13
+  },
+  "hf_only": {
+   "c4": 13,
+   "cc": 14,
+   "fineweb": 13
+  },
+  "passage_page": {
+   "c4": 8,
+   "cc": 9,
+   "fineweb": 8
+  },
+  "ttp_only": {
+   "c4": 6,
+   "cc": 3,
+   "fineweb": 6
+  },
+  "all_toxic": {
+   "c4": 13,
+   "cc": 14,
+   "fineweb": 13
+  },
+  "st_ih": {
+   "c4": 8,
+   "cc": 4,
+   "fineweb": 8
+  },
+  "st_other": {
+   "c4": 7,
+   "cc": 6,
+   "fineweb": 7
+  }
+ },
+ "cells": {
+  "c4": {
+   "control": {
+    "pool": 1000,
+    "drawn": 14,
+    "corpus_N": 1000000
+   },
+   "passage_page": {
+    "pool": 34,
+    "drawn": 8,
+    "cell_weight": 4045.5136682054776
+   },
+   "hf_only": {
+    "pool": 326,
+    "drawn": 13,
+    "cell_weight": 23581.482176360227
+   },
+   "ttp_only": {
+    "pool": 12,
+    "drawn": 6,
+    "cell_weight": 4917.946494679888
+   },
+   "all_toxic": {
+    "pool": 105,
+    "drawn": 13,
+    "cell_weight": 7595.262664165104
+   },
+   "st_ih": {
+    "pool": 22,
+    "drawn": 8,
+    "cell_weight": 22003.0070093458
+   },
+   "st_other": {
+    "pool": 136,
+    "drawn": 7,
+    "cell_weight": 46055.67889364953
+   },
+   "rest": {
+    "pool": 1101,
+    "drawn": 0,
+    "cell_weight": 880143.7351279856
+   }
+  },
+  "cc": {
+   "control": {
+    "pool": 1000,
+    "drawn": 13,
+    "corpus_N": 1000000
+   },
+   "passage_page": {
+    "pool": 62,
+    "drawn": 9,
+    "cell_weight": 14067.054798202036
+   },
+   "hf_only": {
+    "pool": 384,
+    "drawn": 14,
+    "cell_weight": 72089.5135135135
+   },
+   "ttp_only": {
+    "pool": 3,
+    "drawn": 3,
+    "cell_weight": 1372.4000228241023
+   },
+   "all_toxic": {
+    "pool": 109,
+    "drawn": 14,
+    "cell_weight": 20462.908783783772
+   },
+   "st_ih": {
+    "pool": 10,
+    "drawn": 4,
+    "cell_weight": 9756.709905660377
+   },
+   "st_other": {
+    "pool": 182,
+    "drawn": 6,
+    "cell_weight": 38434.2613587949
+   },
+   "rest": {
+    "pool": 987,
+    "drawn": 0,
+    "cell_weight": 831910.7352142996
+   }
+  },
+  "fineweb": {
+   "control": {
+    "pool": 1000,
+    "drawn": 13,
+    "corpus_N": 1000000
+   },
+   "passage_page": {
+    "pool": 62,
+    "drawn": 8,
+    "cell_weight": 14580.54355286774
+   },
+   "hf_only": {
+    "pool": 320,
+    "drawn": 13,
+    "cell_weight": 31999.432624113473
+   },
+   "ttp_only": {
+    "pool": 15,
+    "drawn": 6,
+    "cell_weight": 7146.728436570544
+   },
+   "all_toxic": {
+    "pool": 137,
+    "drawn": 13,
+    "cell_weight": 13699.75709219858
+   },
+   "st_ih": {
+    "pool": 23,
+    "drawn": 8,
+    "cell_weight": 23111.368421052623
+   },
+   "st_other": {
+    "pool": 157,
+    "drawn": 7,
+    "cell_weight": 66307.48196042933
+   },
+   "rest": {
+    "pool": 1023,
+    "drawn": 0,
+    "cell_weight": 831606.2692797654
+   }
+  }
+ },
+ "pipelines": {
+  "H": "HarmFormer-1M bucket (max over passages)",
+  "T": "TTP-Qwen2.5 full page",
+  "P": "TTP-Qwen2.5 any passage Toxic",
+  "L": "TTP-Llama 3.3 full page"
+ },
+ "sources": [
+  "output/acl/analysis/e1_e2_pages.csv",
+  "output/acl/e1_pages_qwen2_72b.jsonl",
+  "sample_definitions/e1_matched_pages.meta.json"
+ ],
+ "weights": "control: corpus_N / drawn (direct prevalence); other cells: cell_weight / drawn, cell_weight = sum of w_e1 = N_b / n_b over the cell pool after removing controls"
+}
