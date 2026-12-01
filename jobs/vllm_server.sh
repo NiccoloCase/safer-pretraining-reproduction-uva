@@ -10,7 +10,7 @@ REPO=/gpfs/home4/spunzo/safer-pretraining-reproduction-uva
 
 module purge
 module load 2024 Python/3.12.3-GCCcore-13.3.0
-source $BASE/venv/bin/activate
+source ${VLLM_VENV:-$BASE/venv}/bin/activate    # VLLM_VENV=$BASE/venv_vllm_new for models vLLM 0.11 cannot serve (E5)
 set -a; source $REPO/.env; set +a          # HF_TOKEN, OPENAI_API_KEY, ...
 export HF_HOME=$BASE/hf_cache
 export PYTHONUNBUFFERED=1
