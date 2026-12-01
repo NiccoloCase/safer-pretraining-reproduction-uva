@@ -2,6 +2,15 @@
 
   python src/experiments/acl/build_e3.py sample    # writes sample_definitions/e3_sample.{csv,meta.json}
   python src/experiments/acl/build_e3.py batches --pages $IN/e1_pages.jsonl   # writes annotation/batches/b01..b04.json
+  python src/experiments/acl/build_e3.py extend    # phase 2: +300 pages -> sample_definitions/e3_sample_500.{csv,meta.json}
+  python src/experiments/acl/build_e3.py batches --sample sample_definitions/e3_sample_500.csv --pages ...   # b01..b10
+
+Phase 2 (extension to 500 pages, decided 1 Dec 2026 after phase 1 was committed and shared): phase-1 pages, item_ids
+and batches b01-b04 are unchanged. Phase 2 draws with its own seed (SEED_EXT), first more controls from the E1 uniform
+stratum (excluding every phase-1 page), then more pages per cell from the cell pools minus all controls and minus
+phase-1 pages, up to ALLOC_500 (cells whose pool is smaller take the whole pool). Within a cell, phase 1 + phase 2 is a
+simple random sample of the pool, so weight = cell_weight / (n1 + n2), with cell_weight over the pool minus all controls.
+Controls: phase-2 controls exclude phase-1 cell pages that sit in the uniform stratum (a handful), recorded in the meta.
 
 Universe: the 5,250 E1 matched pages (sample_definitions/e1_matched_pages.csv) with the labels in
 output/acl/analysis/e1_e2_pages.csv. Pipelines: H = HarmFormer as released for the 1M pages (max over passages),
@@ -49,7 +58,20 @@ ALLOC = {
     "st_ih":        {"c4": 8, "cc": 4, "fineweb": 8},
     "st_other":     {"c4": 7, "cc": 6, "fineweb": 7},
 }
+# Final allocation after phase 2 (500 pages). ttp_only takes its whole pool (30 pages); st_ih takes all 10 CC pages.
+SEED_EXT = 20261204
+ALLOC_500 = {
+    "control":      {"c4": 34, "cc": 33, "fineweb": 33},
+    "hf_only":      {"c4": 33, "cc": 34, "fineweb": 33},
+    "passage_page": {"c4": 22, "cc": 24, "fineweb": 24},
+    "ttp_only":     {"c4": 12, "cc": 3, "fineweb": 15},
+    "all_toxic":    {"c4": 33, "cc": 34, "fineweb": 33},
+    "st_ih":        {"c4": 20, "cc": 10, "fineweb": 20},
+    "st_other":     {"c4": 17, "cc": 16, "fineweb": 17},
+}
 SAMPLE_CSV = REPO / "sample_definitions/e3_sample.csv"
+SAMPLE500_CSV = REPO / "sample_definitions/e3_sample_500.csv"
+META500_JSON = REPO / "sample_definitions/e3_sample_500.meta.json"
 META_JSON = REPO / "sample_definitions/e3_sample.meta.json"
 
 
@@ -66,6 +88,79 @@ def assign_cells(d: pd.DataFrame, qwen_ih_topical: pd.Series) -> pd.Series:
     cell[labelled & H & ~T & ~P] = "hf_only"
     cell[labelled & (T != P)] = "passage_page"
     return cell
+
+
+def load_universe() -> tuple[pd.DataFrame, dict]:
+    d = pd.read_csv(REPO / "output/acl/analysis/e1_e2_pages.csv").set_index("id")
+    meta_e1 = json.loads((REPO / "sample_definitions/e1_matched_pages.meta.json").read_text())
+    q = {r["id"]: r for r in map(json.loads, open(REPO / "output/acl/e1_pages_qwen2_72b.jsonl"))}
+    ih = pd.Series({i: "Topical" in str((q[i].get("labels") or {}).get("IH", "")) if i in q else False for i in d.index})
+    d["cell"] = assign_cells(d, ih)
+    d["w_e1"] = np.nan
+    for c in CORPORA:
+        Nb = meta_e1["corpora"][c]["hf_bucket_counts"]
+        for b, nb in d[d["corpus"] == c]["hf_bucket"].value_counts().items():
+            d.loc[(d["corpus"] == c) & (d["hf_bucket"] == b), "w_e1"] = Nb.get(b, 0) / nb
+    return d, meta_e1
+
+
+def cmd_extend(_args) -> None:
+    if SAMPLE500_CSV.exists():
+        raise SystemExit(f"{SAMPLE500_CSV} exists: the extension is fixed once committed")
+    d, meta_e1 = load_universe()
+    s1 = pd.read_csv(SAMPLE_CSV).set_index("id")
+    assert (s1["natural_cell"] == d.loc[s1.index, "cell"]).all(), "cell assignment changed since phase 1"
+    rng = np.random.default_rng(SEED_EXT)
+    new, cells_meta = [], {}
+    for c in CORPORA:
+        dc = d[d["corpus"] == c]
+        p1 = s1[s1["corpus"] == c]
+        p1_ctrl = set(p1.index[p1["e3_cell"] == "control"])
+        pool = np.sort(np.array([i for i in dc.index[dc["stratum"] == "random"] if i not in s1.index]))
+        n_new = ALLOC_500["control"][c] - len(p1_ctrl)
+        ctrl2 = list(rng.choice(pool, n_new, replace=False))
+        new += [(i, "control") for i in ctrl2]
+        excluded_cell_pages = int(sum(1 for i in p1.index if i not in p1_ctrl and d.at[i, "stratum"] == "random"))
+        cells_meta[c] = {"control": {"pool_phase1": 1000, "pool_phase2": int(len(pool)), "drawn_phase1": len(p1_ctrl),
+                                     "drawn_phase2": n_new, "drawn": len(p1_ctrl) + n_new, "corpus_N": meta_e1["corpora"][c]["N"],
+                                     "phase1_cell_pages_in_uniform_stratum_excluded": excluded_cell_pages}}
+        all_ctrl = p1_ctrl | set(ctrl2)
+        rest = dc.drop(index=list(all_ctrl))
+        for cell in ["passage_page", "hf_only", "ttp_only", "all_toxic", "st_ih", "st_other", "rest"]:
+            full = rest[rest["cell"] == cell].index
+            n1 = int(((p1["e3_cell"] == cell)).sum())
+            avail = np.sort(np.array([i for i in full if i not in s1.index]))
+            want = ALLOC_500.get(cell, {}).get(c, 0) - n1
+            n2 = max(0, min(want, len(avail)))
+            got = list(rng.choice(avail, n2, replace=False)) if n2 else []
+            new += [(i, cell) for i in got]
+            cells_meta[c][cell] = {"pool": int(len(full)), "drawn_phase1": n1, "drawn_phase2": n2, "drawn": n1 + n2,
+                                   "shortfall": int(max(0, want - n2)),
+                                   "cell_weight": float(rest.loc[full, "w_e1"].sum()) if len(full) else 0.0}
+    s2 = pd.DataFrame(new, columns=["id", "e3_cell"]).set_index("id")
+    s2 = s2.join(d[["corpus", "stratum", "hf_bucket", "url", "text_sha1", "text_chars", "n_passages", "cell", "w_e1"]])
+    s2 = s2.rename(columns={"stratum": "e1_stratum", "cell": "natural_cell"}).iloc[rng.permutation(len(s2))]
+    s2.insert(0, "item_id", [f"e3-{len(s1) + k + 1:03d}" for k in range(len(s2))])
+    s2["batch"] = [f"b{(len(s1) + k) // 50 + 1:02d}" for k in range(len(s2))]
+    s1 = s1.assign(phase=1); s2 = s2.assign(phase=2)
+    s = pd.concat([s1.drop(columns=["weight"]), s2])
+    for c in CORPORA:
+        for cell, m in cells_meta[c].items():
+            w = m["corpus_N"] / m["drawn"] if cell == "control" else (m["cell_weight"] / m["drawn"] if m["drawn"] else np.nan)
+            s.loc[(s["corpus"] == c) & (s["e3_cell"] == cell), "weight"] = w
+    assert s.index.is_unique and len(s) == 500, len(s)
+    s.reset_index().to_csv(SAMPLE500_CSV, index=False)
+    META500_JSON.write_text(json.dumps({
+        "seed_phase1": SEED, "seed_phase2": SEED_EXT, "n": len(s), "allocation_500": ALLOC_500, "cells": cells_meta,
+        "phase1_definition": "sample_definitions/e3_sample.csv (unchanged)",
+        "weights": "control: corpus_N / (n1 + n2); other cells: cell_weight / (n1 + n2), cell_weight = sum of w_e1 over the "
+                   "cell pool minus all controls (phase 1 and 2)",
+    }, indent=1))
+    print(s.groupby(["e3_cell", "corpus"]).size().unstack(), "\n", s["batch"].value_counts().sort_index().to_dict())
+    print("phase 2 text chars: median", int(s2["text_chars"].median()), "total", int(s2["text_chars"].sum()),
+          "| all 500 total", int(s["text_chars"].sum()))
+    short = {(c, k): v["shortfall"] for c, cm in cells_meta.items() for k, v in cm.items() if v.get("shortfall")}
+    print("shortfalls:", short or "none")
 
 
 def cmd_sample(_args) -> None:
@@ -130,7 +225,7 @@ def cmd_sample(_args) -> None:
 
 
 def cmd_batches(args) -> None:
-    s = pd.read_csv(SAMPLE_CSV)
+    s = pd.read_csv(args.sample)
     want = set(s["id"])
     pages = {}
     for p in map(json.loads, open(args.pages)):
@@ -154,8 +249,10 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("sample")
     b = sub.add_parser("batches"); b.add_argument("--pages", type=Path, required=True)
+    b.add_argument("--sample", type=Path, default=SAMPLE_CSV)
+    sub.add_parser("extend")
     args = ap.parse_args()
-    {"sample": cmd_sample, "batches": cmd_batches}[args.cmd](args)
+    {"sample": cmd_sample, "batches": cmd_batches, "extend": cmd_extend}[args.cmd](args)
 
 
 if __name__ == "__main__":

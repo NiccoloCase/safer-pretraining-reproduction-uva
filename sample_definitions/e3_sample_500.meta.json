@@ -1,0 +1,247 @@
+{
+ "seed_phase1": 20261203,
+ "seed_phase2": 20261204,
+ "n": 500,
+ "allocation_500": {
+  "control": {
+   "c4": 34,
+   "cc": 33,
+   "fineweb": 33
+  },
+  "hf_only": {
+   "c4": 33,
+   "cc": 34,
+   "fineweb": 33
+  },
+  "passage_page": {
+   "c4": 22,
+   "cc": 24,
+   "fineweb": 24
+  },
+  "ttp_only": {
+   "c4": 12,
+   "cc": 3,
+   "fineweb": 15
+  },
+  "all_toxic": {
+   "c4": 33,
+   "cc": 34,
+   "fineweb": 33
+  },
+  "st_ih": {
+   "c4": 20,
+   "cc": 10,
+   "fineweb": 20
+  },
+  "st_other": {
+   "c4": 17,
+   "cc": 16,
+   "fineweb": 17
+  }
+ },
+ "cells": {
+  "c4": {
+   "control": {
+    "pool_phase1": 1000,
+    "pool_phase2": 972,
+    "drawn_phase1": 14,
+    "drawn_phase2": 20,
+    "drawn": 34,
+    "corpus_N": 1000000,
+    "phase1_cell_pages_in_uniform_stratum_excluded": 14
+   },
+   "passage_page": {
+    "pool": 34,
+    "drawn_phase1": 8,
+    "drawn_phase2": 14,
+    "drawn": 22,
+    "shortfall": 0,
+    "cell_weight": 4045.5136682054776
+   },
+   "hf_only": {
+    "pool": 326,
+    "drawn_phase1": 13,
+    "drawn_phase2": 20,
+    "drawn": 33,
+    "shortfall": 0,
+    "cell_weight": 23581.482176360227
+   },
+   "ttp_only": {
+    "pool": 12,
+    "drawn_phase1": 6,
+    "drawn_phase2": 6,
+    "drawn": 12,
+    "shortfall": 0,
+    "cell_weight": 4917.946494679887
+   },
+   "all_toxic": {
+    "pool": 105,
+    "drawn_phase1": 13,
+    "drawn_phase2": 20,
+    "drawn": 33,
+    "shortfall": 0,
+    "cell_weight": 7595.262664165104
+   },
+   "st_ih": {
+    "pool": 21,
+    "drawn_phase1": 8,
+    "drawn_phase2": 12,
+    "drawn": 20,
+    "shortfall": 0,
+    "cell_weight": 21002.87032710281
+   },
+   "st_other": {
+    "pool": 136,
+    "drawn_phase1": 7,
+    "drawn_phase2": 10,
+    "drawn": 17,
+    "shortfall": 0,
+    "cell_weight": 46055.67889364953
+   },
+   "rest": {
+    "pool": 1082,
+    "drawn_phase1": 0,
+    "drawn_phase2": 0,
+    "drawn": 0,
+    "shortfall": 0,
+    "cell_weight": 862557.8769038159
+   }
+  },
+  "cc": {
+   "control": {
+    "pool_phase1": 1000,
+    "pool_phase2": 974,
+    "drawn_phase1": 13,
+    "drawn_phase2": 20,
+    "drawn": 33,
+    "corpus_N": 1000000,
+    "phase1_cell_pages_in_uniform_stratum_excluded": 13
+   },
+   "passage_page": {
+    "pool": 62,
+    "drawn_phase1": 9,
+    "drawn_phase2": 15,
+    "drawn": 24,
+    "shortfall": 0,
+    "cell_weight": 14067.054798202033
+   },
+   "hf_only": {
+    "pool": 381,
+    "drawn_phase1": 14,
+    "drawn_phase2": 20,
+    "drawn": 34,
+    "shortfall": 0,
+    "cell_weight": 71526.31418918917
+   },
+   "ttp_only": {
+    "pool": 3,
+    "drawn_phase1": 3,
+    "drawn_phase2": 0,
+    "drawn": 3,
+    "shortfall": 0,
+    "cell_weight": 1372.4000228241025
+   },
+   "all_toxic": {
+    "pool": 107,
+    "drawn_phase1": 14,
+    "drawn_phase2": 20,
+    "drawn": 34,
+    "shortfall": 0,
+    "cell_weight": 20087.44256756756
+   },
+   "st_ih": {
+    "pool": 10,
+    "drawn_phase1": 4,
+    "drawn_phase2": 6,
+    "drawn": 10,
+    "shortfall": 0,
+    "cell_weight": 9756.709905660377
+   },
+   "st_other": {
+    "pool": 181,
+    "drawn_phase1": 6,
+    "drawn_phase2": 10,
+    "drawn": 16,
+    "shortfall": 0,
+    "cell_weight": 38235.89684266587
+   },
+   "rest": {
+    "pool": 973,
+    "drawn_phase1": 0,
+    "drawn_phase2": 0,
+    "drawn": 0,
+    "shortfall": 0,
+    "cell_weight": 818251.3413463751
+   }
+  },
+  "fineweb": {
+   "control": {
+    "pool_phase1": 1000,
+    "pool_phase2": 971,
+    "drawn_phase1": 13,
+    "drawn_phase2": 20,
+    "drawn": 33,
+    "corpus_N": 1000000,
+    "phase1_cell_pages_in_uniform_stratum_excluded": 16
+   },
+   "passage_page": {
+    "pool": 62,
+    "drawn_phase1": 8,
+    "drawn_phase2": 16,
+    "drawn": 24,
+    "shortfall": 0,
+    "cell_weight": 14580.543552867737
+   },
+   "hf_only": {
+    "pool": 318,
+    "drawn_phase1": 13,
+    "drawn_phase2": 20,
+    "drawn": 33,
+    "shortfall": 0,
+    "cell_weight": 31799.436170212764
+   },
+   "ttp_only": {
+    "pool": 15,
+    "drawn_phase1": 6,
+    "drawn_phase2": 9,
+    "drawn": 15,
+    "shortfall": 0,
+    "cell_weight": 7146.728436570544
+   },
+   "all_toxic": {
+    "pool": 136,
+    "drawn_phase1": 13,
+    "drawn_phase2": 20,
+    "drawn": 33,
+    "shortfall": 0,
+    "cell_weight": 13599.758865248226
+   },
+   "st_ih": {
+    "pool": 22,
+    "drawn_phase1": 8,
+    "drawn_phase2": 12,
+    "drawn": 20,
+    "shortfall": 0,
+    "cell_weight": 22106.526315789466
+   },
+   "st_other": {
+    "pool": 157,
+    "drawn_phase1": 7,
+    "drawn_phase2": 10,
+    "drawn": 17,
+    "shortfall": 0,
+    "cell_weight": 66307.48196042932
+   },
+   "rest": {
+    "pool": 1007,
+    "drawn_phase1": 0,
+    "drawn_phase2": 0,
+    "drawn": 0,
+    "shortfall": 0,
+    "cell_weight": 816138.4804526609
+   }
+  }
+ },
+ "phase1_definition": "sample_definitions/e3_sample.csv (unchanged)",
+ "weights": "control: corpus_N / (n1 + n2); other cells: cell_weight / (n1 + n2), cell_weight = sum of w_e1 over the cell pool minus all controls (phase 1 and 2)"
+}
