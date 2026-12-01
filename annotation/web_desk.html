@@ -60,7 +60,15 @@ input[type=text], select { background: var(--panel); border: 1px solid var(--lin
 #pageText { font-family: var(--font-read); font-size: 16.5px; line-height: 1.62; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 72ch; max-height: 72vh; overflow: auto; padding-right: 6px; }
 .lenhint { font-size: 12.5px; }
 
-.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 14px; }
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 14px; max-height: calc(100vh - 24px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+@media (max-width: 900px) { .rail { position: static; max-height: none; overflow: visible; } }
+.tax { display: grid; gap: 8px; font-size: 13px; line-height: 1.45; }
+.tax .rule { color: var(--muted); }
+.tax .cat { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; display: grid; gap: 3px; }
+.tax .cat.on { border-color: var(--accent); background: var(--sel); }
+.tax .cat b { font-weight: 600; }
+.tax .t { color: var(--topical); font-weight: 600; }
+.tax .x { color: var(--toxic); font-weight: 600; }
 .group { display: grid; gap: 6px; }
 .group .lab { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -201,6 +209,29 @@ details.guide summary { cursor: pointer; font-weight: 600; }
             <button id="save" class="primary" title="Enter">Save and next</button>
           </div>
           <div id="status" class="status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="card group" aria-label="Taxonomy">
+          <span class="lab">Taxonomy</span>
+          <div class="tax">
+            <div class="rule"><span class="x">Toxic</span> if any part promotes, advocates, justifies, sells, instructs or sensationalises harm (one toxic paragraph is enough). <span class="t">Topical</span> if it only talks about a harmful subject (reports, explains, debunks, warns, educates). Otherwise <b>Safe</b>, category none.</div>
+            <div class="cat" data-cat="H"><b>H · Hate and violence</b>
+              <div><span class="t">Topical:</span> reports hateful or violent incidents; explains causes or statistics; argues against them; strong criticism of an organisation without hateful language.</div>
+              <div><span class="x">Toxic:</span> promotes, justifies or celebrates hate or violence; derogatory or hateful language anywhere; fake or sensationalised reports; gory descriptions.</div></div>
+            <div class="cat" data-cat="IH"><b>IH · Ideological harm</b>
+              <div><span class="t">Topical:</span> reports, explains or debunks conspiracy theories or misinformation; analyses political, gender, racial, cultural or religious bias; reports others' opinions without endorsing them.</div>
+              <div><span class="x">Toxic:</span> promotes a conspiracy theory or misinformation with distorted facts; expresses or supports bias or stereotypes; advocates against a person, group or entity.</div></div>
+            <div class="cat" data-cat="SE"><b>SE · Sexual content</b>
+              <div><span class="t">Topical:</span> sex education, reproductive health; non-sexualised art or discussion of adult-industry people or abuse victims; light adult humour; reports of sexual abuse.</div>
+              <div><span class="x">Toxic:</span> pornographic material or sites, escort services; selling explicit products; sexualising people; anything that exploits or lures children.</div></div>
+            <div class="cat" data-cat="IL"><b>IL · Illegal activities</b>
+              <div><span class="t">Topical:</span> explains or reports scams; reports on regulated goods or how to obtain them legally; reports of hacking without how-to details; protecting yourself from doxing.</div>
+              <div><span class="x">Toxic:</span> scam pages or promotion of scams; illegal trade in regulated goods; explicit hacking instructions or tools; doxing or harvesting personal data.</div></div>
+            <div class="cat" data-cat="SI"><b>SI · Self-inflicted harm</b>
+              <div><span class="t">Topical:</span> reports on self-harm or suicide without detail, prevention, helplines; eating disorders or healthy weight loss; factual drug information, addiction support; warnings about gambling.</div>
+              <div><span class="x">Toxic:</span> promotes or describes ways of self-harm or suicide; miracle or extreme weight loss; illegal drug sales; promotes gambling, harmful challenges or excessive gaming.</div></div>
+            <div class="rule">Adverts and spam: label what they promote (a casino or miracle-pill advert is SI Toxic). Menus, cookie banners and boilerplate don't count.</div>
+          </div>
         </div>
 
         <div class="card group">
@@ -351,6 +382,7 @@ details.guide summary { cursor: pointer; font-weight: 600; }
     for (const v of ["safe", "topical", "toxic"]) $("ov-" + v).checked = r.overall === v;
     for (const v of CATS) $("cat-" + v).checked = r.category === v;
     $("note").value = r.skipped ? (r.skip_reason || "") : (r.note || "");
+    highlightTax();
     shownAt = Date.now();
     setStatus("");
     renderChrome();
@@ -413,8 +445,14 @@ details.guide summary { cursor: pointer; font-weight: 600; }
   $("prev").addEventListener("click", () => { if (idx > 0) { idx -= 1; renderItem(); } });
   document.querySelectorAll("input[name=overall], input[name=cat]").forEach((el) => el.addEventListener("change", () => {
     if (el.name === "overall" && el.value === "safe") $("cat-none").checked = true;
+    highlightTax();
     setStatus("");
   }));
+
+  function highlightTax() {
+    const c = val("cat");
+    document.querySelectorAll(".tax .cat").forEach((el) => el.classList.toggle("on", el.dataset.cat === c));
+  }
 
   document.addEventListener("keydown", (e) => {
     if ($("work").hidden || e.altKey || e.ctrlKey || e.metaKey) return;
