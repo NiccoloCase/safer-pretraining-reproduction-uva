@@ -71,6 +71,7 @@ built by `src/experiments/acl/build_inputs.py`; sample definitions are in `sampl
 | §E2 (aggregation) | HarmFormer Toxic prevalence by aggregation rule: max (= 1M release) / mean / first passage / 512-token truncation (= SafeC4 release) / ≥2 toxic passages | C4 3.85 / 3.41 / 3.52 / 3.66 / 0.38; CC 11.11 / 6.29 / 7.81 / 8.52 / 3.45; FineWeb 5.63 / 4.79 / 4.96 / 5.42 / 0.91 (%) | same | | `output/acl/analysis/e1_prevalence.csv` |
 | §E2b | Our HarmFormer max-aggregation vs the 1M release | page bucket identical on 100.0% of E1 pages | same | | printed by `analyze_e1_e2.py`; `output/acl/analysis/e1_e2_pages.csv` |
 | §E2 (length) | Toxic rate by page length (HarmFormer passages), CC uniform stratum, HF-1M vs TTP-Qwen | 1 passage 6.1 vs 2.8; 2–3: 9.3 vs 2.6; 4–7: 13.3 vs 0.7; 8+: 25.0 vs 3.3 (%; n = 493/312/135/60) | same | | `output/acl/analysis/e2_toxic_by_length.csv` |
+| §6 (E3 design) | Human-validation sample | 200 pages, 4 blind batches of 50 (b01–b04): 40 random controls (14/13/13 C4/CC/FineWeb), HF-only Toxic 40, passage-vs-page TTP 25, TTP-only Toxic 15 (CC pool only 3), all-Toxic 40, Safe/Topical disagreement 40 (20 with TTP IH Topical); median 2,719 characters, total 989k | `src/experiments/acl/build_e3.py sample` then `batches` | seed 20261203; definition committed (2c4b5f1) before the batches were built; weights and pool sizes in the meta file | `sample_definitions/e3_sample.{csv,meta.json}`; batches `annotation/batches/` (not tracked) |
 
 ### Invalid runs: vLLM KV-cache overflow (30 Nov 2026) — not used for any number
 

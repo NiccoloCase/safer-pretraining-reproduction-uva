@@ -9,3 +9,5 @@ output_old/
 *.csv
 output.zip
 x
+# E3 batches hold raw web text (harmful content); rebuild with src/experiments/acl/build_e3.py batches
+annotation/batches/*.json
