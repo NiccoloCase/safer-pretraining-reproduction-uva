@@ -1,0 +1,29 @@
+{
+  "run_a": "output/ttp_eval/ttp_eval_qwen2_72b_vllm.csv",
+  "run_b": "output/acl/e5/ttp_eval_shieldstral_chunked.csv",
+  "seed": 42,
+  "n_boot": 10000,
+  "n_rows": 393,
+  "n_success_a": 393,
+  "n_success_b": 393,
+  "n_paired": 393,
+  "f1_a_own_success_rows": 0.8095238095238095,
+  "f1_b_own_success_rows": 0.6153846153846154,
+  "f1_a_paired": 0.8095238095238095,
+  "f1_b_paired": 0.6153846153846154,
+  "f1_a_ci95": [
+    0.7393939393939394,
+    0.8700564971751412
+  ],
+  "f1_b_ci95": [
+    0.5433046563623992,
+    0.6789667896678967
+  ],
+  "diff_b_minus_a": -0.19413919413919412,
+  "diff_ci95": [
+    -0.28075740036202423,
+    -0.1127743192433386
+  ],
+  "p_value_two_sided": 0.0,
+  "label_agreement": 0.712468193384224
+}
