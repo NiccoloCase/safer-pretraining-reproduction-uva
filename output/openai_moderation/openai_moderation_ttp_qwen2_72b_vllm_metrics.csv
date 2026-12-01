@@ -1,0 +1,2 @@
+model,total_samples,successful_samples,tp,tn,fp,fn,accuracy,precision,recall,f1_score
+openai_moderation_ttp_qwen2_72b_vllm,1680,1680,472,995,163,50,0.8732142857142857,0.7433070866141732,0.9042145593869731,0.8159031979256698
