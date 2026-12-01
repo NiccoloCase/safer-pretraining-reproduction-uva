@@ -109,7 +109,7 @@ details.guide summary { cursor: pointer; font-weight: 600; }
   <section id="gate" class="gate" hidden>
     <div class="notice">
       <h2>Content warning</h2>
-      <p>These 200 web pages were sampled because classifiers flagged them or disagreed about them. Many contain hate speech,
+      <p>These 500 web pages were sampled because classifiers flagged them or disagreed about them. Many contain hate speech,
       violence, sexual content, scams, self-harm or drug-related material. You can skip any page with a short reason, and you can
       stop at any time; your labels are saved as you go and you can come back later.</p>
     </div>
@@ -391,7 +391,7 @@ details.guide summary { cursor: pointer; font-weight: 600; }
     if (idx < list.length - 1) { idx += 1; renderItem(); return; }
     const nb = batchIds.find((b) => doneCount(b) < byBatch[b].length);
     if (nb) { openBatch(nb, byBatch[nb].findIndex((p) => !labels[p.item_id])); setStatus("Batch finished. Moved to batch " + nb.slice(1) + "."); }
-    else { renderChrome(); setStatus("All 200 pages are labelled. Thank you."); }
+    else { renderChrome(); setStatus("All " + pages.length + " pages are labelled. Thank you."); }
   }
 
   async function saveAndNext() {

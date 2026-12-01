@@ -1,10 +1,12 @@
 # E3 annotation (human validation)
 
-**Web version (recommended):** the E3 Annotation Desk on claude.ai (private artifact owned by the study lead; share it
-with the second annotator as **Contributor**, not Editor, so they cannot read the other annotator's labels). Labels are
+**Web version (recommended):** the E3 Annotation Desk on claude.ai (artifact owned by the study lead). To save labels an
+annotator needs write access: invite them by email as **Editor** (people outside the owner's organization), or as
+Contributor (members of the same Team/Enterprise organization). Visitors through a public link can read but not save.
+Access rules let only the artifact owner read across annotators; Editors and Contributors see only their own labels. Labels are
 saved per annotator in the artifact's database (`labels/<annotator id>/items/<item_id>`), with the same fields as the
 offline CSV plus `batch`, `first_saved_at`, `seconds_on_page` and `n_saves`. Source: `web_desk.html` (it fetches
-`pages.json`, built from `batches/`). The offline `app.html` below remains as a fallback.
+`pages.json`, built from `batches/`: 500 pages, b01-b10, since phase 2 on 1 Dec 2026). The offline `app.html` below remains as a fallback.
 
 
 1. Read `guidelines.md` (content warning: pages can contain harmful material; skipping is always fine).
