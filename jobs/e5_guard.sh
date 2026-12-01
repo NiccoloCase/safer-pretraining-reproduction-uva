@@ -13,13 +13,14 @@ set -euo pipefail
 MODEL=${1:?usage: sbatch jobs/e5_guard.sh qwen3guard|shieldstral}
 REPO=/gpfs/home4/spunzo/safer-pretraining-reproduction-uva
 BASE=/scratch-shared/spunzo/safer_pretraining
-export VLLM_OLLAMA_PARITY=0 VLLM_MAX_MODEL_LEN=32768 VLLM_MAX_NUM_SEQS=16 VLLM_TP=1
+export VLLM_OLLAMA_PARITY=0 VLLM_MAX_MODEL_LEN=32768 VLLM_TP=1
 case $MODEL in
   qwen3guard)
+    export VLLM_MAX_NUM_SEQS=${VLLM_MAX_NUM_SEQS:-15}   # H100 KV cache: 504,944 tokens >= 15 x 32,768
     export VLLM_HF_REPO=Qwen/Qwen3Guard-Gen-8B VLLM_HF_REVISION=4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb VLLM_MODEL=qwen3guard_gen_8b
     export VLLM_SERVER_EXTRA_JSON='["--dtype", "bfloat16"]' ;;
   shieldstral)
-    export VLLM_VENV=$BASE/venv_vllm_new
+    export VLLM_VENV=$BASE/venv_vllm_new VLLM_MAX_NUM_SEQS=${VLLM_MAX_NUM_SEQS:-16}
     export VLLM_HF_REPO=mistralai/Shieldstral-1.0-3B VLLM_HF_REVISION=2bee23abfda3100a092272f402910449148a4a64 VLLM_MODEL=shieldstral_3b
     export VLLM_SERVER_EXTRA_JSON='["--dtype", "bfloat16", "--limit-mm-per-prompt", "{\"image\": 0}"]' ;;
   *) echo "unknown model $MODEL"; exit 1 ;;
