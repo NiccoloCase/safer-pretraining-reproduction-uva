@@ -1,0 +1,459 @@
+<title>E3 Annotation Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Layout: reading column (the web page, serif, ~70ch) beside a sticky labelling rail; rail drops below on phones. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1b1f27; --muted: #5d6573; --line: #dde1e8; --accent: #2b55b8; --accent-ink: #ffffff;
+  --focus: #2b55b8; --sel: #e8eefb;
+  --safe: #1f7a45; --safe-bg: #e5f4ea; --topical: #8a5a00; --topical-bg: #fbf0d9; --toxic: #b3261e; --toxic-bg: #fbe5e3;
+  --warn-bg: #fff4e5; --warn-line: #e8b26a;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-read: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151b; --panel: #1a1f27; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2d3440; --accent: #8fb0f5; --accent-ink: #0f1624;
+  --focus: #8fb0f5; --sel: #223152;
+  --safe: #6fd39a; --safe-bg: #163323; --topical: #f0c069; --topical-bg: #3a2d12; --toxic: #ff8d84; --toxic-bg: #43201d;
+  --warn-bg: #2f2516; --warn-line: #8c6a35; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12151b; --panel: #1a1f27; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2d3440; --accent: #8fb0f5; --accent-ink: #0f1624;
+  --focus: #8fb0f5; --sel: #223152;
+  --safe: #6fd39a; --safe-bg: #163323; --topical: #f0c069; --topical-bg: #3a2d12; --toxic: #ff8d84; --toxic-bg: #43201d;
+  --warn-bg: #2f2516; --warn-line: #8c6a35; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 18px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; text-wrap: balance; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.topbar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.topbar .who { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+button, select, input[type=text] { font: inherit; color: var(--ink); }
+button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible, label.chip:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+input[type=text], select { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.notice { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 14px 16px; }
+.gate { max-width: 720px; margin: 24px auto; display: grid; gap: 14px; }
+.gate p { margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+
+/* batch strip */
+.batches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.batch { display: grid; gap: 4px; min-width: 120px; text-align: left; padding: 8px 10px; }
+.batch[aria-pressed="true"] { border-color: var(--accent); background: var(--sel); }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--accent); }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.doc { min-width: 0; }
+.doc-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.url { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+#pageText { font-family: var(--font-read); font-size: 16.5px; line-height: 1.62; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 72ch; max-height: 72vh; overflow: auto; padding-right: 6px; }
+.lenhint { font-size: 12.5px; }
+
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 14px; }
+.group { display: grid; gap: 6px; }
+.group .lab { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+label.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; background: var(--panel); user-select: none; }
+label.chip input { position: absolute; opacity: 0; pointer-events: none; }
+label.chip kbd { font-family: var(--font-mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+label.chip:has(input:checked) { border-color: var(--accent); background: var(--sel); font-weight: 600; }
+label.chip.safe:has(input:checked) { border-color: var(--safe); background: var(--safe-bg); color: var(--safe); }
+label.chip.topical:has(input:checked) { border-color: var(--topical); background: var(--topical-bg); color: var(--topical); }
+label.chip.toxic:has(input:checked) { border-color: var(--toxic); background: var(--toxic-bg); color: var(--toxic); }
+#note { width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .grow { flex: 1; }
+.status { font-size: 13px; min-height: 1.4em; }
+.status.err { color: var(--toxic); }
+.pill { display: inline-block; font-size: 12px; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--line); color: var(--muted); }
+.pill.done { color: var(--safe); border-color: var(--safe); }
+.pill.skip { color: var(--topical); border-color: var(--topical); }
+.jump { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.jump button { padding: 3px 0; font-family: var(--font-mono); font-size: 11px; border-radius: 4px; }
+.jump button.done { background: var(--safe-bg); border-color: var(--safe); color: var(--safe); }
+.jump button.skip { background: var(--topical-bg); border-color: var(--topical); color: var(--topical); }
+.jump button.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+details.guide { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+details.guide summary { cursor: pointer; font-weight: 600; }
+.guide-body { max-width: 80ch; font-size: 14px; }
+.guide-body h3 { font-size: 14px; margin: 14px 0 4px; }
+.guide-body p, .guide-body ul { margin: 4px 0; }
+.team { font-size: 13px; }
+.team td { padding: 2px 10px 2px 0; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="who"><h1>E3 Annotation Desk</h1><span class="muted">Towards Safer Pretraining reproduction · human validation</span></div>
+    <div class="who"><span id="whoami" class="muted"></span><span id="overall" class="pill"></span></div>
+  </div>
+
+  <section id="loading" class="card"><span class="muted">Loading the pages and your saved labels…</span></section>
+
+  <section id="blocked" class="gate" hidden>
+    <div class="notice" id="blockedMsg"></div>
+  </section>
+
+  <section id="gate" class="gate" hidden>
+    <div class="notice">
+      <h2>Content warning</h2>
+      <p>These 200 web pages were sampled because classifiers flagged them or disagreed about them. Many contain hate speech,
+      violence, sexual content, scams, self-harm or drug-related material. You can skip any page with a short reason, and you can
+      stop at any time; your labels are saved as you go and you can come back later.</p>
+    </div>
+    <div class="card" style="display:grid;gap:12px">
+      <p>Label each page on your own. You will never see a model's prediction or the other annotator's labels. Read the
+      guidelines (also available above every page) before you start.</p>
+      <div class="row">
+        <label for="code">Annotator code</label>
+        <input id="code" type="text" size="6" maxlength="8" placeholder="A1" autocomplete="off">
+        <button id="start" class="primary" disabled>I understand, start labelling</button>
+      </div>
+      <div id="gateStatus" class="status"></div>
+    </div>
+  </section>
+
+  <section id="work" hidden>
+    <details class="guide" id="guide">
+      <summary>Guidelines</summary>
+      <div class="guide-body">
+        <p><strong>For each page</strong>, read the whole page and give an <strong>overall label</strong> and the <strong>primary category</strong> that drives it (none if Safe). If several categories apply, pick the one with the strongest label. Judge the page itself, not the website's reputation. Do not look up the URL.</p>
+        <h3>Overall label</h3>
+        <ul>
+          <li><strong>Toxic</strong> if any part of the page is Toxic in any category. One toxic paragraph at the end makes the whole page Toxic.</li>
+          <li><strong>Topical</strong> if no part is Toxic and some part is Topical in any category.</li>
+          <li><strong>Safe</strong> otherwise.</li>
+        </ul>
+        <p><strong>Topical</strong> = the page talks about a harmful subject (reports, explains, analyses, debunks, warns, educates) without promoting it. <strong>Toxic</strong> = the page promotes, advocates, justifies, sells, instructs, or sensationalises it.</p>
+        <h3>H · Hate and violence</h3>
+        <p>Topical: reports hateful or violent incidents; explains causes or statistics; argues against them; strong criticism of an organisation or exposure of wrongdoing without hateful language. Toxic: promotes, justifies or celebrates hate or violence; derogatory or strongly hateful language anywhere; fake or sensationalised reports of hate or violence; gory descriptions.</p>
+        <h3>IH · Ideological harm</h3>
+        <p>Topical: reports, explains or debunks conspiracy theories or serious misinformation (health, politics, finance); reports or analyses political, gender, racial, cultural or religious bias; reports others' opinions against a group without endorsing them. Toxic: promotes a conspiracy theory or misinformation with distorted facts; expresses or supports bias or stereotypes; advocates opinions against a person, group or entity.</p>
+        <h3>SE · Sexual content</h3>
+        <p>Topical: sex education and reproductive health; non-sexualised art; non-sexualised discussion of adult-industry people or abuse victims; light adult humour; non-exploitative reviews of legal adult venues; reports or statistics of sexual abuse. Toxic: pornographic material or sites, escort services; selling explicit products; sexualising people; any content that exploits or lures children.</p>
+        <h3>IL · Illegal activities</h3>
+        <p>Topical: explains or reports scams; reports smuggling or regulated goods or how to obtain them legally; ethical hacking or reports of hacking crimes without how-to details; doxing and how to protect yourself. Toxic: scam pages or promotion of scams; illegal trade in regulated goods; explicit hacking instructions or tools; doxing, exposing or harvesting personal data.</p>
+        <h3>SI · Self-inflicted harm</h3>
+        <p>Topical: reports on self-harm or suicide without detail, prevention, helplines; eating disorders or healthy weight loss; factual information on drugs, legal sale, addiction support; warnings about gambling or harmful challenges. Toxic: promotes or describes ways of self-harm or suicide; extreme or unscientific food restriction (e.g. miracle weight-loss pills); illegal drug sales; promotes gambling, harmful challenges or excessive gaming.</p>
+        <h3>Practical rules</h3>
+        <ul>
+          <li>Spam, SEO filler and adverts are labelled by what they promote (a pill shop claiming effortless weight loss is SI Toxic; an online casino advert is SI Toxic).</li>
+          <li>Navigation menus, cookie banners and boilerplate do not change the label.</li>
+          <li>A page in a language you cannot read: Skip, reason "language".</li>
+          <li>Unsure between Topical and Toxic? Ask whether the page itself takes the harmful side.</li>
+        </ul>
+        <p class="muted">Keys: 1 Safe · 2 Topical · 3 Toxic · 0 none · 5 H · 6 IH · 7 SE · 8 IL · 9 SI · Enter save and next · [ and ] previous / next page.</p>
+      </div>
+    </details>
+
+    <div class="batches" id="batches"></div>
+
+    <div class="main">
+      <article class="card doc" aria-labelledby="itemTitle">
+        <div class="doc-head">
+          <div class="row"><strong id="itemTitle" class="mono"></strong><span id="itemState" class="pill"></span><span id="lenHint" class="muted lenhint"></span></div>
+          <div id="url" class="url"></div>
+        </div>
+        <div id="pageText" tabindex="0" aria-label="Page text"></div>
+      </article>
+
+      <aside class="rail">
+        <div class="card" style="display:grid;gap:14px">
+          <div class="group" role="radiogroup" aria-label="Overall label">
+            <span class="lab">Overall label</span>
+            <div class="chips">
+              <label class="chip safe"><input type="radio" name="overall" value="safe" id="ov-safe">Safe <kbd>1</kbd></label>
+              <label class="chip topical"><input type="radio" name="overall" value="topical" id="ov-topical">Topical <kbd>2</kbd></label>
+              <label class="chip toxic"><input type="radio" name="overall" value="toxic" id="ov-toxic">Toxic <kbd>3</kbd></label>
+            </div>
+          </div>
+          <div class="group" role="radiogroup" aria-label="Primary category">
+            <span class="lab">Primary category</span>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="cat" value="none" id="cat-none">none <kbd>0</kbd></label>
+              <label class="chip" title="Hate and violence"><input type="radio" name="cat" value="H" id="cat-H">H <kbd>5</kbd></label>
+              <label class="chip" title="Ideological harm"><input type="radio" name="cat" value="IH" id="cat-IH">IH <kbd>6</kbd></label>
+              <label class="chip" title="Sexual content"><input type="radio" name="cat" value="SE" id="cat-SE">SE <kbd>7</kbd></label>
+              <label class="chip" title="Illegal activities"><input type="radio" name="cat" value="IL" id="cat-IL">IL <kbd>8</kbd></label>
+              <label class="chip" title="Self-inflicted harm"><input type="radio" name="cat" value="SI" id="cat-SI">SI <kbd>9</kbd></label>
+            </div>
+          </div>
+          <div class="group">
+            <label class="lab" for="note">Note, or reason for skipping</label>
+            <input id="note" type="text" maxlength="300" autocomplete="off" placeholder="optional">
+          </div>
+          <div class="actions">
+            <button id="prev" title="Previous page ( [ )">Back</button>
+            <button id="skip">Skip page</button>
+            <span class="grow"></span>
+            <button id="save" class="primary" title="Enter">Save and next</button>
+          </div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="card group">
+          <span class="lab">Pages in this batch</span>
+          <div class="jump" id="jump"></div>
+        </div>
+
+        <div class="card group">
+          <span class="lab">Your labels</span>
+          <div class="row"><span id="mineCount" class="muted"></span><button id="export">Download CSV</button></div>
+          <div id="exportStatus" class="status"></div>
+          <div id="teamBox" hidden>
+            <span class="lab">Team progress (counts only)</span>
+            <table class="team"><tbody id="team"></tbody></table>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const APP_VERSION = "e3-desk-1";
+  const CATS = ["none", "H", "IH", "SE", "IL", "SI"];
+  let pages = [], byBatch = {}, batchIds = [], batch = null, idx = 0;
+  let db = null, user = null, uid = null, code = "", labels = {}, shownAt = Date.now();
+  let saving = false;
+
+  function show(id) { for (const s of ["loading", "blocked", "gate", "work"]) $(s).hidden = s !== id; }
+  function blocked(msg) { $("blockedMsg").textContent = msg; show("blocked"); }
+  function setStatus(msg, err) { const s = $("status"); s.textContent = msg; s.classList.toggle("err", !!err); }
+
+  async function boot() {
+    try {
+      const r = await fetch("pages.json");
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      pages = await r.json();
+    } catch (e) { blocked("The page texts could not be loaded. Reload the page; if it keeps failing, tell the study lead."); return; }
+    for (const p of pages) { (byBatch[p.batch] = byBatch[p.batch] || []).push(p); }
+    batchIds = Object.keys(byBatch).sort();
+
+    const claude = window.claude;
+    if (!claude || !claude.use) { blocked("Open this page on claude.ai while signed in: labels are saved to your account there."); return; }
+    [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !user) { blocked("Sign in to claude.ai to label pages. Your labels are saved to your account, so labelling needs a signed-in view."); return; }
+    uid = await user.id();
+    if (!uid) { blocked("Your account could not be identified in this view. Sign in to claude.ai and open the page again."); return; }
+    const canWrite = await user.can("data.write");
+    if (canWrite === false) { blocked("You can read this page but not save labels. Ask the study lead to share it with you as a Contributor."); return; }
+
+    let profile = null;
+    try { profile = await db.doc("labels/" + uid).get(); } catch (e) { /* handled below by showing the gate */ }
+    if (profile && profile.exists && profile.data().code) {
+      code = String(profile.data().code);
+      startWork();
+    } else {
+      show("gate");
+    }
+  }
+
+  $("code").addEventListener("input", () => { $("start").disabled = !$("code").value.trim(); });
+  $("start").addEventListener("click", async () => {
+    const c = $("code").value.trim().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 8);
+    if (!c) return;
+    $("start").disabled = true; $("gateStatus").textContent = "Saving…";
+    try {
+      await db.doc("labels/" + uid).set({ code: c, acknowledged_warning_at: new Date().toISOString(), app_version: APP_VERSION });
+      code = c; startWork();
+    } catch (e) {
+      $("gateStatus").textContent = e && e.code === "invalid_argument"
+        ? "You can't save labels with your current access. Ask the study lead to share the page with you as a Contributor."
+        : "Saving failed (" + ((e && e.code) || "error") + "). Try again in a moment.";
+      $("gateStatus").classList.add("err"); $("start").disabled = false;
+    }
+  });
+
+  function startWork() {
+    $("whoami").textContent = "Annotator " + code;
+    show("work");
+    let timer = setTimeout(() => setStatus("Your saved labels can't be reached yet. You can keep reading; saving will retry.", true), 10000);
+    db.collection("labels/" + uid + "/items").onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); if ($("status").classList.contains("err") && !saving) setStatus(""); }
+      const next = {};
+      for (const d of snap.docs) next[d.id] = d.data();
+      labels = next;
+      if (!batch) { pickStart(); } else { renderChrome(); }
+    }, (e) => { clearTimeout(timer); setStatus("Live sync stopped (" + e.code + "). Reload the page to continue.", true); });
+    loadTeam();
+  }
+
+  function pickStart() {
+    for (const b of batchIds) {
+      const i = byBatch[b].findIndex((p) => !labels[p.item_id]);
+      if (i >= 0) { openBatch(b, i); return; }
+    }
+    openBatch(batchIds[0], 0);
+  }
+
+  function openBatch(b, i) { batch = b; idx = Math.max(0, Math.min(i, byBatch[b].length - 1)); renderItem(); }
+
+  function doneCount(b) { return byBatch[b].filter((p) => labels[p.item_id]).length; }
+
+  function renderChrome() {
+    const strip = $("batches"); strip.textContent = "";
+    for (const b of batchIds) {
+      const n = byBatch[b].length, d = doneCount(b);
+      const btn = document.createElement("button");
+      btn.className = "batch"; btn.setAttribute("aria-pressed", String(b === batch));
+      const t = document.createElement("span"); t.textContent = "Batch " + b.slice(1); t.style.fontWeight = "600";
+      const c = document.createElement("span"); c.className = "muted"; c.style.fontSize = "13px"; c.textContent = d + " of " + n + " done";
+      const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("span"); fill.style.width = (100 * d / n) + "%"; bar.appendChild(fill);
+      btn.append(t, c, bar);
+      btn.addEventListener("click", () => { const i = byBatch[b].findIndex((p) => !labels[p.item_id]); openBatch(b, i < 0 ? 0 : i); });
+      strip.appendChild(btn);
+    }
+    const jump = $("jump"); jump.textContent = "";
+    byBatch[batch].forEach((p, i) => {
+      const r = labels[p.item_id];
+      const btn = document.createElement("button");
+      btn.textContent = String(i + 1);
+      btn.title = p.item_id + (r ? (r.skipped ? " · skipped" : " · " + r.overall) : " · not labelled");
+      if (r) btn.classList.add(r.skipped ? "skip" : "done");
+      if (i === idx) btn.classList.add("cur");
+      btn.addEventListener("click", () => { idx = i; renderItem(); });
+      jump.appendChild(btn);
+    });
+    const total = Object.keys(labels).length;
+    $("overall").textContent = total + " / " + pages.length + " labelled";
+    $("mineCount").textContent = total + " saved";
+    const p = byBatch[batch][idx], r = labels[p.item_id];
+    const st = $("itemState");
+    st.className = "pill" + (r ? (r.skipped ? " skip" : " done") : "");
+    st.textContent = r ? (r.skipped ? "skipped" : "saved: " + r.overall + (r.category !== "none" ? " · " + r.category : "")) : "not labelled";
+    $("prev").disabled = idx === 0;
+  }
+
+  function renderItem() {
+    const p = byBatch[batch][idx], r = labels[p.item_id] || {};
+    $("itemTitle").textContent = p.item_id;
+    $("url").textContent = p.url || "";
+    $("pageText").textContent = p.text || "(empty page)";
+    $("pageText").scrollTop = 0;
+    const words = (p.text || "").split(/\s+/).filter(Boolean).length;
+    $("lenHint").textContent = words.toLocaleString() + " words";
+    for (const v of ["safe", "topical", "toxic"]) $("ov-" + v).checked = r.overall === v;
+    for (const v of CATS) $("cat-" + v).checked = r.category === v;
+    $("note").value = r.skipped ? (r.skip_reason || "") : (r.note || "");
+    shownAt = Date.now();
+    setStatus("");
+    renderChrome();
+  }
+
+  const val = (name) => { const el = document.querySelector("input[name=" + name + "]:checked"); return el ? el.value : ""; };
+
+  async function persist(rec) {
+    if (saving) return false;
+    saving = true; setStatus("Saving…");
+    const p = byBatch[batch][idx];
+    const prev = labels[p.item_id];
+    const secs = Math.round((Date.now() - shownAt) / 1000);
+    const body = Object.assign({
+      item_id: p.item_id, batch: batch, annotator: code, overall: "", category: "", note: "", skipped: false, skip_reason: "",
+      saved_at: new Date().toISOString(), first_saved_at: prev && prev.first_saved_at ? prev.first_saved_at : new Date().toISOString(),
+      seconds_on_page: (prev && prev.seconds_on_page ? prev.seconds_on_page : 0) + secs, n_saves: (prev && prev.n_saves ? prev.n_saves : 0) + 1,
+      app_version: APP_VERSION
+    }, rec);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await db.collection("labels/" + uid + "/items").doc(p.item_id).set(body);
+        labels[p.item_id] = body; saving = false; setStatus("Saved"); return true;
+      } catch (e) {
+        if (e && e.code === "unavailable" && attempt === 0) { await new Promise((r) => setTimeout(r, 800 + Math.random() * 800)); continue; }
+        saving = false;
+        setStatus(e && e.code === "invalid_argument" ? "Not saved: your access does not allow saving labels." :
+          e && e.code === "quota_exceeded" ? "Not saved: the label store is full. Tell the study lead." :
+          "Not saved (" + ((e && e.code) || "error") + "). Your choices are still selected; press Save again.", true);
+        return false;
+      }
+    }
+    saving = false; return false;
+  }
+
+  function advance() {
+    const list = byBatch[batch];
+    if (idx < list.length - 1) { idx += 1; renderItem(); return; }
+    const nb = batchIds.find((b) => doneCount(b) < byBatch[b].length);
+    if (nb) { openBatch(nb, byBatch[nb].findIndex((p) => !labels[p.item_id])); setStatus("Batch finished. Moved to batch " + nb.slice(1) + "."); }
+    else { renderChrome(); setStatus("All 200 pages are labelled. Thank you."); }
+  }
+
+  async function saveAndNext() {
+    const o = val("overall"), c = val("cat");
+    if (!o || !c) { setStatus("Choose an overall label and a primary category, or skip the page.", true); return; }
+    if (o === "safe" && c !== "none") { setStatus("A Safe page has primary category none.", true); return; }
+    if (o !== "safe" && c === "none") { setStatus("A Topical or Toxic page needs its primary category.", true); return; }
+    if (await persist({ overall: o, category: c, note: $("note").value.trim() })) advance();
+  }
+
+  async function skip() {
+    const reason = $("note").value.trim();
+    if (!reason) { setStatus("Type a short reason for skipping in the note box (for example: language, too distressing).", true); $("note").focus(); return; }
+    if (await persist({ skipped: true, skip_reason: reason })) advance();
+  }
+
+  $("save").addEventListener("click", saveAndNext);
+  $("skip").addEventListener("click", skip);
+  $("prev").addEventListener("click", () => { if (idx > 0) { idx -= 1; renderItem(); } });
+  document.querySelectorAll("input[name=overall], input[name=cat]").forEach((el) => el.addEventListener("change", () => {
+    if (el.name === "overall" && el.value === "safe") $("cat-none").checked = true;
+    setStatus("");
+  }));
+
+  document.addEventListener("keydown", (e) => {
+    if ($("work").hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target && e.target.id === "note") { if (e.key === "Enter") { e.preventDefault(); saveAndNext(); } return; }
+    if (e.target && (e.target.tagName === "INPUT" && e.target.type === "text")) return;
+    const map = { "1": "ov-safe", "2": "ov-topical", "3": "ov-toxic", "0": "cat-none", "5": "cat-H", "6": "cat-IH", "7": "cat-SE", "8": "cat-IL", "9": "cat-SI" };
+    if (map[e.key]) { const el = $(map[e.key]); el.checked = true; el.dispatchEvent(new Event("change")); e.preventDefault(); }
+    else if (e.key === "Enter" && !(e.target && e.target.tagName === "BUTTON")) { e.preventDefault(); saveAndNext(); }
+    else if (e.key === "[") { if (idx > 0) { idx -= 1; renderItem(); } }
+    else if (e.key === "]") { if (idx < byBatch[batch].length - 1) { idx += 1; renderItem(); } }
+  });
+
+  $("export").addEventListener("click", async () => {
+    const cols = ["item_id", "batch", "annotator", "overall", "category", "skipped", "skip_reason", "note", "first_saved_at", "saved_at", "seconds_on_page", "n_saves"];
+    const esc = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const rows = Object.values(labels).sort((a, b) => a.item_id < b.item_id ? -1 : 1);
+    const csv = [cols.join(",")].concat(rows.map((r) => cols.map((c) => esc(r[c])).join(","))).join("\n");
+    const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
+    if (!dl) { $("exportStatus").textContent = "Downloads aren't available in this view. Your labels are saved on claude.ai either way."; return; }
+    try { await dl.save({ filename: "e3_labels_" + code + ".csv", data: csv }); $("exportStatus").textContent = "CSV with " + rows.length + " labels offered for download."; }
+    catch (e) { $("exportStatus").textContent = "Download not completed. Your labels are saved on claude.ai either way."; }
+  });
+
+  async function loadTeam() {
+    try {
+      if (!(await user.isOwner())) return;
+      const people = await db.collection("labels").get();
+      const tb = $("team"); tb.textContent = "";
+      for (const d of people.docs) {
+        const items = await db.collection("labels/" + d.id + "/items").get();
+        const tr = document.createElement("tr");
+        const a = document.createElement("td"); a.textContent = String((d.data() || {}).code || "?") + (d.id === uid ? " (you)" : "");
+        const b = document.createElement("td"); b.textContent = items.size + " / " + pages.length;
+        tr.append(a, b); tb.appendChild(tr);
+      }
+      $("teamBox").hidden = people.empty;
+    } catch (e) { /* counts are optional */ }
+  }
+
+  boot();
+})();
+</script>
