@@ -57,3 +57,30 @@ Keyword patterns (fixed here, not tuned):
 - Headline figure: two panels, recall vs length and false-positive rate vs length (Safe and Topical hosts).
 - Limitations stated in advance: inserted text can differ in style from its host (Topical arm category-matched to reduce
   this); Moderation texts are short; three categories only.
+
+---
+
+## Amendment 1 (2 December 2026, before any host was drawn): hybrid host design
+
+Hand-verifying ~100 natural 8-block hosts (~3M characters) would compete with E3 for the same annotators, so the
+authors chose a hybrid. This amendment replaces the "Hosts" and "Conditions" sections above; inserts, pipelines and
+analysis are unchanged.
+
+**Main arm: expert-block hosts (no new annotation).** Hosts are assembled from TTP-Eval pages that the original experts
+labelled: Safe hosts from expert-Safe pages (all five categories None); Topical hosts from expert-Topical pages (no
+Intent anywhere) whose Topical label is in the host's category (Hate & Violence, Sexual, Self-inflicted). Each source page
+is packed into blocks with the same rule (≤ 3,600 characters, paragraph breaks); a block never spans two pages; a host is
+a random sequence of blocks from distinct source pages of its arm/category, filled page by page until 8 blocks (seed
+20261206). No classifier output is used. Every block boundary in a host is already a topic change, so an inserted block is
+not the only seam. Sizes: Safe 40 hosts; Topical 30 hosts (10 per category). Source pages are reused across hosts
+(the pools hold ~200 Safe and ~125 Topical blocks); the reuse is reported and CIs bootstrap over hosts.
+
+**Naturalness check: natural hosts verified by one author.** 18 candidates (Safe 9: 3 per corpus; Topical 9: 3 per
+category), drawn from the 1M samples exactly as in the original "Hosts" section (text and URL only, E1 pages excluded,
+same keyword rule), but with **6 blocks** (~21k characters, ~3–4 hours of reading in total) and "≥ 3 of the first 6
+blocks" for the keyword rule. One author labels them in the desk (batch v01); acceptance as before. Natural hosts are
+used at k ∈ {1, 2, 4, 6} and reported next to the expert-block hosts at the same lengths; the paper's claims rest on
+the expert-block arm, the natural arm checks that the curves are not an artifact of assembled pages.
+
+**Conditions.** Expert-block hosts: k ∈ {1, 2, 4, 8}; natural hosts: k ∈ {1, 2, 4, 6}. Per host and length: harm insert at
+start / middle / end, placebo at middle, clean (5 pages), as before.

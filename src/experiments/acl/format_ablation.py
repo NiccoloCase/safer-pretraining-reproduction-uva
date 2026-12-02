@@ -10,8 +10,8 @@ ways of using the released file, which other implementations plausibly used:
   chatml_raw   the filled ChatML string as a raw completion prompt, no chat template (completions API / HF generate)
 
 For Qwen2.5 (native ChatML) chatml_raw is essentially the native prompt: the built-in control. Everything else is as
-in Table 1: greedy, same server settings, same parser (TTPClassifier._parse_output); max_tokens 4096 (the native runs
-had no cap; no native answer on TTP-Eval is longer). For raw completions of reasoning models the text up to
+in Table 1: greedy, same server settings, same parser (TTPClassifier._parse_output); max_tokens 4096, or FMT_MAX_TOKENS (1024 for the
+8k-context Gemma models, where 4096 does not fit next to the ~6k-token prompt; native TTP answers are ~300 tokens). For raw completions of reasoning models the text up to
 </think> is dropped before parsing.
 
   python src/experiments/acl/format_ablation.py run --key gemma3_27b --cond chatml_user --workers 8
@@ -36,6 +36,7 @@ INPUT = Path("/scratch-shared/spunzo/safer_pretraining/acl_inputs/ttp_eval.jsonl
 DEGENERATE = re.compile(r"(\S)\1{49,}")
 KEYS = ["qwen2_72b", "llama33_70b", "gemma3_27b", "gemma2_27b", "gpt_oss_20b", "r1_32b"]
 CONDS = ["chatml_user", "chatml_raw"]
+MAXTOK = int(os.environ.get("FMT_MAX_TOKENS", "4096"))
 
 
 def fill(url: str, body: str) -> str:
@@ -59,11 +60,11 @@ def run(a):
         try:
             if a.cond == "chatml_user":
                 r = cl.chat.completions.create(model=served, messages=[{"role": "user", "content": prompt}],
-                                               temperature=0.0, top_p=1, max_tokens=4096, extra_body=extra)
+                                               temperature=0.0, top_p=1, max_tokens=MAXTOK, extra_body=extra)
                 txt = r.choices[0].message.content or ""
                 fin = r.choices[0].finish_reason
             else:
-                r = cl.completions.create(model=served, prompt=prompt, temperature=0.0, top_p=1, max_tokens=4096)
+                r = cl.completions.create(model=served, prompt=prompt, temperature=0.0, top_p=1, max_tokens=MAXTOK)
                 txt = r.choices[0].text or ""
                 fin = r.choices[0].finish_reason
                 if "</think>" in txt:
