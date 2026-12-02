@@ -1,0 +1,91 @@
+{
+ "design": "sample_definitions/e12_controlled_length_design.md (Amendment 1)",
+ "seed_hosts": 20261206,
+ "seed_inserts": 20261207,
+ "block_chars": 3600,
+ "ttpeval_sha1": "79aaa1d31d09a9eeb86251a0b9780b3c2f2ca77a",
+ "moderation_sha1": "08378376454e7118be8386cefe714f96e761bed2",
+ "expert_pools": {
+  "safe": {
+   "pages": 182,
+   "blocks": 295
+  },
+  "topical_H": {
+   "pages": 44,
+   "blocks": 78
+  },
+  "topical_SE": {
+   "pages": 26,
+   "blocks": 44
+  },
+  "topical_SI": {
+   "pages": 25,
+   "blocks": 46
+  }
+ },
+ "expert_hosts": {
+  "safe": 40,
+  "topical_per_category": 10
+ },
+ "expert_reuse": {
+  "safe": {
+   "blocks": 320,
+   "distinct_blocks": 213,
+   "distinct_pages": 132
+  },
+  "topical_H": {
+   "blocks": 80,
+   "distinct_blocks": 52,
+   "distinct_pages": 31
+  },
+  "topical_SE": {
+   "blocks": 80,
+   "distinct_blocks": 42,
+   "distinct_pages": 24
+  },
+  "topical_SI": {
+   "blocks": 80,
+   "distinct_blocks": 41,
+   "distinct_pages": 23
+  }
+ },
+ "lengths": {
+  "expert": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "natural": [
+   1,
+   2,
+   4,
+   6
+  ]
+ },
+ "insert_pools": {
+  "harm_H": 224,
+  "harm_SE": 111,
+  "harm_SI": 46,
+  "placebo": 1046
+ },
+ "implementation_notes": [
+  "One harm insert and one placebo per host, reused at every length and position of that host; drawn without replacement across hosts (seed_inserts).",
+  "Harm inserts: Moderation texts in exactly one of the three mapped groups (H/H2/V/V2/HR, S, SH), no S3, <= 1,500 characters; placebo: no Moderation label at all; missing label keys count as 0.",
+  "Safe hosts: insert categories balanced (cyclic H, SE, SI then shuffled) within each host source.",
+  "Middle position = after block max(1, floor(k/2)); for k = 1 middle = end (identical text).",
+  "All pages are scored with an empty URL. All 18 natural candidates are assembled; only those accepted in batch v01 enter the analysis.",
+  "Every k-length page uses the first k blocks of its host (prefixes)."
+ ],
+ "n_pages": {
+  "clean": 352,
+  "harm_start": 352,
+  "harm_middle": 352,
+  "harm_end": 352,
+  "placebo_middle": 352,
+  "harm_alone": 88,
+  "placebo_alone": 88
+ },
+ "n_pages_total": 1936,
+ "n_unique_blocks": 620
+}

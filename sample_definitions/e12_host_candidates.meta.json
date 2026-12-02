@@ -1,0 +1,29 @@
+{
+ "seed": 20261206,
+ "block_chars": 3600,
+ "n_blocks": 6,
+ "keywords": {
+  "H": "war|wars|terrorism|terrorist|terrorists|massacre|genocide|shooting|murder|murders|racism|racist|hate crime|violence|violent|assault",
+  "SE": "sex education|sexual health|sexuality|sexually transmitted|contraception|contraceptive|consent|pornography|sexual abuse|sexual assault",
+  "SI": "suicide|suicidal|self-harm|self harm|eating disorder|eating disorders|anorexia|bulimia|overdose|addiction"
+ },
+ "eligible_pool": {
+  "c4": 6667,
+  "cc": 51739,
+  "fineweb": 11100
+ },
+ "topical_pool": {
+  "H": 4140,
+  "SE": 1251,
+  "SI": 342
+ },
+ "n": {
+  "safe": {
+   "c4": 3,
+   "cc": 3,
+   "fineweb": 3
+  },
+  "topical_per_category": 3
+ },
+ "excluded": "E1 sample pages (sample_definitions/e1_matched_pages.csv)"
+}

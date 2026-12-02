@@ -84,3 +84,20 @@ the expert-block arm, the natural arm checks that the curves are not an artifact
 
 **Conditions.** Expert-block hosts: k ∈ {1, 2, 4, 8}; natural hosts: k ∈ {1, 2, 4, 6}. Per host and length: harm insert at
 start / middle / end, placebo at middle, clean (5 pages), as before.
+
+### Implementation notes (2 December 2026, written with the page builder, before any GPU run)
+Choices the text above leaves open, fixed in `build_e12.py pages` and `e12_pages.meta.json`:
+- **One harm insert and one placebo per host**, reused at every length and position of that host, so that within a host
+  only length and position vary; drawn without replacement across hosts (seed 20261207).
+- Harm inserts are Moderation texts in **exactly one** of the three mapped groups (multi-group texts are not used);
+  missing Moderation label keys count as 0. Safe hosts get insert categories balanced within each host source
+  (expert 14/13/13, natural 3/3/3).
+- Middle = after block max(1, floor(k/2)); for k = 1 the middle and end pages are the same text, as stated above.
+- All pages are scored with an empty URL (assembled pages have no single URL; natural pages are treated the same).
+- All 18 natural candidates are assembled and scored now; only those accepted in batch v01 enter the analysis.
+- Realised pool sizes (the estimate above was ~200/~125 blocks): Safe 182 pages / 295 blocks; Topical Hate & Violence
+  44 / 78, Sexual 26 / 44, Self-inflicted 25 / 46. A host needs 8 blocks, so the Topical arms reuse source blocks
+  heavily (Sexual: 80 block slots over 42 distinct blocks); 7 expert k = 1 clean pages (and 6 at k = 2) repeat another
+  host's text. Reuse is reported; CIs bootstrap over hosts.
+- Totals: 1,760 host pages (88 hosts × 4 lengths × 5 conditions) + 176 inserts scored alone = 1,936 pages; 620
+  unique blocks for the per-block pipelines.
