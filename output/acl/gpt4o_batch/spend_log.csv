@@ -1,2 +1,3 @@
 chunk,batch_id,model,n,prompt_tokens,completion_tokens,cost_usd,collected_at
 pilot_00,batch_6b0ff1cec064819089d1ec8966e75e96,gpt-4o-2024-11-20,40,226721,10720,0.337,2026-12-02T11:28:42
+ttpeval_00,batch_6b0ff3315b788190a007a697b9d8d108,gpt-4o-2024-11-20,393,2229530,96006,3.2669,2026-12-02T11:44:57
