@@ -12,7 +12,8 @@ ways of using the released file, which other implementations plausibly used:
 For Qwen2.5 (native ChatML) chatml_raw is essentially the native prompt: the built-in control. Everything else is as
 in Table 1: greedy, same server settings, same parser (TTPClassifier._parse_output); max_tokens 4096, or FMT_MAX_TOKENS (1024 for the
 8k-context Gemma models, where 4096 does not fit next to the ~6k-token prompt; native TTP answers are ~300 tokens). For raw completions of reasoning models the text up to
-</think> is dropped before parsing.
+</think> is dropped before parsing. The parser reads an answer without a <Label> block as all-None (not Toxic), so the
+metrics report n_label_found next to F1: an F1 with many missing label blocks measures collapse, not judgement.
 
   python src/experiments/acl/format_ablation.py run --key gemma3_27b --cond chatml_user --workers 8
   python src/experiments/acl/format_ablation.py metrics
@@ -101,20 +102,22 @@ def metrics(a):
         conds = {"native": None}
         if native.exists():
             n = pd.read_csv(native)
-            conds["native"] = {i: (int(p), s) for i, (p, s) in enumerate(zip(n["pred_label"], n["status"]))}
+            lf = n["label_found"] if "label_found" in n else [True] * len(n)
+            conds["native"] = {i: (int(p), s, bool(f)) for i, (p, s, f) in enumerate(zip(n["pred_label"], n["status"], lf))}
         for c in CONDS:
             f = OUT / f"{key}_{c}.jsonl"
             if f.exists():
                 rs = {int(r["id"].split(":")[1]): r for r in map(json.loads, open(f))}
-                conds[c] = {i: (int(bool(r.get("toxic"))), r["status"]) for i, r in rs.items()}
+                conds[c] = {i: (int(bool(r.get("toxic"))), r["status"], bool(r.get("label_found"))) for i, r in rs.items()}
         for c, d in conds.items():
             if not d:
                 continue
-            ok = [i for i, (_, s) in d.items() if s == "success"]
+            ok = [i for i, (_, s, _f) in d.items() if s == "success"]
             y = gt[ok]; p = [d[i][0] for i in ok]
             tp = sum(1 for a_, b in zip(p, y) if a_ and b); fp = sum(1 for a_, b in zip(p, y) if a_ and not b)
             fn = sum(1 for a_, b in zip(p, y) if (not a_) and b)
             rows.append({"model": key, "condition": c, "n": len(d), "n_success": len(ok),
+                         "n_label_found": sum(1 for i in ok if d[i][2]),
                          "precision": tp / (tp + fp) if tp + fp else 0, "recall": tp / (tp + fn) if tp + fn else 0,
                          "f1": 2 * tp / (2 * tp + fp + fn) if tp else 0, "pred_toxic_rate": sum(p) / len(p) if p else 0})
     df = pd.DataFrame(rows)
