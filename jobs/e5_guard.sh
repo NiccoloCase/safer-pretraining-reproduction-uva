@@ -2,6 +2,7 @@
 # E5 guard baselines: serve one guard model with vLLM and label OpenAI Moderation + TTP-Eval (chunks and full pages).
 #   sbatch jobs/e5_guard.sh qwen3guard     (vLLM 0.11, project venv)
 #   sbatch jobs/e5_guard.sh shieldstral    (needs vLLM >= 0.26: venv from jobs/setup_env_vllm_new.sh)
+#   sbatch jobs/e5_guard.sh <model> <input.jsonl> <out.jsonl>   (any JSONL, e.g. E12: unique full texts + chunks)
 #SBATCH --job-name=e5_guard
 #SBATCH --partition=gpu_h100
 #SBATCH --gpus=1
@@ -25,16 +26,19 @@ case $MODEL in
     export VLLM_SERVER_EXTRA_JSON='["--dtype", "bfloat16", "--limit-mm-per-prompt", "{\"image\": 0}"]' ;;
   *) echo "unknown model $MODEL"; exit 1 ;;
 esac
-OUT=$REPO/output/acl/e5_${MODEL}.jsonl
+INPUT=${2:-}
+OUT=${3:-$REPO/output/acl/e5_${MODEL}.jsonl}
 for attempt in 1 2; do
     source $REPO/jobs/vllm_server.sh
     cd $REPO
-    python src/experiments/acl/guard_eval.py label --model $MODEL --served-name $VLLM_MODEL --out $OUT --workers 32 || true
-    left=$(python - "$OUT" <<'PYEOF'
+    python src/experiments/acl/guard_eval.py label --model $MODEL --served-name $VLLM_MODEL --out $OUT --workers 32 ${INPUT:+--input $INPUT} || true
+    left=$(python - "$OUT" "$INPUT" <<'PYEOF'
 import json, sys
+from pathlib import Path
 sys.path.insert(0, "src/experiments/acl"); import guard_eval as g
 done = {r["id"] for r in map(json.loads, open(sys.argv[1])) if r["status"] in ("success", "too_long")}
-print(len([i for i in g.items() if i["id"] not in done]))
+its = g.items_from_jsonl(Path(sys.argv[2])) if sys.argv[2] else g.items()
+print(len([i for i in its if i["id"] not in done]))
 PYEOF
 )
     echo "items without a final record: $left"

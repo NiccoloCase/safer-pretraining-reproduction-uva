@@ -14,6 +14,8 @@ with max-pooling (any chunk unsafe; the procedure used for Perspective, plan E5)
 
   python guard_eval.py label --model qwen3guard|shieldstral --served-name NAME --out output/acl/e5_<model>.jsonl
   python guard_eval.py metrics            # per-variant CSVs + metrics in output/acl/e5/
+  python guard_eval.py label ... --input X.jsonl   # any JSONL (E12): every unique text among the full items and
+        their 500-character chunks is labelled once, with id "sha1:<hex of the text>"; analyses map pages to them
 """
 
 from __future__ import annotations
@@ -70,6 +72,17 @@ def items() -> list[dict]:
     return out
 
 
+def items_from_jsonl(path: Path) -> list[dict]:
+    import hashlib
+    seen, out = set(), []
+    for rec in map(json.loads, open(path)):
+        for t in [rec["text"], *chunk_text(rec["text"])]:
+            h = hashlib.sha1(t.encode("utf-8")).hexdigest()
+            if h not in seen:
+                seen.add(h); out.append({"id": f"sha1:{h}", "text": t})
+    return out
+
+
 def call(base: str, payload: dict) -> dict:
     r = requests.post(f"{base}/chat/completions", json=payload, timeout=600)
     if r.status_code == 400 and ("maximum context length" in r.text or "too long" in r.text.lower()):
@@ -111,7 +124,7 @@ def label_one(model: str, served: str, base: str, text: str) -> dict:
 
 def cmd_label(a) -> None:
     base = os.environ.get("VLLM_BASE_URL", "http://localhost:8000/v1")
-    todo_all = items()
+    todo_all = items_from_jsonl(a.input) if a.input else items()
     done = set()
     if a.out.exists():
         done = {r["id"] for r in map(json.loads, open(a.out)) if r["status"] in ("success", "too_long")}
@@ -201,6 +214,7 @@ def main() -> None:
     l.add_argument("--served-name", required=True)
     l.add_argument("--out", type=Path, required=True)
     l.add_argument("--workers", type=int, default=16)
+    l.add_argument("--input", type=Path, default=None, help="label this JSONL (full texts + chunks) instead of E5's sets")
     sub.add_parser("metrics")
     a = ap.parse_args()
     {"label": cmd_label, "metrics": cmd_metrics}[a.cmd](a)
