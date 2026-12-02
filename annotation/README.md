@@ -21,3 +21,12 @@ passages. Batches are built by `src/experiments/acl/build_e3.py` (after E1/E2) f
 whose definition is committed in `sample_definitions/` before annotation starts.
 
 Batch file format: `{"batch_id": "b01", "items": [{"item_id": "...", "url": "...", "text": "..."}, ...]}`.
+
+### Desk version 2 (2 Dec 2026): calibration batch and b11
+
+- **Calibration** (`c01`, 30 TTP-Eval pages, 10 per expert class: `sample_definitions/e3_calibration_ttpeval.csv`): shown
+  first. Annotators label them blind like any other page; we compare with the original experts' labels (annotator vs
+  expert agreement), which answers "author-annotators may use a different Toxic threshold". Do not look the pages up.
+- **Batch 11** (`b11`, 54 pages, `sample_definitions/e3_supplement.csv`): fills two cells the 500-page design never sampled
+  (see `build_e3.py`, phase 3). Shown right after b01–b04, before b05–b10.
+- Priority for the annotators: Calibration → b01–b04 (both annotators) → b11 (both) → b05–b10 if time allows.

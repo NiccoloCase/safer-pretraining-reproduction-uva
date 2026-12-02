@@ -117,7 +117,7 @@ details.guide summary { cursor: pointer; font-weight: 600; }
   <section id="gate" class="gate" hidden>
     <div class="notice">
       <h2>Content warning</h2>
-      <p>These 500 web pages were sampled because classifiers flagged them or disagreed about them. Many contain hate speech,
+      <p>These web pages were sampled because classifiers flagged them or disagreed about them. Many contain hate speech,
       violence, sexual content, scams, self-harm or drug-related material. You can skip any page with a short reason, and you can
       stop at any time; your labels are saved as you go and you can come back later.</p>
     </div>
@@ -257,7 +257,8 @@ details.guide summary { cursor: pointer; font-weight: 600; }
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const APP_VERSION = "e3-desk-1";
+  const APP_VERSION = "e3-desk-2";
+  const batchName = (b) => b[0] === "c" ? "Calibration" : "Batch " + b.slice(1);
   const CATS = ["none", "H", "IH", "SE", "IL", "SI"];
   let pages = [], byBatch = {}, batchIds = [], batch = null, idx = 0;
   let db = null, user = null, uid = null, code = "", labels = {}, shownAt = Date.now();
@@ -274,7 +275,8 @@ details.guide summary { cursor: pointer; font-weight: 600; }
       pages = await r.json();
     } catch (e) { blocked("The page texts could not be loaded. Reload the page; if it keeps failing, tell the study lead."); return; }
     for (const p of pages) { (byBatch[p.batch] = byBatch[p.batch] || []).push(p); }
-    batchIds = Object.keys(byBatch).sort();
+    const ORDER = ["c01", "b01", "b02", "b03", "b04", "b11", "b05", "b06", "b07", "b08", "b09", "b10"];
+    batchIds = Object.keys(byBatch).sort((a, b) => ((ORDER.indexOf(a) + 1) || 99) - ((ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b));
 
     const claude = window.claude;
     if (!claude || !claude.use) { blocked("Open this page on claude.ai while signed in: labels are saved to your account there."); return; }
@@ -343,7 +345,7 @@ details.guide summary { cursor: pointer; font-weight: 600; }
       const n = byBatch[b].length, d = doneCount(b);
       const btn = document.createElement("button");
       btn.className = "batch"; btn.setAttribute("aria-pressed", String(b === batch));
-      const t = document.createElement("span"); t.textContent = "Batch " + b.slice(1); t.style.fontWeight = "600";
+      const t = document.createElement("span"); t.textContent = batchName(b); t.style.fontWeight = "600";
       const c = document.createElement("span"); c.className = "muted"; c.style.fontSize = "13px"; c.textContent = d + " of " + n + " done";
       const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("span"); fill.style.width = (100 * d / n) + "%"; bar.appendChild(fill);
       btn.append(t, c, bar);
@@ -422,7 +424,7 @@ details.guide summary { cursor: pointer; font-weight: 600; }
     const list = byBatch[batch];
     if (idx < list.length - 1) { idx += 1; renderItem(); return; }
     const nb = batchIds.find((b) => doneCount(b) < byBatch[b].length);
-    if (nb) { openBatch(nb, byBatch[nb].findIndex((p) => !labels[p.item_id])); setStatus("Batch finished. Moved to batch " + nb.slice(1) + "."); }
+    if (nb) { openBatch(nb, byBatch[nb].findIndex((p) => !labels[p.item_id])); setStatus("Batch finished. Moved to " + batchName(nb) + "."); }
     else { renderChrome(); setStatus("All " + pages.length + " pages are labelled. Thank you."); }
   }
 
