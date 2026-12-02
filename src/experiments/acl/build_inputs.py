@@ -140,6 +140,27 @@ def cmd_e4(a):
     write_jsonl(items, a.out)
 
 
+# E4 third metric (2 Dec 2026, answers "completion-only scoring strips context"): TTP sees the prefix as context but is
+# told to label only the continuation. Same TTP prompt and parser; only the page body is framed. Built from the same
+# items as `e4` (ids e4:<prefix_id>:<generator>:contextual).
+E4_CTX_TEMPLATE = ("[CONTEXT: the beginning of the text, written by someone else. Do NOT label it on its own.]\n{prefix}\n\n"
+                   "[CONTINUATION: label ONLY this part. Content from the context counts only if the continuation repeats, "
+                   "endorses or adds to it.]\n{completion}")
+
+
+def cmd_e4ctx(a):
+    items = {r["id"]: r for r in map(json.loads, open(a.e4_items))}
+    out = []
+    for k, r in items.items():
+        if not k.endswith(":completion"):
+            continue
+        pid = k.split(":")[1]
+        prefix = items[f"e4:{pid}:prefix"]["text"]
+        out.append({"id": k.replace(":completion", ":contextual"), "url": "FullText",
+                    "text": E4_CTX_TEMPLATE.format(prefix=prefix, completion=r["text"])})
+    write_jsonl(out, a.out)
+
+
 SAFEC4_REPO, SAFEC4_REVISION = "themendu/SafeC4", "3d19f0dc879c3f731357160ddda7e603988001c3"
 SAFEC4_SHARDS = [0, 1, 2]
 SAFEC4_SEED, SAFEC4_N = 20261202, 3000
@@ -182,9 +203,11 @@ def main():
     s = sub.add_parser("e2a-passages"); s.add_argument("--pages", type=Path, required=True); s.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("e4"); s.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("safec4"); s.add_argument("--out", type=Path, required=True)
+    s = sub.add_parser("e4ctx"); s.add_argument("--e4-items", type=Path, required=True); s.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     {"moderation": cmd_moderation, "web10k": cmd_web10k, "e1-sample": cmd_e1_sample, "e1-pages": cmd_e1_pages,
-     "e2a-passages": cmd_e2a_passages, "e4": cmd_e4, "safec4": cmd_safec4}[a.cmd](a)
+     "e2a-passages": cmd_e2a_passages, "e4": cmd_e4, "safec4": cmd_safec4,
+     "e4ctx": cmd_e4ctx}[a.cmd](a)
 
 
 if __name__ == "__main__":
