@@ -85,6 +85,7 @@ built by `src/experiments/acl/build_inputs.py`; sample definitions are in `sampl
 | §5/§6 | TTP-Eval covers almost no long pages; length trend on human labels | TTP-Eval: median 2 HarmFormer passages, max 10; **7 / 393 pages (1.8%) have ≥4 passages** vs ~20% of the CC population (E2 bins 4–7: 14%, 8+: 6%). HarmFormer-max false-positive rate on human non-Toxic pages: 4.2% (1 passage, n=120 neg) → 8.0% (2–3, n=174) → 20% (4+, n=5); mean-pooling 4.2 / 4.0 / 0%; TTP-Qwen 0 / 3.4 / 0% | same | | same (rows `bin` ≠ all) |
 | Table 3 (OpenAI Moderation) | HarmFormer, binary F1 | max 0.727 [0.698, 0.755] (P 0.640, R 0.841); every aggregation rule ±0.002 except ≥2 passages (texts are one passage); vs TTP-Qwen 0.816: ΔF1 −0.089 [−0.113, −0.065], p<0.001 | same | | same |
 | §4 / App. (teacher check) | TTP-GPT-4o-2024-11-20 (Batch API, pinned, seed 0) on TTP-Eval, and every run vs the original authors' released GPT-4o labels (F1 0.827), paired | GPT-4o-2024-11-20 **0.779** (P 0.859, R 0.713), Δ −0.048 [−0.106, +0.005], p=0.08, agreement 94.1%; Jan 2026 `gpt-4o` alias (Table 1) 0.778, Δ −0.048, p=0.06, agreement 95.4%; TTP-Qwen2.5 0.810, Δ −0.017 [−0.080, +0.045], p=0.59, agreement 93.1%. 393/393 parsed; 5 system fingerprints | `src/experiments/acl/gpt4o_batch.py` (batch ttpeval_00, $3.27); inline paired bootstrap (seed 42, 10k) | `gpt-4o-2024-11-20` (the alias and 08-06 are no longer served) | `output/acl/ttp_eval_gpt4o_20241120.jsonl`, `output/acl/analysis/ttp_eval_vs_original_release.csv`, spend `output/acl/gpt4o_batch/spend_log.csv` |
+| §4 (E5, why three classes) | TTP-Eval pages flagged Toxic, by the experts' class: Topical (n=117) vs Safe (n=182); 95% Wilson CIs in the CSV | TTP-Qwen2.5 4.3% vs 0.5%; TTP-GPT-4o-2024-11-20 6.8 vs 1.6; original release GPT-4o 6.8 vs 1.6; HarmFormer max 11.1 vs 3.8; HarmFormer 512 tok 10.3 vs 2.2; Shieldstral full 22.2 vs 3.3, chunked 69.2 vs 7.7; Qwen3Guard strict full 50.4 vs 8.8, chunked 72.6 vs 9.3; Qwen3Guard loose 0.9 vs 0 (but recall 0.30). 65–100% of every classifier's false positives are Topical pages | `src/experiments/acl/analyze_fp_by_gold_class.py` | gold class: Toxic = any Intent, Topical = any Topical and no Intent, Safe = all None | `output/acl/analysis/fp_by_gold_class_ttpeval.csv` |
 
 ### Invalid runs: vLLM KV-cache overflow (30 Nov 2026) — not used for any number
 
@@ -103,6 +104,8 @@ Fix (from jobs 29896574–29896580 on): `--max-num-seqs 8` so that 8 × 16,384 �
 The invalid outputs are kept, untracked, in `output/acl/invalid_kv_overflow/` for the appendix.
 
 ## Open questions to resolve before writing
+
+- The TMLR draft's §5.5 matched-page diagnostic (1,000 CC pages: HarmFormer vs TTP-GPT-4o κ 0.441, GPT-4o vs Llama binary κ 0.737; 120 trigger pages: 38 / 47 / 71) has **no raw files in this repo or any remote branch** (checked 2 Dec 2026). Do not reuse those numbers unless a co-author supplies the files; the E1 GPT-4o run (all 5,250 pages, incl. 1,000 uniform CC pages) supersedes it.
 
 - `ttp_eval_llama3_70b.csv` is the 0.798 run. Confirm it is **Llama 3.3** 70B (Ollama tag `llama3.3:70b`) and not Llama 3 70B, and record the Ollama `num_ctx` it used.
 - The plan says Llama 3.3 is tied with GPT-4o "at t=0.8 (both 0.80)". The files show GPT-4o t=0.8 = 0.800, Llama t=0.8 = 0.754, Llama t=0 = 0.798. Check which pair the paper compares.
