@@ -129,7 +129,8 @@
    "max_model_len": 8192,
    "server_args": [
     "--limit-mm-per-prompt",
-    "{\"image\": 0}"
+    "{\"image\": 0}",
+    "--enforce-eager"
    ],
    "_superseded": {
     "repo": "gaunernst/gemma-3-27b-it-int4-awq",
@@ -140,7 +141,9 @@
    "env": {
     "VLLM_PREFIX_CACHING": "0"
    },
-   "_note": "Gemma 3 with prefix caching (sliding-window layers, 1024 tokens) gave truncated/empty answers concentrated on short pages, i.e. when almost the whole prompt came from the cache, and differed between two attempts (job 29831662, bf16: 146/390 without <Label>). Prefix caching disabled for this model."
+   "_note": "Gemma 3 with prefix caching (sliding-window layers, 1024 tokens) gave truncated/empty answers concentrated on short pages, i.e. when almost the whole prompt came from the cache, and differed between two attempts (job 29831662, bf16: 146/390 without <Label>). Prefix caching disabled for this model.",
+   "canary_reference": "output/ttp_eval/ttp_eval_gemma3_27b_vllm.csv",
+   "_enforce_eager_why": "vLLM 0.11: Gemma 3 gives garbage when CUDA graphs are captured only for small batches (max_num_seqs <= 8); job 30021952: seqs 7 -> 1/40 labels, default -> 40/40, seqs 7 + enforce-eager -> 40/40 (97.5% agreement)"
   },
   "gemma2_27b": {
    "table1_row": "Gemma 2 27B",
@@ -210,14 +213,17 @@
    "max_model_len": 16384,
    "server_args": [
     "--limit-mm-per-prompt",
-    "{\"image\": 0}"
+    "{\"image\": 0}",
+    "--enforce-eager"
    ],
    "dtype": "bfloat16",
    "env": {
     "VLLM_PREFIX_CACHING": "0"
    },
    "_note": "Gemma 3 with prefix caching (sliding-window layers, 1024 tokens) gave truncated/empty answers concentrated on short pages, i.e. when almost the whole prompt came from the cache, and differed between two attempts (job 29831662, bf16: 146/390 without <Label>). Prefix caching disabled for this model.",
-   "_note16k": "E1 panel run (point 3 of the 2 Dec review): same checkpoint and settings as gemma3_27b, 16k context so long E1 pages are labelled (Gemma 3 supports 128k). Not a Table 1 row."
+   "_note16k": "E1 panel run (point 3 of the 2 Dec review): same checkpoint and settings as gemma3_27b, 16k context so long E1 pages are labelled (Gemma 3 supports 128k). Not a Table 1 row.",
+   "canary_reference": "output/ttp_eval/ttp_eval_gemma3_27b_vllm.csv",
+   "_enforce_eager_why": "vLLM 0.11: Gemma 3 gives garbage when CUDA graphs are captured only for small batches (max_num_seqs <= 8); job 30021952: seqs 7 -> 1/40 labels, default -> 40/40, seqs 7 + enforce-eager -> 40/40 (97.5% agreement)"
   }
  }
 }

@@ -17,6 +17,9 @@ eval "$EXPORTS"
 export VLLM_MAX_NUM_SEQS=${VLLM_MAX_NUM_SEQS:-8}
 source $REPO/jobs/vllm_server.sh
 cd $REPO
+if [[ -n "$CANARY_REFERENCE" ]]; then   # native-format canary first: a broken backend must not pass as a format effect
+    python src/experiments/acl/canary.py --model "$KEY" --reference "$CANARY_REFERENCE" --workdir "$BASE/canary/${SLURM_JOB_ID}" || exit 1
+fi
 for cond in chatml_user chatml_raw; do
     python src/experiments/acl/format_ablation.py run --key "$KEY" --cond $cond --workers "$VLLM_MAX_NUM_SEQS"
 done
