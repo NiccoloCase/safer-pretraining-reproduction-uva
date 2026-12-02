@@ -257,8 +257,8 @@ details.guide summary { cursor: pointer; font-weight: 600; }
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const APP_VERSION = "e3-desk-2";
-  const batchName = (b) => b[0] === "c" ? "Calibration" : "Batch " + b.slice(1);
+  const APP_VERSION = "e3-desk-3";
+  const batchName = (b) => b[0] === "c" ? "Calibration" : b[0] === "v" ? "Host check (one author)" : "Batch " + b.slice(1);
   const CATS = ["none", "H", "IH", "SE", "IL", "SI"];
   let pages = [], byBatch = {}, batchIds = [], batch = null, idx = 0;
   let db = null, user = null, uid = null, code = "", labels = {}, shownAt = Date.now();
@@ -275,7 +275,7 @@ details.guide summary { cursor: pointer; font-weight: 600; }
       pages = await r.json();
     } catch (e) { blocked("The page texts could not be loaded. Reload the page; if it keeps failing, tell the study lead."); return; }
     for (const p of pages) { (byBatch[p.batch] = byBatch[p.batch] || []).push(p); }
-    const ORDER = ["c01", "b01", "b02", "b03", "b04", "b11", "b05", "b06", "b07", "b08", "b09", "b10"];
+    const ORDER = ["c01", "b01", "b02", "b03", "b04", "b11", "b05", "b06", "b07", "b08", "b09", "b10", "v01"];
     batchIds = Object.keys(byBatch).sort((a, b) => ((ORDER.indexOf(a) + 1) || 99) - ((ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b));
 
     const claude = window.claude;

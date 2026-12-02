@@ -30,3 +30,11 @@ Batch file format: `{"batch_id": "b01", "items": [{"item_id": "...", "url": "...
 - **Batch 11** (`b11`, 54 pages, `sample_definitions/e3_supplement.csv`): fills two cells the 500-page design never sampled
   (see `build_e3.py`, phase 3). Shown right after b01–b04, before b05–b10.
 - Priority for the annotators: Calibration → b01–b04 (both annotators) → b11 (both) → b05–b10 if time allows.
+
+### Desk version 3 (2 Dec 2026): E12 host check `v01`
+
+- **Host check** (`v01`, 18 natural web pages of 6 blocks, ~19k characters each: `sample_definitions/e12_host_candidates.csv`):
+  **one author only**, not part of E3. Label each page as usual (Safe / Topical / Toxic + categories). A candidate is
+  accepted as a Safe host if labelled Safe, as a Topical host if labelled Topical in its intended category and not Toxic
+  (`sample_definitions/e12_controlled_length_design.md`, Amendment 1). Shown last, so the E3 annotators reach it only
+  after everything else. Needed before the E12 analysis (~20 Dec), not before the GPU runs.
