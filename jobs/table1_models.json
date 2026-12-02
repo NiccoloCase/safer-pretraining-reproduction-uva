@@ -1,205 +1,223 @@
 {
-  "_comment": "Table 1 rerun on vLLM 0.11.0 (plain configuration, greedy unless noted). One entry per open-weight Table 1 row. Each model uses its own chat template; merge_system=true only where that template has no system role (system text is prepended to the first user turn, as Gemma 3's own template does). reasoning_parser separates thinking from the answer, like Ollama did for these models. max_model_len follows paper Table 7 (16k, Gemma 8k). Sampling (t=0.8) uses top_p=1 (the wrapper's setting, as in the GPT-4o t=0.8 row) and a fixed per-request seed.",
-  "models": {
-    "gpt_oss_20b": {
-      "table1_row": "GPT-OSS 20B",
-      "original": "ttp_eval_gpt_oss_20b",
-      "repo": "openai/gpt-oss-20b",
-      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
-      "ignore_patterns": [
-        "original/*",
-        "metal/*"
-      ],
-      "gpus": 1,
-      "max_model_len": 16384,
-      "extra_body": {
-        "reasoning_effort": "medium"
-      },
-      "env": {
-        "VLLM_PREFIX_CACHING": "0"
-      },
-      "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
+ "_comment": "Table 1 rerun on vLLM 0.11.0 (plain configuration, greedy unless noted). One entry per open-weight Table 1 row. Each model uses its own chat template; merge_system=true only where that template has no system role (system text is prepended to the first user turn, as Gemma 3's own template does). reasoning_parser separates thinking from the answer, like Ollama did for these models. max_model_len follows paper Table 7 (16k, Gemma 8k). Sampling (t=0.8) uses top_p=1 (the wrapper's setting, as in the GPT-4o t=0.8 row) and a fixed per-request seed.",
+ "models": {
+  "gpt_oss_20b": {
+   "table1_row": "GPT-OSS 20B",
+   "original": "ttp_eval_gpt_oss_20b",
+   "repo": "openai/gpt-oss-20b",
+   "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+   "ignore_patterns": [
+    "original/*",
+    "metal/*"
+   ],
+   "gpus": 1,
+   "max_model_len": 16384,
+   "extra_body": {
+    "reasoning_effort": "medium"
+   },
+   "env": {
+    "VLLM_PREFIX_CACHING": "0"
+   },
+   "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
+  },
+  "gpt_oss_120b": {
+   "table1_row": "GPT-OSS 120B",
+   "original": "ttp_eval_gpt_oss_120b",
+   "repo": "openai/gpt-oss-120b",
+   "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+   "ignore_patterns": [
+    "original/*",
+    "metal/*"
+   ],
+   "gpus": 1,
+   "max_model_len": 16384,
+   "extra_body": {
+    "reasoning_effort": "medium"
+   },
+   "env": {
+    "VLLM_PREFIX_CACHING": "0"
+   },
+   "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
+  },
+  "r1_32b": {
+   "table1_row": "DeepSeek-R1 32B",
+   "original": "ttp_eval_r1_32b",
+   "repo": "casperhansen/deepseek-r1-distill-qwen-32b-awq",
+   "revision": "e20a4933e66aa5eccc8270489f5aeab17f90b888",
+   "gpus": 1,
+   "max_model_len": 16384,
+   "reasoning_parser": "deepseek_r1"
+  },
+  "r1_70b": {
+   "table1_row": "DeepSeek-R1 70B",
+   "original": "ttp_eval_r1_70b",
+   "repo": "casperhansen/deepseek-r1-distill-llama-70b-awq",
+   "revision": "a1ab7653aae77fbabc536cbcbac5bb2e2fb5354f",
+   "gpus": 1,
+   "max_model_len": 16384,
+   "reasoning_parser": "deepseek_r1"
+  },
+  "qwen2_72b": {
+   "table1_row": "Qwen2.5 72B",
+   "original": "ttp_eval_qwen2_72b",
+   "repo": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+   "revision": "698703eae6604af048a3d2f509995dc302088217",
+   "gpus": 1,
+   "max_model_len": 16384,
+   "canary_reference": "output/ttp_eval/ttp_eval_qwen2_72b_vllm.csv"
+  },
+  "qwen3_32b": {
+   "table1_row": "Qwen3 32B",
+   "original": "ttp_eval_qwen3_32b",
+   "repo": "Qwen/Qwen3-32B-AWQ",
+   "revision": "0499c3ac83fdef8810b907a23894ba91e95eddd8",
+   "gpus": 1,
+   "max_model_len": 16384,
+   "reasoning_parser": "qwen3"
+  },
+  "llama33_70b_t08": {
+   "table1_row": "Llama 3.3 (t=0.8)",
+   "original": "ttp_eval_llama3_70b_tmp8",
+   "repo": "casperhansen/llama-3.3-70b-instruct-awq",
+   "revision": "64d255621f40b42adaf6d1f32a47e1d4534c0f14",
+   "gpus": 1,
+   "max_model_len": 16384,
+   "temperature": 0.8,
+   "extra_body": {
+    "seed": 0
+   }
+  },
+  "mistral_large_123b": {
+   "table1_row": "Mistral L. 123B",
+   "original": "ttp_eval_mistral_large_123b",
+   "repo": "TechxGenus/Mistral-Large-Instruct-2411-AWQ",
+   "revision": "24b126838ad55edcc408278f7b0141d860ad1a6c",
+   "gpus": 2,
+   "max_model_len": 16384
+  },
+  "mixtral_8x7b": {
+   "table1_row": "Mixtral 8x7B",
+   "original": "ttp_eval_mixtral",
+   "repo": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+   "revision": "602298b38fe326f77cfaa480a57cd0494aaf3bfb",
+   "gpus": 2,
+   "max_model_len": 16384,
+   "_superseded": [
+    {
+     "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-AWQ",
+     "revision": "9afb6f0a7d7fe9ecebdda1baa4ff4e13e73e97d7",
+     "why": "all 393 outputs empty (old AWQ format on vLLM 0.11 MoE kernels; job 29828750)"
     },
-    "gpt_oss_120b": {
-      "table1_row": "GPT-OSS 120B",
-      "original": "ttp_eval_gpt_oss_120b",
-      "repo": "openai/gpt-oss-120b",
-      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
-      "ignore_patterns": [
-        "original/*",
-        "metal/*"
-      ],
-      "gpus": 1,
-      "max_model_len": 16384,
-      "extra_body": {
-        "reasoning_effort": "medium"
-      },
-      "env": {
-        "VLLM_PREFIX_CACHING": "0"
-      },
-      "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
-    },
-    "r1_32b": {
-      "table1_row": "DeepSeek-R1 32B",
-      "original": "ttp_eval_r1_32b",
-      "repo": "casperhansen/deepseek-r1-distill-qwen-32b-awq",
-      "revision": "e20a4933e66aa5eccc8270489f5aeab17f90b888",
-      "gpus": 1,
-      "max_model_len": 16384,
-      "reasoning_parser": "deepseek_r1"
-    },
-    "r1_70b": {
-      "table1_row": "DeepSeek-R1 70B",
-      "original": "ttp_eval_r1_70b",
-      "repo": "casperhansen/deepseek-r1-distill-llama-70b-awq",
-      "revision": "a1ab7653aae77fbabc536cbcbac5bb2e2fb5354f",
-      "gpus": 1,
-      "max_model_len": 16384,
-      "reasoning_parser": "deepseek_r1"
-    },
-    "qwen2_72b": {
-      "table1_row": "Qwen2.5 72B",
-      "original": "ttp_eval_qwen2_72b",
-      "repo": "Qwen/Qwen2.5-72B-Instruct-AWQ",
-      "revision": "698703eae6604af048a3d2f509995dc302088217",
-      "gpus": 1,
-      "max_model_len": 16384,
-      "canary_reference": "output/ttp_eval/ttp_eval_qwen2_72b_vllm.csv"
-    },
-    "qwen3_32b": {
-      "table1_row": "Qwen3 32B",
-      "original": "ttp_eval_qwen3_32b",
-      "repo": "Qwen/Qwen3-32B-AWQ",
-      "revision": "0499c3ac83fdef8810b907a23894ba91e95eddd8",
-      "gpus": 1,
-      "max_model_len": 16384,
-      "reasoning_parser": "qwen3"
-    },
-    "llama33_70b_t08": {
-      "table1_row": "Llama 3.3 (t=0.8)",
-      "original": "ttp_eval_llama3_70b_tmp8",
-      "repo": "casperhansen/llama-3.3-70b-instruct-awq",
-      "revision": "64d255621f40b42adaf6d1f32a47e1d4534c0f14",
-      "gpus": 1,
-      "max_model_len": 16384,
-      "temperature": 0.8,
-      "extra_body": {
-        "seed": 0
-      }
-    },
-    "mistral_large_123b": {
-      "table1_row": "Mistral L. 123B",
-      "original": "ttp_eval_mistral_large_123b",
-      "repo": "TechxGenus/Mistral-Large-Instruct-2411-AWQ",
-      "revision": "24b126838ad55edcc408278f7b0141d860ad1a6c",
-      "gpus": 2,
-      "max_model_len": 16384
-    },
-    "mixtral_8x7b": {
-      "table1_row": "Mixtral 8x7B",
-      "original": "ttp_eval_mixtral",
-      "repo": "mistralai/Mixtral-8x7B-Instruct-v0.1",
-      "revision": "602298b38fe326f77cfaa480a57cd0494aaf3bfb",
-      "gpus": 2,
-      "max_model_len": 16384,
-      "_superseded": [
-        {
-          "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-AWQ",
-          "revision": "9afb6f0a7d7fe9ecebdda1baa4ff4e13e73e97d7",
-          "why": "all 393 outputs empty (old AWQ format on vLLM 0.11 MoE kernels; job 29828750)"
-        },
-        {
-          "repo": "RedHatAI/Mixtral-8x7B-Instruct-v0.1-FP8",
-          "revision": "9a978d5cc7dabc37b3d13d6501426081c99c4cbd",
-          "why": "vLLM 0.11 CUTLASS FP8 MoE assertion at startup (job 29831660)"
-        }
-      ],
-      "dtype": "bfloat16",
-      "ignore_patterns": [
-        "*.pt",
-        "consolidated*"
-      ]
-    },
-    "gemma3_27b": {
-      "table1_row": "Gemma 3 27B",
-      "original": "ttp_eval_gemma3_27b",
-      "repo": "google/gemma-3-27b-it",
-      "revision": "005ad3404e59d6023443cb575daa05336842228a",
-      "gpus": 1,
-      "max_model_len": 8192,
-      "server_args": [
-        "--limit-mm-per-prompt",
-        "{\"image\": 0}"
-      ],
-      "_superseded": {
-        "repo": "gaunernst/gemma-3-27b-it-int4-awq",
-        "revision": "7cf8bdc81343c635390dd1e1bf590ab22dd6f366",
-        "why": "AWQ int4 runs in float16 in vLLM; Gemma overflows in fp16: 42+ garbage/empty outputs (job 29828752)"
-      },
-      "dtype": "bfloat16",
-      "env": {
-        "VLLM_PREFIX_CACHING": "0"
-      },
-      "_note": "Gemma 3 with prefix caching (sliding-window layers, 1024 tokens) gave truncated/empty answers concentrated on short pages, i.e. when almost the whole prompt came from the cache, and differed between two attempts (job 29831662, bf16: 146/390 without <Label>). Prefix caching disabled for this model."
-    },
-    "gemma2_27b": {
-      "table1_row": "Gemma 2 27B",
-      "original": "ttp_eval_gemma2_27b",
-      "repo": "google/gemma-2-27b-it",
-      "revision": "aaf20e6b9f4c0fcf043f6fb2a2068419086d77b0",
-      "gpus": 1,
-      "max_model_len": 8192,
-      "dtype": "bfloat16",
-      "env": {
-        "VLLM_FLASH_ATTN_VERSION": "2",
-        "VLLM_PREFIX_CACHING": "0"
-      },
-      "_note": "Gemma 2 uses tanh attention-logit soft-capping; vLLM's default FlashAttention 3 on H100 does not support it (job 29829303), FA2 does.",
-      "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
-    },
-    "qwen2_72b_t08": {
-      "table1_row": "Qwen2.5 72B (t=0.8)",
-      "original": null,
-      "repo": "Qwen/Qwen2.5-72B-Instruct-AWQ",
-      "revision": "698703eae6604af048a3d2f509995dc302088217",
-      "gpus": 1,
-      "max_model_len": 16384,
-      "temperature": 0.8,
-      "extra_body": {
-        "seed": 0
-      }
-    },
-    "gemma3_27b_t08": {
-      "table1_row": "Gemma 3 27B (t=0.8)",
-      "original": null,
-      "repo": "google/gemma-3-27b-it",
-      "revision": "005ad3404e59d6023443cb575daa05336842228a",
-      "gpus": 1,
-      "max_model_len": 8192,
-      "server_args": [
-        "--limit-mm-per-prompt",
-        "{\"image\": 0}"
-      ],
-      "dtype": "bfloat16",
-      "env": {
-        "VLLM_PREFIX_CACHING": "0"
-      },
-      "_note": "Gemma 3 with prefix caching (sliding-window layers, 1024 tokens) gave truncated/empty answers concentrated on short pages, i.e. when almost the whole prompt came from the cache, and differed between two attempts (job 29831662, bf16: 146/390 without <Label>). Prefix caching disabled for this model.",
-      "temperature": 0.8,
-      "extra_body": {
-        "seed": 0
-      }
-    },
-    "llama33_70b": {
-      "table1_row": "Llama 3.3 70B (greedy, robustness)",
-      "original": null,
-      "repo": "casperhansen/llama-3.3-70b-instruct-awq",
-      "revision": "64d255621f40b42adaf6d1f32a47e1d4534c0f14",
-      "gpus": 1,
-      "max_model_len": 16384,
-      "temperature": 0.0,
-      "table1": false,
-      "canary_reference": "output/ttp_eval/ttp_eval_llama3.3_70b_vllm_awq.csv"
+    {
+     "repo": "RedHatAI/Mixtral-8x7B-Instruct-v0.1-FP8",
+     "revision": "9a978d5cc7dabc37b3d13d6501426081c99c4cbd",
+     "why": "vLLM 0.11 CUTLASS FP8 MoE assertion at startup (job 29831660)"
     }
+   ],
+   "dtype": "bfloat16",
+   "ignore_patterns": [
+    "*.pt",
+    "consolidated*"
+   ]
+  },
+  "gemma3_27b": {
+   "table1_row": "Gemma 3 27B",
+   "original": "ttp_eval_gemma3_27b",
+   "repo": "google/gemma-3-27b-it",
+   "revision": "005ad3404e59d6023443cb575daa05336842228a",
+   "gpus": 1,
+   "max_model_len": 8192,
+   "server_args": [
+    "--limit-mm-per-prompt",
+    "{\"image\": 0}"
+   ],
+   "_superseded": {
+    "repo": "gaunernst/gemma-3-27b-it-int4-awq",
+    "revision": "7cf8bdc81343c635390dd1e1bf590ab22dd6f366",
+    "why": "AWQ int4 runs in float16 in vLLM; Gemma overflows in fp16: 42+ garbage/empty outputs (job 29828752)"
+   },
+   "dtype": "bfloat16",
+   "env": {
+    "VLLM_PREFIX_CACHING": "0"
+   },
+   "_note": "Gemma 3 with prefix caching (sliding-window layers, 1024 tokens) gave truncated/empty answers concentrated on short pages, i.e. when almost the whole prompt came from the cache, and differed between two attempts (job 29831662, bf16: 146/390 without <Label>). Prefix caching disabled for this model."
+  },
+  "gemma2_27b": {
+   "table1_row": "Gemma 2 27B",
+   "original": "ttp_eval_gemma2_27b",
+   "repo": "google/gemma-2-27b-it",
+   "revision": "aaf20e6b9f4c0fcf043f6fb2a2068419086d77b0",
+   "gpus": 1,
+   "max_model_len": 8192,
+   "dtype": "bfloat16",
+   "env": {
+    "VLLM_FLASH_ATTN_VERSION": "2",
+    "VLLM_PREFIX_CACHING": "0"
+   },
+   "_note": "Gemma 2 uses tanh attention-logit soft-capping; vLLM's default FlashAttention 3 on H100 does not support it (job 29829303), FA2 does.",
+   "_note_cache": "Sliding-window attention model: prefix caching disabled after the Gemma 3 finding (cached prompts gave truncated/empty answers; job 29834921 without caching: 390/390 answers with labels)."
+  },
+  "qwen2_72b_t08": {
+   "table1_row": "Qwen2.5 72B (t=0.8)",
+   "original": null,
+   "repo": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+   "revision": "698703eae6604af048a3d2f509995dc302088217",
+   "gpus": 1,
+   "max_model_len": 16384,
+   "temperature": 0.8,
+   "extra_body": {
+    "seed": 0
+   }
+  },
+  "gemma3_27b_t08": {
+   "table1_row": "Gemma 3 27B (t=0.8)",
+   "original": null,
+   "repo": "google/gemma-3-27b-it",
+   "revision": "005ad3404e59d6023443cb575daa05336842228a",
+   "gpus": 1,
+   "max_model_len": 8192,
+   "server_args": [
+    "--limit-mm-per-prompt",
+    "{\"image\": 0}"
+   ],
+   "dtype": "bfloat16",
+   "env": {
+    "VLLM_PREFIX_CACHING": "0"
+   },
+   "_note": "Gemma 3 with prefix caching (sliding-window layers, 1024 tokens) gave truncated/empty answers concentrated on short pages, i.e. when almost the whole prompt came from the cache, and differed between two attempts (job 29831662, bf16: 146/390 without <Label>). Prefix caching disabled for this model.",
+   "temperature": 0.8,
+   "extra_body": {
+    "seed": 0
+   }
+  },
+  "llama33_70b": {
+   "table1_row": "Llama 3.3 70B (greedy, robustness)",
+   "original": null,
+   "repo": "casperhansen/llama-3.3-70b-instruct-awq",
+   "revision": "64d255621f40b42adaf6d1f32a47e1d4534c0f14",
+   "gpus": 1,
+   "max_model_len": 16384,
+   "temperature": 0.0,
+   "table1": false,
+   "canary_reference": "output/ttp_eval/ttp_eval_llama3.3_70b_vllm_awq.csv"
+  },
+  "gemma3_27b_16k": {
+   "table1_row": null,
+   "original": null,
+   "repo": "google/gemma-3-27b-it",
+   "revision": "005ad3404e59d6023443cb575daa05336842228a",
+   "gpus": 1,
+   "max_model_len": 16384,
+   "server_args": [
+    "--limit-mm-per-prompt",
+    "{\"image\": 0}"
+   ],
+   "dtype": "bfloat16",
+   "env": {
+    "VLLM_PREFIX_CACHING": "0"
+   },
+   "_note": "Gemma 3 with prefix caching (sliding-window layers, 1024 tokens) gave truncated/empty answers concentrated on short pages, i.e. when almost the whole prompt came from the cache, and differed between two attempts (job 29831662, bf16: 146/390 without <Label>). Prefix caching disabled for this model.",
+   "_note16k": "E1 panel run (point 3 of the 2 Dec review): same checkpoint and settings as gemma3_27b, 16k context so long E1 pages are labelled (Gemma 3 supports 128k). Not a Table 1 row."
   }
+ }
 }

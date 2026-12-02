@@ -1,0 +1,97 @@
+{
+ "chunks": {
+  "pilot_00": {
+   "name": "pilot",
+   "requests": "output/acl/gpt4o_batch/pilot_00.requests.jsonl",
+   "n": 40,
+   "model": "gpt-4o-2024-11-20",
+   "input": "/scratch-shared/spunzo/safer_pretraining/acl_inputs/ttp_eval.jsonl",
+   "est_usd": 0.41,
+   "size_mb": 1.0,
+   "file_id": "file-TvgpZNUyVU9XSA8eezG1Lb",
+   "batch_id": "batch_6b0ff1cec064819089d1ec8966e75e96",
+   "submitted_at": "2026-12-02T11:24:15",
+   "status": "completed",
+   "output_file_id": "file-917AcNxjcJsc91dqeDJ9DX",
+   "collected": true
+  },
+  "ttpeval_00": {
+   "name": "ttpeval",
+   "requests": "output/acl/gpt4o_batch/ttpeval_00.requests.jsonl",
+   "n": 393,
+   "model": "gpt-4o-2024-11-20",
+   "input": "/scratch-shared/spunzo/safer_pretraining/acl_inputs/ttp_eval.jsonl",
+   "est_usd": 3.98,
+   "size_mb": 10.2,
+   "file_id": "file-Kg2E2MMdZABfmvgbV2dNK7",
+   "batch_id": "batch_6b0ff3315b788190a007a697b9d8d108",
+   "submitted_at": "2026-12-02T11:30:09",
+   "status": "in_progress"
+  },
+  "e1_00": {
+   "name": "e1",
+   "requests": "output/acl/gpt4o_batch/e1_00.requests.jsonl",
+   "n": 1100,
+   "model": "gpt-4o-2024-11-20",
+   "input": "/scratch-shared/spunzo/safer_pretraining/acl_inputs/e1_pages.jsonl",
+   "est_usd": 10.53,
+   "size_mb": 26.7,
+   "file_id": "file-UyQsWSSq4b1RpSMEshYdgr",
+   "batch_id": "batch_6b0ff33805b88190a634be2267a0a382",
+   "submitted_at": "2026-12-02T11:30:16",
+   "status": "in_progress"
+  },
+  "e1_01": {
+   "name": "e1",
+   "requests": "output/acl/gpt4o_batch/e1_01.requests.jsonl",
+   "n": 1100,
+   "model": "gpt-4o-2024-11-20",
+   "input": "/scratch-shared/spunzo/safer_pretraining/acl_inputs/e1_pages.jsonl",
+   "est_usd": 11.22,
+   "size_mb": 28.9,
+   "file_id": "file-3vMoaaVvFikCBXEqXSPGSV",
+   "batch_id": "batch_6b0ff33df29081908a8723e9b78e82f2",
+   "submitted_at": "2026-12-02T11:30:22",
+   "status": "validating"
+  },
+  "e1_02": {
+   "name": "e1",
+   "requests": "output/acl/gpt4o_batch/e1_02.requests.jsonl",
+   "n": 1100,
+   "model": "gpt-4o-2024-11-20",
+   "input": "/scratch-shared/spunzo/safer_pretraining/acl_inputs/e1_pages.jsonl",
+   "est_usd": 12.36,
+   "size_mb": 32.5,
+   "file_id": "file-NB58kFCzfSMvn435TjMpmb",
+   "batch_id": "batch_6b0ff34617048190adead698a491610a",
+   "submitted_at": "2026-12-02T11:30:30",
+   "status": "in_progress"
+  },
+  "e1_03": {
+   "name": "e1",
+   "requests": "output/acl/gpt4o_batch/e1_03.requests.jsonl",
+   "n": 1100,
+   "model": "gpt-4o-2024-11-20",
+   "input": "/scratch-shared/spunzo/safer_pretraining/acl_inputs/e1_pages.jsonl",
+   "est_usd": 11.1,
+   "size_mb": 28.5,
+   "file_id": "file-HmSDFpMCqjqp4xAc2kXmJU",
+   "batch_id": "batch_6b0ff34c36988190b0f93496f4100f48",
+   "submitted_at": "2026-12-02T11:30:36",
+   "status": "validating"
+  },
+  "e1_04": {
+   "name": "e1",
+   "requests": "output/acl/gpt4o_batch/e1_04.requests.jsonl",
+   "n": 850,
+   "model": "gpt-4o-2024-11-20",
+   "input": "/scratch-shared/spunzo/safer_pretraining/acl_inputs/e1_pages.jsonl",
+   "est_usd": 8.65,
+   "size_mb": 22.2,
+   "file_id": "file-Btym5DnxDP7o4sc8fjAxY7",
+   "batch_id": "batch_6b0ff351b6848190ae6980f870109903",
+   "submitted_at": "2026-12-02T11:30:41",
+   "status": "in_progress"
+  }
+ }
+}

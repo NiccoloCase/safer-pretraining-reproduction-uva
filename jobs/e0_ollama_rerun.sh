@@ -3,6 +3,9 @@
 # num_ctx 16384, temperature 0, one request at a time, 2x A100 40GB (as in the paper), with the
 # unchanged section-4-2 code. Each run is a separate job with a fresh server.
 #   Usage: sbatch jobs/e0_ollama_rerun.sh 1      (and 2)
+#   Context-length test (is the original 0.798 run a truncated-prompt run?):
+#     NUM_CTX=default sbatch jobs/e0_ollama_rerun.sh ctxdefault   (no num_ctx sent: Ollama's own default)
+#     NUM_CTX=8192    sbatch jobs/e0_ollama_rerun.sh ctx8192
 #SBATCH --job-name=e0_ollama
 #SBATCH --partition=gpu_a100
 #SBATCH --gpus=2
@@ -15,6 +18,7 @@ set -euo pipefail
 RUN=${1:?usage: sbatch jobs/e0_ollama_rerun.sh <run-number>}
 OLLAMA_VERSION=${OLLAMA_VERSION:-v0.13.5}
 MODEL=llama3.3:70b-instruct-q4_K_M
+NUM_CTX=${NUM_CTX:-16384}
 BASE=/scratch-shared/spunzo/safer_pretraining
 REPO=/gpfs/home4/spunzo/safer-pretraining-reproduction-uva
 OLLAMA=$BASE/ollama/$OLLAMA_VERSION/bin/ollama
@@ -42,7 +46,9 @@ for i in $(seq 1 60); do $OLLAMA list >/dev/null 2>&1 && break; sleep 2; done
 $OLLAMA list | grep -F "$MODEL"
 
 # Load the model with the run's context length and refuse to continue on partial GPU offload.
-curl -sf "http://$OLLAMA_HOST/api/generate" -d "{\"model\":\"$MODEL\",\"prompt\":\"hi\",\"stream\":false,\"options\":{\"num_ctx\":16384,\"num_predict\":1}}" > /dev/null
+if [[ "$NUM_CTX" == default ]]; then OPTS='{"num_predict":1}'; CTX_ARG=(); else OPTS="{\"num_ctx\":$NUM_CTX,\"num_predict\":1}"; CTX_ARG=(--ollama-num-ctx "$NUM_CTX"); fi
+curl -sf "http://$OLLAMA_HOST/api/generate" -d "{\"model\":\"$MODEL\",\"prompt\":\"hi\",\"stream\":false,\"options\":$OPTS}" > /dev/null
+grep -hoE "KvSize:[0-9]+" "$SERVER_LOG" | tail -1
 grep -hE "offloaded [0-9]+/[0-9]+ layers to GPU" "$SERVER_LOG" | tail -1
 off=$(grep -hoE "offloaded [0-9]+/[0-9]+ layers" "$SERVER_LOG" | tail -1 | grep -oE "[0-9]+/[0-9]+")
 [[ -n "$off" && "${off%/*}" == "${off#*/}" ]] || { echo "ERROR: model not fully on GPU ($off)"; tail -30 "$SERVER_LOG"; exit 1; }
@@ -51,8 +57,16 @@ cd $REPO
 TITLE=ttp_eval_llama3.3_70b_ollama_v0135_rerun$RUN
 start=$(date +%s)
 python run.py section-4-2 --model "$MODEL" --provider ollama --title "$TITLE" \
-    --ollama-num-ctx 16384 --temperature 0.0
+    "${CTX_ARG[@]}" --temperature 0.0
 echo "TTP-Eval wall time: $(( $(date +%s) - start ))s"
 
 python auxiliary/stats/paired_bootstrap.py output/ttp_eval/ttp_eval_llama3_70b.csv \
     "output/ttp_eval/$TITLE.csv" --out "output/ttp_eval/e0_${TITLE}_vs_original.json"
+# Byte-level comparison with the original run (labels and reasoning texts)
+python - "output/ttp_eval/$TITLE.csv" <<'PYEOF'
+import sys, pandas as pd
+a = pd.read_csv("output/ttp_eval/ttp_eval_llama3_70b.csv"); b = pd.read_csv(sys.argv[1])
+assert (a["url"] == b["url"]).all()
+print("identical pred_label:", (a["pred_label"] == b["pred_label"]).sum(), "/", len(a))
+print("identical reasoning text:", (a["reasoning"].fillna("") == b["reasoning"].fillna("")).sum(), "/", len(a))
+PYEOF
