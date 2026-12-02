@@ -1,0 +1,67 @@
+{
+ "seed": 20261205,
+ "n": 54,
+ "allocation": {
+  "htp_not_l": {
+   "c4": 15,
+   "cc": 15,
+   "fineweb": 15
+  },
+  "hf_tox_ttp_na": "all"
+ },
+ "cells": {
+  "c4": {
+   "htp_not_l": {
+    "pool": 71,
+    "drawn": 15,
+    "cell_weight": 5135.844277673546
+   },
+   "hf_tox_ttp_na": {
+    "pool": 0,
+    "drawn": 0,
+    "cell_weight": 0.0
+   },
+   "rest_remaining": {
+    "pool": 1011,
+    "drawn": 0,
+    "cell_weight": 857422.0326261423
+   }
+  },
+  "cc": {
+   "htp_not_l": {
+    "pool": 37,
+    "drawn": 15,
+    "cell_weight": 6946.125000000001
+   },
+   "hf_tox_ttp_na": {
+    "pool": 9,
+    "drawn": 9,
+    "cell_weight": 1689.597972972973
+   },
+   "rest_remaining": {
+    "pool": 927,
+    "drawn": 0,
+    "cell_weight": 809615.6183734022
+   }
+  },
+  "fineweb": {
+   "htp_not_l": {
+    "pool": 60,
+    "drawn": 15,
+    "cell_weight": 5999.8936170212755
+   },
+   "hf_tox_ttp_na": {
+    "pool": 0,
+    "drawn": 0,
+    "cell_weight": 0.0
+   },
+   "rest_remaining": {
+    "pool": 947,
+    "drawn": 0,
+    "cell_weight": 810138.5868356397
+   }
+  }
+ },
+ "replaces": "the 'rest' cell of e3_sample_500.meta.json, split into htp_not_l, hf_tox_ttp_na and rest_remaining",
+ "weights": "cell_weight / drawn, cell_weight = sum of w_e1 over the pool (no control lies in either pool)"
+}

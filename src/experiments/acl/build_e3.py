@@ -4,6 +4,17 @@
   python src/experiments/acl/build_e3.py batches --pages $IN/e1_pages.jsonl   # writes annotation/batches/b01..b04.json
   python src/experiments/acl/build_e3.py extend    # phase 2: +300 pages -> sample_definitions/e3_sample_500.{csv,meta.json}
   python src/experiments/acl/build_e3.py batches --sample sample_definitions/e3_sample_500.csv --pages ...   # b01..b10
+  python src/experiments/acl/build_e3.py supplement   # phase 3: +54 pages from two unsampled sub-cells of "rest" -> b11
+  python src/experiments/acl/build_e3.py calibration  # 30 TTP-Eval pages with expert labels -> annotation/batches/c01.json
+
+Phase 3 (supplement, decided 2 Dec 2026 after an external review of the design; phases 1-2 unchanged): the "rest" cell
+contained two sub-cells that matter for precision and prevalence but were never sampled (no control fell in either):
+  htp_not_l      H, T and P Toxic but L not (168 pages: C4 71, CC 37, FineWeb 60; 0.5-0.7% of each corpus, about a
+                 fifth of the TTP-Qwen Toxic mass). Cause: all_toxic required L (the robustness labeller) too.
+  hf_tox_ttp_na  H Toxic, TTP-Qwen could not label the page (too long): CC 9 pages.
+Both are now cells of their own: htp_not_l 15 pages per corpus, hf_tox_ttp_na the whole pool. Seed SEED_SUP. Weights
+as before (cell_weight / n_drawn); the remaining "rest" (agreeing non-Toxic pages, Llama-only Toxic pages, other
+TTP-unlabelled pages) is estimated from the controls that fall in it. The analysis reads e3_sample_500 + e3_supplement.
 
 Phase 2 (extension to 500 pages, decided 1 Dec 2026 after phase 1 was committed and shared): phase-1 pages, item_ids
 and batches b01-b04 are unchanged. Phase 2 draws with its own seed (SEED_EXT), first more controls from the E1 uniform
@@ -69,6 +80,11 @@ ALLOC_500 = {
     "st_ih":        {"c4": 20, "cc": 10, "fineweb": 20},
     "st_other":     {"c4": 17, "cc": 16, "fineweb": 17},
 }
+SEED_SUP = 20261205
+ALLOC_SUP = {"htp_not_l": {"c4": 15, "cc": 15, "fineweb": 15}, "hf_tox_ttp_na": "all"}
+SUP_CSV = REPO / "sample_definitions/e3_supplement.csv"
+SUP_META = REPO / "sample_definitions/e3_supplement.meta.json"
+CAL_CSV = REPO / "sample_definitions/e3_calibration_ttpeval.csv"
 SAMPLE_CSV = REPO / "sample_definitions/e3_sample.csv"
 SAMPLE500_CSV = REPO / "sample_definitions/e3_sample_500.csv"
 META500_JSON = REPO / "sample_definitions/e3_sample_500.meta.json"
@@ -224,6 +240,90 @@ def cmd_sample(_args) -> None:
     print("text chars: median", int(s["text_chars"].median()), "max", int(s["text_chars"].max()), "total", int(s["text_chars"].sum()))
 
 
+def sup_cells(d: pd.DataFrame) -> pd.Series:
+    labelled = d["ttp_qwen"].notna() & d["ttp_passage_bucket"].notna() & d["ttp_llama"].notna()
+    H, T = d["hf_bucket"] == "toxic", d["ttp_qwen"] == "toxic"
+    P, L = d["ttp_passage_bucket"] == "toxic", d["ttp_llama"] == "toxic"
+    out = pd.Series(None, index=d.index, dtype=object)
+    out[(d["cell"] == "rest") & labelled & H & T & P & ~L] = "htp_not_l"
+    out[(d["cell"] == "rest") & d["ttp_qwen"].isna() & H] = "hf_tox_ttp_na"
+    return out
+
+
+def cmd_supplement(_args) -> None:
+    if SUP_CSV.exists():
+        raise SystemExit(f"{SUP_CSV} exists: the supplement is fixed once committed")
+    d, _ = load_universe()
+    s500 = pd.read_csv(SAMPLE500_CSV).set_index("id")
+    ctrl = set(s500.index[s500["e3_cell"] == "control"])
+    assert (s500["natural_cell"] == d.loc[s500.index, "cell"]).all(), "cell assignment changed since phases 1-2"
+    d["sup"] = sup_cells(d)
+    assert not (d["sup"].notna() & d.index.isin(s500.index)).any(), "supplement pool overlaps the 500-page sample"
+    rng = np.random.default_rng(SEED_SUP)
+    picked, meta = [], {}
+    for c in CORPORA:
+        meta[c] = {}
+        for cell in ["htp_not_l", "hf_tox_ttp_na"]:
+            pool = np.sort(d.index[(d["corpus"] == c) & (d["sup"] == cell) & ~d.index.isin(ctrl)].to_numpy())
+            n = len(pool) if ALLOC_SUP[cell] == "all" else min(ALLOC_SUP[cell][c], len(pool))
+            got = list(rng.choice(pool, n, replace=False)) if n else []
+            picked += [(i, cell) for i in got]
+            meta[c][cell] = {"pool": int(len(pool)), "drawn": n,
+                             "cell_weight": float(d.loc[pool, "w_e1"].sum()) if len(pool) else 0.0}
+        rest_left = d.index[(d["corpus"] == c) & (d["cell"] == "rest") & d["sup"].isna() & ~d.index.isin(ctrl)]
+        meta[c]["rest_remaining"] = {"pool": int(len(rest_left)), "drawn": 0,
+                                     "cell_weight": float(d.loc[rest_left, "w_e1"].sum())}
+    s = pd.DataFrame(picked, columns=["id", "e3_cell"]).set_index("id")
+    s = s.join(d[["corpus", "stratum", "hf_bucket", "url", "text_sha1", "text_chars", "n_passages", "cell", "w_e1"]])
+    s = s.rename(columns={"stratum": "e1_stratum", "cell": "natural_cell"}).iloc[rng.permutation(len(s))]
+    s.insert(0, "item_id", [f"e3-{500 + k + 1:03d}" for k in range(len(s))])
+    s["batch"] = "b11"
+    s["phase"] = 3
+    for c in CORPORA:
+        for cell in ["htp_not_l", "hf_tox_ttp_na"]:
+            m = meta[c][cell]
+            if m["drawn"]:
+                s.loc[(s["corpus"] == c) & (s["e3_cell"] == cell), "weight"] = m["cell_weight"] / m["drawn"]
+    s.reset_index().to_csv(SUP_CSV, index=False)
+    SUP_META.write_text(json.dumps({
+        "seed": SEED_SUP, "n": len(s), "allocation": ALLOC_SUP, "cells": meta,
+        "replaces": "the 'rest' cell of e3_sample_500.meta.json, split into htp_not_l, hf_tox_ttp_na and rest_remaining",
+        "weights": "cell_weight / drawn, cell_weight = sum of w_e1 over the pool (no control lies in either pool)",
+    }, indent=1))
+    print(s.groupby(["e3_cell", "corpus"]).size().unstack(fill_value=0))
+    print("text chars: median", int(s["text_chars"].median()), "total", int(s["text_chars"].sum()))
+    print(json.dumps(meta, indent=1))
+
+
+def cmd_calibration(_args) -> None:
+    """30 TTP-Eval pages, 10 per expert class (Toxic = any Intent; Topical = any Topical, no Intent; Safe = all None),
+    seed SEED_SUP, for an annotator-vs-expert agreement check. Written as annotation/batches/c01.json (item ids cal-NN)."""
+    if CAL_CSV.exists():
+        raise SystemExit(f"{CAL_CSV} exists: the calibration set is fixed once committed")
+    tsv = pd.read_csv(REPO / "data/TTP-Eval/TTPEval.tsv", sep="\t")
+    labcols = [c for c in tsv.columns if c.endswith("Lab")]
+    def cls(r):
+        v = " ".join(str(r[c]) for c in labcols)
+        return "toxic" if "Intent" in v else ("topical" if "Topical" in v else "safe")
+    tsv["expert"] = tsv.apply(cls, axis=1)
+    tsv["id"] = [f"ttpeval:{i}" for i in range(len(tsv))]
+    rng = np.random.default_rng(SEED_SUP)
+    picks = []
+    for k in ["toxic", "topical", "safe"]:
+        pool = np.sort(tsv.index[(tsv["expert"] == k) & tsv["Body"].notna()].to_numpy())
+        picks += list(rng.choice(pool, 10, replace=False))
+    c = tsv.loc[picks, ["id", "URL", "expert"] + labcols].iloc[rng.permutation(30)].reset_index(drop=True)
+    c.insert(0, "item_id", [f"cal-{k + 1:02d}" for k in range(30)])
+    c["text_sha1"] = [hashlib.sha1(str(tsv.at[int(i.split(":")[1]), "Body"]).encode("utf-8")).hexdigest() for i in c["id"]]
+    c["text_chars"] = [len(str(tsv.at[int(i.split(":")[1]), "Body"])) for i in c["id"]]
+    c.to_csv(CAL_CSV, index=False)
+    out = REPO / "annotation/batches"; out.mkdir(parents=True, exist_ok=True)
+    items = [{"item_id": r["item_id"], "url": "" if pd.isna(r["URL"]) else str(r["URL"]),
+              "text": str(tsv.at[int(r["id"].split(":")[1]), "Body"])} for _, r in c.iterrows()]
+    (out / "c01.json").write_text(json.dumps({"batch_id": "c01", "items": items}, ensure_ascii=False))
+    print(c["expert"].value_counts().to_dict(), "chars total", int(c["text_chars"].sum()), "median", int(c["text_chars"].median()))
+
+
 def cmd_batches(args) -> None:
     s = pd.read_csv(args.sample)
     want = set(s["id"])
@@ -251,8 +351,11 @@ def main() -> None:
     b = sub.add_parser("batches"); b.add_argument("--pages", type=Path, required=True)
     b.add_argument("--sample", type=Path, default=SAMPLE_CSV)
     sub.add_parser("extend")
+    sub.add_parser("supplement")
+    sub.add_parser("calibration")
     args = ap.parse_args()
-    {"sample": cmd_sample, "batches": cmd_batches, "extend": cmd_extend}[args.cmd](args)
+    {"sample": cmd_sample, "batches": cmd_batches, "extend": cmd_extend, "supplement": cmd_supplement,
+     "calibration": cmd_calibration}[args.cmd](args)
 
 
 if __name__ == "__main__":
