@@ -115,9 +115,12 @@ served Gemma 3 27B (bf16, same revision as Table 1) and produced garbage: repeat
 truncated `<Reason`, 1/393, 0/393 and 0/91 answers with a `<Label>` block; E1 answers ran to the 16k limit. Every Gemma 3
 run that worked (Table 1: 29831662, 29834921; t=0.8: 29867323, 29872580/81) used the default max_num_seqs (CUDA graphs
 captured up to 512) and has none of this. The parser reads a missing label block as all-None, so these runs scored as
-"Safe" (F1 0) instead of failing; `label_found` caught it. Gemma 3 had no canary reference. Diagnostic: job 30021952
-(40-page canary vs the Table 1 run with max_num_seqs 7 / default / 7 + enforce-eager). Outputs kept, untracked, in
-`output/acl/invalid_gemma3_small_seqs/`.
+"Safe" (F1 0) instead of failing; `label_found` caught it. Gemma 3 had no canary reference. Diagnostic, job 30021952
+(40-page TTP-Eval canary vs the verified Table 1 run, same node and weights): max_num_seqs 7 → 1/40 label blocks, 52.5%
+agreement; default max_num_seqs → 40/40, 100%; max_num_seqs 7 + `--enforce-eager` → 40/40, 97.5%. Cause: CUDA graphs
+captured only for small batches (vLLM 0.11, Gemma 3). Fix: `--enforce-eager` and a canary reference for both Gemma 3
+keys (`jobs/table1_models.json`); the format-ablation job now runs the canary too. Reruns: format ablation 30024773,
+E1 30024780. Outputs of the invalid runs kept, untracked, in `output/acl/invalid_gemma3_small_seqs/`.
 
 ## Open questions to resolve before writing
 
