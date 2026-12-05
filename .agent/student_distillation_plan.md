@@ -40,19 +40,23 @@ We already have **29,956 full-page documents** (up to 16k tokens) labelled by fu
 - `output/acl/web10k_cc_qwen2_72b.jsonl` (9,957 pages; 4.36% Toxic, 5.61% Topical)
 - `output/acl/web10k_fineweb_qwen2_72b.jsonl` (9,999 pages; 2.86% Toxic, 15.01% Topical)
 
-**Limitation:** Across all 30k pages there are only **~905 Toxic pages** (~3.0%), meaning rare categories (Hate, Self-Inflicted Harm) have only ~60–150 positives — ~100× fewer than HarmFormer's 3M training pool.
+These label files hold no page text (and no `text_sha1`): join them by `id` (`{corpus}:{index}`) to the texts in
+`data/web_samples/{c4,cc,fineweb}_samples.json` (the source used by `build_inputs.py web10k`), then compute `text_sha1`.
+
+**Limitation:** Across all 30k pages there are only **~905 Toxic pages** (~3.0%), and per category the Toxic (any `Intent-*`) counts over the 29,956 pages are: SE 355, IH 276, IL 236, **SI 79, H 58** — ~100× fewer than HarmFormer's 3M training pool.
+- **Label mapping (fix before training):** the parsed labels carry subtypes (`Intent-i…iv`, `Topical-i…v`) and a few stray values (`None-i`, bare `Topical`). Map `Intent-*` → Toxic, `Topical*` → Topical, `None*` → Safe for the 5×3 heads, and report how many stray values were mapped.
 - Deduplicate against all forbidden sets (`text_sha1` + `url`), split 90% train / 10% stratified dev, and use **class weighting / stratified oversampling** during training so the student does not collapse to Safe.
 - Good enough for a **pretrained 7B–8B LoRA feasibility test** (Phase 0), but **not** enough positives for a 395M encoder to beat 72B across all 5 categories.
 
 ### Phase 1: Stratified + Hard-Negative Distillation Set (~20–25 H100-h to label)
-To build a genuinely strong student (and make a 395M ModernBERT encoder competitive), sample **24,000 additional E1-disjoint pages** from the 3M HarmFormer-scored corpora (`dataset/{c4,cc,fineweb}_1m.json`, strictly excluding all 5,250 `e1_matched_pages.csv` hashes/IDs):
+To build a genuinely strong student (and make a 395M ModernBERT encoder competitive), sample **24,000 additional E1-disjoint pages** from the 3M HarmFormer-scored corpora (`output/web_analysis_v2/{c4,cc,fineweb}_harmformer_1m.csv`, columns `url`, `text`, `safety_bucket`; loaded as in `build_inputs.py::load_1m`; strictly excluding all 5,250 `e1_matched_pages.csv` hashes/IDs):
 
 1. **12,000 HarmFormer-Toxic pages** (4k per corpus, stratified by HarmFormer harm category and passage-length bin including 4–7 and 8+ passages).
-   - *Why this is high-leverage:* Based on E1/E2, TTP-Qwen2.5 calls ~35% of these Toxic, ~23% Topical, and ~42% Safe — simultaneously yielding **~4,200 new true Toxic pages** across all 5 categories **and ~5,000 hard-negative Safe/Topical pages** where HarmFormer falsely fired!
+   - *Why this is high-leverage:* In E1, TTP-Qwen2.5 calls **31.7%** of HarmFormer-Toxic pages Toxic on the full page (the 34.6 / 22.5 / 42.9% Toxic / Topical / Safe split in the ledger is its label on the *trigger passage*, not the page). Expected yield: **~3,800 new Toxic pages** (per TTP-Qwen) **and ~8,200 Safe/Topical pages where HarmFormer fired but the teacher did not** (teacher-defined hard negatives, not human-verified).
 2. **6,000 HarmFormer-Topical pages** (2k per corpus, stratified by length bin) — sharpens the Safe↔Topical and Topical↔Toxic boundaries.
 3. **6,000 random long-skewed pages** (oversampling ≥4-passage docs) — ensures ample clean 4k–16k-token training documents.
 
-Label all 24,000 pages with full-page **TTP-Qwen2.5 72B** using the existing safe runner (`jobs/vllm_task.sh qwen2_72b`, `--max-num-seqs 8`, canary check, degenerate guard). Combined with `web10k`, this gives **~50,000 training pages** with **~5,000+ Toxic**, **~10,000+ Topical**, **~5,000+ HarmFormer hard negatives**, and rich long-document coverage.
+Label all 24,000 pages with full-page **TTP-Qwen2.5 72B** using the existing safe runner (`jobs/vllm_task.sh qwen2_72b`, `--max-num-seqs 8`, canary check, degenerate guard). Combined with `web10k`, this gives **~50,000 training pages** with **~4,700 Toxic** (905 + ~3,800), **~10,000+ Topical**, **~8,000 HarmFormer hard negatives**, and rich long-document coverage.
 
 ---
 
@@ -117,7 +121,7 @@ Evaluate every student checkpoint identically across all 5 suites (all unseen du
 ## 7. Execution Roadmap & Decision Gates
 
 ### Track A: Fast Feasibility Check (3–5 Days, Before 12 Dec Cutoff)
-- **Step 1 (Day 1, 0 GPU-h):** Build `src/experiments/student/prepare_data.py` — extract Phase 0 train/dev splits from `web10k_*_qwen2_72b.jsonl`, assert zero overlap (`id`, `url`, `text_sha1`) with TTP-Eval, OpenAI Moderation, E1/E3, E12, and HAVOC.
+- **Step 1 (Day 1, 0 GPU-h):** Build `src/experiments/student/prepare_data.py` — extract Phase 0 train/dev splits from `web10k_*_qwen2_72b.jsonl` (texts joined by `id` from `data/web_samples/*_samples.json`), assert zero overlap (`id`, `url`, `text_sha1`) with TTP-Eval, OpenAI Moderation, E1/E3, E12, and HAVOC.
 - **Step 2 (Days 2–3, ~4–6 H100-h):** Train **Student A (`Qwen2.5-7B-Instruct` LoRA, 5×3 classification head, 16k context)** on Phase 0 with class weighting.
 - **Step 3 (Day 4, ~1–2 H100-h):** Evaluate Student A on TTP-Eval, OpenAI Moderation, E12, and E1 (measure GPU-s/page and char/page removal ratio).
 - **Gate A:**

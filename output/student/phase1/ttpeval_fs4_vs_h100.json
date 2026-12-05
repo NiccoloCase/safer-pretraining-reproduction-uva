@@ -1,0 +1,8 @@
+{
+ "n_both_success": 393,
+ "n_fs4_records": 393,
+ "label_blocks_fs4": 393,
+ "f1_h100": 0.81,
+ "f1_fs4": 0.802,
+ "agreement": 0.997
+}

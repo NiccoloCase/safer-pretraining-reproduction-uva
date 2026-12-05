@@ -16,3 +16,10 @@ annotation/batches/*.json
 output/acl/gpt4o_batch/*.requests.jsonl
 output/acl/gpt4o_batch/*.output.jsonl
 output/acl/gpt4o_batch/*.errors.jsonl
+.venv/
+
+# Student distillation: train/dev files hold raw web text; rebuild with src/experiments/student/prepare_data.py
+output/student/**/*.jsonl
+# Raw web text inputs (1M-page dumps, Phase 1 pages): copy from fs4 /var/scratch, never commit
+output/web_analysis_v2/Archive.zip
+output/web_analysis_v2/*.jsonl.gz
